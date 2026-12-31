@@ -71,3 +71,4 @@ footer{font-size:15px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 32px;padding-top:0}.about p+p{margin-top:12px}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+#map #w5 small,#map #w10 small{inset-inline:18%}

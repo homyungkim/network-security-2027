@@ -28,7 +28,7 @@ function show(n) {
     <dl><dt>${two(['In class', '학생 활동'])}</dt><dd>${two(w.s)}</dd><dt>${two(['Hand in', '제출물'])}</dt><dd>${two(w.d)}</dd>
     ${w.ch ? `<dt>${two(['Textbook', '교재'])}</dt><dd>${two([`Chapter ${w.ch.replace('A', 'Appendix A')}`, `${w.ch.replace(', A', '')}장${w.ch.includes('A') ? ', 부록 A' : ''}`])}</dd>` : ''}</dl>`;
 }
-show(C.currentWeek);
+show(C.currentWeek || 1);
 
 $('links').innerHTML = C.links.map(l => {
   const ok = /^https:\/\//.test(l.url), body = `<b>${two(l.name)}</b><span>${two(l.note)}</span>`;
