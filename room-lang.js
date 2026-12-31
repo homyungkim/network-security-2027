@@ -1,5 +1,16 @@
 // 수업 참여 화면의 우르두어와 우즈베크어 번역. "영어 문장": ["우르두어", "우즈베크어"]
 Object.assign(TR, {
+"Live translation": ["لائیو ترجمہ", "Jonli tarjima"],
+"Captions are open above. The first time, press the enter button in the captions. Press Half to see the class page with them.": ["سب ٹائٹل اوپر کھل گئے ہیں۔ پہلی بار سب ٹائٹل کے اندر داخل ہونے کا بٹن دبائیں۔ کلاس کا صفحہ ساتھ دیکھنے کے لیے آدھا دبائیں۔", "Subtitrlar yuqorida ochildi. Birinchi marta subtitr ichidagi kirish tugmasini bosing. Dars sahifasini birga koʻrish uchun Yarim tugmasini bosing."],
+"The translator is not on yet.": ["ترجمہ ابھی شروع نہیں ہوا۔", "Tarjimon hali yoqilmagan."],
+"When the professor turns it on, captions open here by themselves.": ["جب پروفیسر اسے چلائیں گے تو سب ٹائٹل یہاں خود کھل جائیں گے۔", "Professor uni yoqqanda, subtitrlar shu yerda oʻzi ochiladi."],
+"You opened this page inside another app. Google does not allow sign-in here.": ["آپ نے یہ صفحہ کسی دوسری ایپ کے اندر کھولا ہے۔ گوگل یہاں سائن ان کی اجازت نہیں دیتا۔", "Bu sahifa boshqa ilova ichida ochilgan. Google bu yerda kirishga ruxsat bermaydi."],
+"Open this page in Safari. Copy the address below and paste it there.": ["یہ صفحہ Safari میں کھولیں۔ نیچے والا پتا کاپی کر کے وہاں چسپاں کریں۔", "Bu sahifani Safari da oching. Quyidagi manzilni nusxalab, oʻsha yerga qoʻying."],
+"Open this page in Chrome, then sign in.": ["یہ صفحہ Chrome میں کھولیں، پھر سائن ان کریں۔", "Bu sahifani Chrome da oching, keyin kiring."],
+"Open in my browser": ["میرے براؤزر میں کھولیں", "Brauzerimda ochish"],
+"Copy the address": ["پتا کاپی کریں", "Manzilni nusxalash"],
+"Address copied.": ["پتا کاپی ہو گیا۔", "Manzil nusxalandi."],
+"Press and hold the address to copy it.": ["کاپی کرنے کے لیے پتے کو دبائے رکھیں۔", "Nusxalash uchun manzilni bosib turing."],
 "Open menu": ["مینو کھولیں", "Menyuni ochish"],
 "Fold menu": ["مینو سمیٹیں", "Menyuni yigʻish"],
 "Open to everyone": ["سب کے لیے کھلا", "Hamma uchun ochiq"],

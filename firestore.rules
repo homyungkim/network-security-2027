@@ -149,6 +149,27 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // 주간 개인 기여 기록: 본인과 교수만 읽음. 본인 것만 주차마다 하나씩 쓰고 고침
+    match /logs/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == uid());
+      allow create, update: if student()
+        && request.resource.data.keys().hasOnly(['week', 'uid', 'did', 'out', 'next', 'at'])
+        && week(request.resource.data.week) && request.resource.data.uid == uid()
+        && id == 'w' + string(request.resource.data.week) + '_' + uid()
+        && text(request.resource.data.did, 2, 500) && text(request.resource.data.out, 0, 500) && text(request.resource.data.next, 0, 500)
+        && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // 익명 중간 설문: 이름, uid, 조, 시각을 저장하지 않음. 교수가 연 동안에만 쓰고 교수만 읽음. 자동 문서 번호만 받음
+    match /survey/{id} {
+      allow read, delete: if admin();
+      allow create: if student() && get(path('settings', 'class')).data.get('survey', false) == true
+        && id.matches('[0-9A-Za-z]{20}') && id != uid()
+        && request.resource.data.keys().hasOnly(['a', 'text']) && request.resource.data.a is list && request.resource.data.a.size() <= 10
+        && text(request.resource.data.text, 0, 1000);
+    }
+
     // 교수에게 질문: 본인과 교수만 읽음, 답은 교수만 씀
     match /questions/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == uid());

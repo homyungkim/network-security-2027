@@ -36,6 +36,7 @@ const ICONS = { guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
   start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', paper: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', rules: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
   sched: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4M9 13h2M13 13h2M9 16h2', teams: 'M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 20c0-4 2.500-6 6-6s6 2 6 6M4.500 12.500a2.200 2.200 0 1 1 1-4M19.500 12.500a2.200 2.200 0 1 0-1-4M2 18c0-2 .7-3.300 2-4M22 18c0-2-.7-3.300-2-4', att: 'M5 4h14v16H5zM9 2v4M15 2v4M8 13l3 3 5-6',
+  tr: 'M3 5h18v14H3zM6 11h5M13.500 11h4.500M6 15h8M16.500 15h1.500',
   run: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', watch: 'M3 4h18v12H3zM7 12l3-4 3 3 4-5M8 20h8',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
@@ -78,7 +79,7 @@ function start() {
   let shown = '';
   const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '').split('.')[0] || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
     $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });
-    l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && now && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; };
+    l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && now && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; dispatchEvent(new Event('menu')); };
   const go = k => { history.pushState(null, '', '#m-' + k); show(); };
   addEventListener('hashchange', show); addEventListener('popstate', show);
   // guest: 로그인 전이거나 승인 전. 로그인이 필요한 항목에 자물쇠를 붙임
@@ -100,7 +101,10 @@ function start() {
   const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(COURSE.weeks[w - 1].c[i])}</summary>${body(w, i)}</details>`).join(''); $('kw').onchange = recall; };
   // 로그인, 등록, 승인 대기 화면. 로그인이 필요한 항목을 누르면 그 항목 아래에 같은 안내가 나옴
   const brand = `<p><b>${T('Network Security', '네트워크보안')}</b></p>`;
-  const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['teams', 'Teams and members', '조 편성'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조가 내는 퀴즈'], ['changes', 'What we changed and why', '무엇을 왜 고쳤나'], ['ask', 'Ask the professor', '교수에게 질문']];
+  // 카카오톡 같은 앱 안의 브라우저에서는 Google 로그인이 막혀 바깥 브라우저로 보냄
+  const UA = navigator.userAgent, iOS = /iPhone|iPad|iPod/.test(UA), kakao = /KAKAOTALK/i.test(UA), inApp = kakao || /FBAN|FBAV|Instagram|WhatsApp|Telegram|\bLine\/|NAVER\(|DaumApps|MicroMessenger|; wv\)/i.test(UA) || iOS && !/Safari\//.test(UA);
+  const HOME = 'https://homyungkim.github.io/network-security-2027/', outside = kakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HOME + '#m-start') : `intent://${HOME.slice(8)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(HOME)};end`;
+  const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['tr', 'Live translation', '실시간 번역'], ['teams', 'Teams and members', '조 편성'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조가 내는 퀴즈'], ['changes', 'What we changed and why', '무엇을 왜 고쳤나'], ['ask', 'Ask the professor', '교수에게 질문']];
   const gate = (h, html) => {
     app.innerHTML = `<section class="band" data-k="start"><h2>${h}</h2></section>` + LOCKED.map(([k, en, ko]) => `<section class="band" data-k="${k}"><h2>${T(en, ko)}</h2><p>${T('Only approved students can use this menu, so we know who wrote each entry.', '누가 썼는지 확인할 수 있도록, 승인받은 학생만 쓰는 메뉴입니다.')}</p><h3>${h}</h3></section>`).join('') + recallSec() + `<div id="gate">${html}</div>`;
     menu(brand, true); recall();
@@ -109,16 +113,18 @@ function start() {
   busy();
   document.querySelectorAll('#links>*').forEach((e, i) => e.insertAdjacentHTML('afterbegin', `<em>${icon(['paper', 'quiz', 'submit', 'review'][i] ?? 'route')}</em>`));
   F.onAuthStateChanged(auth, async u => {
-    off(); user = u; state = null; dirty.clear();
+    off(); user = u; state = null; role = null; dirty.clear();
     if (!u) {
       gate(T('Sign in', '로그인'), `<p>${T('Take the quiz, hand in team work, review talks and ask the professor.', '퀴즈, 조별 제출, 동료평가, 교수에게 질문하기를 여기서 합니다.')}</p>
-        <button type="button" id="in" class="go">${T('Sign in with Google', 'Google 계정으로 로그인')}</button>${privacy}`);
-      $('in').onclick = login; return;
+        ${inApp ? `<div class="wait" id="inapp"><p><b>${T('You opened this page inside another app. Google does not allow sign-in here.', '다른 앱 안에서 이 페이지를 열었습니다. 여기서는 Google 로그인이 막힙니다.')}</b></p><p>${iOS ? T('Open this page in Safari. Copy the address below and paste it there.', 'Safari에서 여세요. 아래 주소를 복사해 Safari에 붙여 넣으면 됩니다.') : T('Open this page in Chrome, then sign in.', 'Chrome에서 연 뒤 로그인하세요.')}</p><div class="opts">${iOS && !kakao ? '' : `<a class="btn go" id="ext" href="${esc(outside)}">${T('Open in my browser', '브라우저로 열기')}</a>`}<button type="button" id="copy">${T('Copy the address', '주소 복사')}</button></div><p class="note" dir="ltr">${esc(HOME)}</p></div>` : ''}
+        <button type="button" id="in" class="${inApp ? '' : 'go'}">${T('Sign in with Google', 'Google 계정으로 로그인')}</button>${privacy}`);
+      if (inApp) $('copy').onclick = () => navigator.clipboard.writeText(HOME).then(() => say('Address copied.', '주소를 복사했습니다.'), () => say('Press and hold the address to copy it.', '주소를 길게 눌러 복사해 주세요.', 1));
+      $('in').onclick = login; askTr(false); return;
     }
     busy();
     try {
-      if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && (new URLSearchParams(location.search).get('view') === 'monitor' ? monitor() : professor());
-      if (u !== user) return;
+      if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && ({ monitor, screen }[new URLSearchParams(location.search).get('view')] ?? professor)();
+      if (u !== user) return; askTr('other');
       watch(D('members', u.uid), s => {
         const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name + m.sid : 'new';
         if (k === state) return absent(m); state = k;
@@ -139,6 +145,20 @@ function start() {
   // 링크는 번역기를 켤 때마다 바뀌므로 12시간이 지나면 보이지 않음
   const httpsUrl = v => { try { const u = new URL(v); return u.protocol === 'https:' && !u.username ? u.href : ''; } catch { return ''; } };
   const trUrl = t => t?.url && t.at && Date.now() - t.at.toMillis() < 432e5 ? httpsUrl(t.url) : '';
+  // 번역기가 #tr= 로 보낸 입장 링크. index.html 맨 앞에서 주소를 지우고 TRIN에만 둠. 교수가 확인해야 저장되고, 학생이 열면 버림
+  const joinUrl = v => { try { const u = new URL(v), c = u.searchParams.get('c'), k = u.searchParams.get('k'); return u.protocol === 'https:' && !u.username && !u.password && !u.port && /^[a-z0-9-]+\.trycloudflare\.com$/.test(u.hostname) && u.pathname === '/join' && /^\d{6}$/.test(c) && /^\d{4}$/.test(k) ? `https://${u.hostname}/join?c=${c}&k=${k}` : ''; } catch { return ''; } };
+  let role = null; // false 로그인 전, 'prof' 교수, 'other' 그 밖
+  const askTr = who => { if (who !== undefined) role = who; const d = $('trask'); if (!TRIN || role === null) return; if (role === 'other') { TRIN = ''; return d.close(); }
+    const u = joinUrl(TRIN); if (!u) TRIN = '';
+    d.innerHTML = !u ? '<p><b>받은 번역기 링크의 모양이 맞지 않아 저장하지 않았습니다.</b></p><p>번역기에서 다시 누르거나, 실시간 번역 메뉴에 직접 붙여 넣어 주세요.</p><div class="opts"><button type="button" data-a="no">닫기</button></div>'
+      : role === 'prof' ? `<p><b>이 번역기를 학생 화면에 연결할까요?</b></p><p dir="ltr">${esc(new URL(u).hostname)}</p><p class="note">방금 번역기에서 누른 것이 아니면 취소하세요.</p><div class="opts"><button type="button" class="go" data-a="yes">확인</button><button type="button" data-a="no">취소</button></div>`
+      : '<p><b>번역기 링크를 받았습니다. 아직 저장하지 않았습니다.</b></p><p>교수 계정으로 로그인하면 이어서 확인할 수 있습니다. 로그인한 뒤 확인 창이 나오지 않으면 번역기에서 다시 눌러 주세요.</p><div class="opts"><button type="button" class="go" data-a="in">Google 계정으로 로그인</button><button type="button" data-a="no">취소</button></div>';
+    if (!d.open) d.showModal(); };
+  addEventListener('trin', () => askTr());
+  $('trask').onclose = () => { TRIN = ''; };
+  $('trask').onclick = async e => { const a = e.target.closest('button')?.dataset.a, u = joinUrl(TRIN); if (a === 'no') $('trask').close(); if (a === 'in') login();
+    if (a === 'yes' && u && role === 'prof' && await saveTr(e.target, u)) { $('trask').close(); go('run'); } };
+  const saveTr = (btn, u) => run(btn, () => F.setDoc(D('settings', 'translator'), { url: u, at: now() }), 'Saved.', '학생 화면에 번역기를 연결했습니다.');
   let ticks = []; const every = (ms, f) => { ticks.push(setInterval(f, ms)); f(); };
   // 단계를 바꾸면 요약 카드와 동료평가도 진행 순서에 맞춰 같이 열고 닫음
   const setNow = (n, o) => run(null, () => { const x = { on: true, week: n?.week ?? 1, step: n?.step ?? 0, at: now(), ...o }, p = x.on ? plan(x.week)[x.step] : { act: 'stop' }, b = F.writeBatch(db);
@@ -177,6 +197,7 @@ function start() {
   function student(m) {
     const cw = COURSE.currentWeek || 1;
     app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><p id="absline"></p><div id="live" aria-live="polite"></div><p><button type="button" id="resync">${T('Update this screen', '지금 단계로 맞추기')}</button></p></section>
+    <section class="band" data-k="tr"><h2>${T('Live translation', '실시간 번역')}</h2><div id="trmsg"></div></section>
     <section class="band" data-k="teams"><h2>${T('Teams and members', '조 편성')}</h2><div id="tms"></div></section>
     <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div><button type="button" id="older" hidden>${T('Show older quizzes', '지난 퀴즈 모두 보기')}</button></section>
     <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p><p id="mailto" hidden></p>
@@ -199,12 +220,13 @@ function start() {
     // 번역기 자막 패널. 링크에는 비밀번호가 들어 있으므로 승인된 학생에게만, 주소 글자 없이 보여 줌.
     // iframe은 한 번만 만들고 옮기지 않음(다시 불러오면 학생이 입장을 또 눌러야 함). 접을 때는 가리기만 함
     $('trbar').innerHTML = `<p id="trno" hidden>${T('The translator has stopped. Please use the summary card and the English slides.', '번역기가 멈췄습니다. 요약 카드와 영어 슬라이드를 보세요.')}</p><div id="trtop"><button type="button" class="go" id="tron">${T('Turn on captions', '자막 켜기')}</button><span id="trsz" hidden>${[['big', 'Large', '크게'], ['half', 'Half', '절반'], ['fold', 'Hide', '접기']].map(([k, en, ko]) => `<button type="button" data-sz="${k}">${T(en, ko)}</button>`).join('')}</span><a id="trnew" target="_blank" rel="noopener noreferrer">${T('New window', '새 창으로 열기')}</a></div><div id="trbox" hidden></div>`;
-    let tr = null, trOn = false, frame = null, cur = '', step0 = null, openQ = false, hand = null, size = '';
+    const wide = matchMedia('(min-width:1100px)'); let tr = null, trOn = false, frame = null, cur = '', step0 = null, openQ = false, hand = null, size = '';
     const typing = () => document.activeElement?.matches?.('#app input,#app textarea,#app select');
     // 학생이 고른 크기는 그 단계 동안 지키고, 아니면 단계와 열린 퀴즈에 맞춤
-    const wantSize = () => { const k = keyOf(step0), p = step0?.on && plan(step0.week)[step0.step]; if (hand?.k === k) return hand.size; return openQ || step0?.on && [8, 15].includes(step0.week) || ['submit', 'changes'].includes(p?.go) ? 'fold' : 'half'; };
+    const wantSize = () => { const k = keyOf(step0), p = step0?.on && plan(step0.week)[step0.step]; if (hand?.k === k) return hand.size; if (shown === 'tr') return 'big'; return openQ && !wide.matches || step0?.on && [8, 15].includes(step0.week) || ['submit', 'changes'].includes(p?.go) ? 'fold' : 'half'; };
     const drawTr = force => { const u = trUrl(tr), stopped = !u && step0?.on && tr?.url === '' && tr.at && Date.now() - tr.at.toMillis() < 432e5;
-      $('trbar').hidden = !u && !stopped; $('trno').hidden = !stopped; $('trtop').hidden = !u;
+      if (u && shown === 'tr') trOn = true; $('trbar').hidden = !u && !stopped;
+      const msg = u ? `<p>${T('Captions are open above. The first time, press the enter button in the captions. Press Half to see the class page with them.', '위에 자막이 열렸습니다. 처음에는 자막 안의 입장 버튼을 누르세요. 절반을 누르면 수업 내용과 함께 볼 수 있습니다.')}</p>` : `<p><b>${T('The translator is not on yet.', '아직 번역기가 켜지지 않았습니다.')}</b></p><p>${T('When the professor turns it on, captions open here by themselves.', '교수가 번역기를 켜면 여기에 자막이 저절로 열립니다.')}</p>`; if ($('trmsg').dataset.m !== String(!!u)) { $('trmsg').dataset.m = !!u; $('trmsg').innerHTML = msg; } $('trno').hidden = !stopped; $('trtop').hidden = !u;
       if (!u) { frame?.remove(); frame = null; cur = ''; $('trnew').removeAttribute('href'); } else if ($('trnew').href !== u) $('trnew').href = u;
       if (u && trOn && !frame) { frame = document.createElement('iframe'); frame.allow = 'microphone; autoplay; screen-wake-lock'; frame.referrerPolicy = 'no-referrer'; frame.title = 'Live translation'; $('trbox').append(frame); }
       if (frame && cur !== u) { frame.src = u; cur = u; }
@@ -213,7 +235,10 @@ function start() {
       $('trsz').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sz === size)); };
     $('tron').onclick = () => { trOn = true; hand = { k: keyOf(step0), size: 'half' }; drawTr(true); };
     $('trsz').onclick = e => { const b = e.target.closest('[data-sz]'); if (b) { hand = { k: keyOf(step0), size: b.dataset.sz }; drawTr(true); } };
-    const blur = () => setTimeout(() => { if ($('trbar')) drawTr(); }, 300); document.addEventListener('focusout', blur); stops.push(() => document.removeEventListener('focusout', blur));
+    const blur = () => setTimeout(() => { if ($('trbar')) drawTr(); }, 300); document.addEventListener('focusout', blur);
+    // 메뉴의 "실시간 번역"은 자막을 크게 열고, 다른 메뉴로 가면 수업 내용이 보이게 줄임
+    const onMenu = () => { if (shown === 'tr' || hand?.size === 'big') hand = null; drawTr(true); }; addEventListener('menu', onMenu); wide.addEventListener('change', onMenu);
+    stops.push(() => { document.removeEventListener('focusout', blur); removeEventListener('menu', onMenu); wide.removeEventListener('change', onMenu); });
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
     F.getDoc(D('settings', 'contact')).then(s => { const m = s.data()?.mail; if (m) { $('mailto').innerHTML = `${T('You can also send your work to the professor by e-mail:', '교수 이메일로 내도 됩니다:')} <a dir="ltr" href="mailto:${esc(m)}">${esc(m)}</a>`; $('mailto').hidden = false; } }).catch(console.error);
     attend();
@@ -392,13 +417,42 @@ function start() {
     app.onclick = e => { const d = e.target.closest('button[data-step]')?.dataset.step; if (d) setNow(n, d === 'start' ? { week, step: 0 } : d === 'end' ? { on: false } : { step: +d }); };
   }
 
+  /* ---------- 강의실 화면: 프로젝터용. 이름, 질문, 링크, 관리 버튼을 넣지 않음 ---------- */
+  function screen() {
+    root.lang = 'en'; root.dir = 'ltr'; document.body.classList.remove('shell'); document.body.classList.add('monitor', 'screen'); $('side').innerHTML = ''; app.hidden = false; app.innerHTML = '<div id="sc"></div>';
+    let n = null, live = null, open = [], quiz = [], answers = [], keys = {}, total = 0, qkey = '', qstop = null;
+    // 방금 마감한 퀴즈는 다음 단계로 넘어갈 때까지 정답과 함께 보여 줌. 슬라이드 화면에 다녀와도 남게 이 창에만 적어 둠
+    const stepKey = () => n?.on ? `${n.week}-${n.step}` : 'off'; let last = {}; try { last = JSON.parse(sessionStorage.getItem('cns.lastq')) ?? {}; } catch {}
+    const keep = () => { try { sessionStorage.setItem('cns.lastq', JSON.stringify(last)); } catch {} };
+    const draw = () => { if (n === null) return; const p = n.on && plan(n.week)[n.step], c = live?.on && !live.look && (!n.on || live.week === n.week) && CARDS[live.week]?.[live.step];
+      $('sc').innerHTML = `<header><p>${n.on ? wk(n.week) : T('Network Security', '네트워크보안')}</p><p class="left"></p></header><h1>${p ? esc(p.t[0]) : 'Welcome'}</h1>${p ? `<p class="sub" lang="ko">${esc(p.t[1])}</p>` : ''}`
+        + (quiz.length ? quiz.map(q => { const a = answers.filter(x => x.quiz === q.id), k = q.open ? null : keys[q.id]; return `<article><h2 dir="auto">${esc(q.q)}</h2><ol>${q.options.map((o, i) => { const m = a.filter(x => x.choice === i).length; return `<li class="${k === i ? 'right' : ''}"><span dir="auto">${esc(o)}</span>${k != null ? `<b>${m}</b><i style="width:${a.length ? m / a.length * 100 : 0}%"></i>` : ''}</li>`; }).join('')}</ol><p class="count">${a.length} / ${total} answered</p></article>`; }).join('')
+          : live?.on && live.look ? '<p class="see">Please look at the front.</p>' : c ? `<article><h2>${esc(COURSE.weeks[live.week - 1].c[live.step][0])}</h2><p>${esc(c[0])}</p><p class="terms">${c[2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p></article>` : p?.q ? `<article><p>${esc(p.q[0])}</p></article>` : ''); tick(); };
+    const tick = () => { const e = document.querySelector('#sc .left'); if (e && n?.on) { const l = leftOf(n); e.textContent = mmss(l); e.classList.toggle('over', l < 0); } };
+    const pick = async () => { const s = stepKey(); if (n === null) return; if (open.length) { last = { s, ids: open.map(q => q.id) }; keep(); quiz = open; } else if (last.s === s && last.ids) { quiz = quiz.filter(q => last.ids.includes(q.id)).map(q => ({ ...q, open: false })); if (!quiz.length) quiz = (await Promise.all(last.ids.map(i => F.getDoc(D('quizzes', i))))).filter(d => d.exists()).map(d => ({ ...d.data(), id: d.id })); } else quiz = [];
+      for (const q of quiz) if (!q.open && keys[q.id] == null) keys[q.id] = (await F.getDoc(D('keys', q.id))).data()?.answer;
+      const ids = quiz.map(q => q.id).sort().slice(0, 30), k = ids.join(); if (k !== qkey) { qkey = k; qstop?.(); answers = []; qstop = ids.length ? F.onSnapshot(F.query(C('answers'), F.where('quiz', 'in', ids)), x => { answers = rows(x); draw(); }, lost) : null; } draw(); };
+    stops.push(() => qstop?.());
+    watch(F.query(C('members'), F.where('status', '==', 'ok')), s => { total = s.size; draw(); });
+    watch(F.query(C('quizzes'), F.where('open', '==', true)), s => { open = rows(s); pick().catch(lost); });
+    watch(D('settings', 'now'), s => { n = s.data({ serverTimestamps: 'estimate' }) ?? {}; pick().catch(lost); });
+    watch(D('settings', 'live'), s => { live = s.data(); draw(); });
+    every(1000, tick);
+  }
+
   /* ---------- 교수 (한국어 화면) ---------- */
+  // 강의실 화면 둘은 같은 창(nsScreen)을 써서 프로젝터 창을 바꾸지 않고 내용만 바꿈. noopener를 붙이면 새 창이 되므로 붙이지 않음
+  const winBtns = '<button type="button" data-win="present">강의실 화면: 슬라이드와 자막</button><button type="button" data-win="screen">강의실 화면: 퀴즈와 요약</button>';
+  const WIN = { teacher: ['http://localhost:3000/teacher', 'nsTeacher'], present: ['http://localhost:3000/present', 'nsScreen'], screen: ['./?view=screen', 'nsScreen'] };
   function professor() {
     setLang('ko');
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [], roster: [], attendance: [], attfix: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
     app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
-    <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button></div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다.</p><form id="tf" class="form"><label for="tu">오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note" id="ts"></p><p class="note">번역기가 끊기면 1분까지 기다리고, 돌아오지 않으면 요약 카드와 영어 PPT로 계속하세요. 쉬는 시간에 다시 켜서 새 링크를 넣으면 학생 화면의 자막이 새 주소로 바뀝니다.</p><div class="opts"><button>학생 화면에 자막 넣기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
+    <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button>${winBtns}</div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다. 강의실 화면은 창 하나를 같이 쓰므로, 프로젝터 쪽에 한 번 옮겨 두면 내용만 바뀝니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
+    <section class="band" lang="ko" data-k="tr"><h2>실시간 번역</h2><p id="ts"></p>
+      <h3>수업 전에</h3><ol><li>이 노트북에서 번역기 프로그램을 켭니다.</li><li><b>번역기 교수 화면</b>을 엽니다.</li><li>번역기에서 입장 링크를 이 홈페이지로 보내거나 아래 칸에 직접 넣습니다.</li><li><b>강의실 화면</b>을 열어 프로젝터 쪽으로 옮깁니다.</li></ol>
+      <div class="opts"><button type="button" class="go" data-win="teacher">번역기 교수 화면</button>${winBtns}</div><p class="note">번역기 교수 화면과 슬라이드 화면은 번역기를 켠 이 노트북에서만 열립니다. 열리지 않으면 번역기 프로그램이 켜져 있는지 확인하세요.</p><form id="tf" class="form"><label for="tu">직접 넣기: 오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note" id="ts"></p><p class="note">번역기가 끊기면 1분까지 기다리고, 돌아오지 않으면 요약 카드와 영어 PPT로 계속하세요. 쉬는 시간에 다시 켜서 새 링크를 넣으면 학생 화면의 자막이 새 주소로 바뀝니다.</p><div class="opts"><button>학생 화면에 자막 넣기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form></section>
     <section class="band" lang="ko" data-k="sched"><h2>수업 일정</h2><div id="st"></div><form id="ap" class="form"><div class="scores"><label for="a0">첫 수업일<input id="a0" type="date" required></label><label for="a4">요일${sel('a4', ['일', '월', '화', '수', '목', '금', '토'].map((n, i) => [i, n + '요일']), 2)}</label><label for="a1">시작<input id="a1" type="time" required></label><label for="a2">끝<input id="a2" type="time" required></label></div><label for="a5">강의실<input id="a5" maxlength="60" placeholder="제2호관 322"></label><label for="a3">지각 기준: 시작하고 몇 분 뒤부터<input id="a3" type="number" min="0" max="180" value="10" required></label>
       <h3>주차별 날짜</h3><p class="note">첫 수업일이나 요일을 바꾸면 15주가 모두 다시 채워집니다. 휴강이나 보강이 있는 주는 그 뒤에 날짜만 따로 고치세요. 비우면 그 주는 출석을 받지 않습니다.</p><div class="dates">${COURSE.weeks.map((_, i) => `<label for="d${i + 1}"><span>${i + 1}주차 <small id="dw${i + 1}"></small></span><input id="d${i + 1}" type="date"></label>`).join('')}</div><button class="go">일정 저장</button></form><p class="note">수업 시작 15분 전부터 끝날 때까지 들어온 학생이 자동으로 출석 처리됩니다. 일정을 고쳐도 이미 기록된 출석과 지각은 바뀌지 않습니다.</p></section>
     <section class="band" lang="ko" data-k="att"><h2>출석부</h2><p>확인용 기록입니다. 공식 출석은 LMS 스마트출석입니다.</p><div id="ab"></div>
@@ -415,7 +469,7 @@ function start() {
     <section class="band" lang="ko" data-k="teams"><h2>조 편성</h2><div id="th"></div>
       <details id="td"><summary>추천 편성 파일 올리기</summary><div class="form"><label for="tfile">엑셀(xlsx) 또는 CSV 파일. 수강생 명단에 "조" 칸(1~9)을 더한 파일입니다. "조장"과 "비고" 칸도 읽습니다.<input id="tfile" type="file" accept=".xlsx,.csv,.txt"></label></div></details><div id="tp"></div><div id="tb"></div></section>
     <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['teams', '조 편성'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
-    menu('<h1 lang="ko">교수 화면</h1>');
+    menu('<h1 lang="ko">교수 화면</h1>'); askTr('prof');
     let run1 = null;
     let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('ts').textContent = u ? `학생 화면에 자막 켜기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 자막 켜기 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
@@ -423,12 +477,13 @@ function start() {
     watch(D('settings', 'contact'), s => { if (document.activeElement !== $('cmail')) $('cmail').value = s.data()?.mail || ''; });
     $('mf').onsubmit = e => { e.preventDefault(); run(e.submitter, () => F.setDoc(D('settings', 'contact'), { mail: $('cmail').value.trim(), at: now() }), 'Saved.', '저장했습니다. 승인된 학생에게만 보입니다.'); };
     $('tf').onsubmit = async e => { e.preventDefault(); const u = httpsUrl($('tu').value.trim()); if (!u) return say('Use an https address.', 'https로 시작하는 주소를 넣어 주세요.', 1);
-      if (await run(e.submitter, () => F.setDoc(D('settings', 'translator'), { url: u, at: now() }), 'Saved.', '학생 화면에 자막 켜기 버튼을 띄웠습니다.')) { $('tu').value = ''; clean('tu'); } };
+      if (await saveTr(e.submitter, u)) { $('tu').value = ''; clean('tu'); } };
     $('tx').onclick = e => run(e.target, () => F.setDoc(D('settings', 'translator'), { url: '', at: now() }), 'Removed.', '번역기 링크를 지웠습니다. 수업 중이면 학생 화면에 번역기가 멈췄다는 안내가 나옵니다.');
     const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; const ck = clocks(plan(w), cfg?.start && cfg?.end ? cfg : COURSE.schedule); paint('pn', `<ol class="steps">${plan(w).map((p, i) => `${ck[i].rest ? `<li class="rest">쉬는 시간 ${ck[i].rest}분</li>` : ''}<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><time>${ck[i].t}</time> <span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' + stepInfo(p) : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
     watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; drawRun(); });
     $('rk').onchange = () => { if (run1?.on) setNow(run1, { week: +$('rk').value, step: 0 }); else drawRun(); };
     every(1000, () => { const e = document.querySelector('#pn .left'); if (e) { const l = leftOf(run1); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; } });
+    app.querySelectorAll('[data-win]').forEach(b => { b.onclick = () => { const w = open(...WIN[b.dataset.win]); if (w) w.focus(); else say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); }; });
     $('mon').onclick = () => { if (!open('./?view=monitor', 'monitor', 'width=1200,height=800')) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); };
     const guess = m => { const free = S.roster.filter(r => !S.members.some(x => x.rid === r.id)); return (m.sid && find1(free, r => r.sid === m.sid)) || find1(free, r => !r.sid && norm(r.name) === norm(m.name)); };
     // 출결: 교수가 고친 값이 먼저, 없으면 로그인 기록

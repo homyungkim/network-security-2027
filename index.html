@@ -6,8 +6,9 @@
 <meta name="claude:search" content="Course website for a graduate class in network security. Students pick a week on a 15-stop route map to see its topic, activity and hand-in, find their team's talks, read the grading and paper rules, and tick two self-check lists. Pale map colours with a magenta route. Works in English, Korean, Urdu and Uzbek. Also known as a syllabus or class homepage.">
 <meta name="description" content="Network Security, graduate course, spring 2027">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261231z">
+<link rel="stylesheet" href="site.css?v=20261231a1">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -15,6 +16,7 @@
 <select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="ko" lang="ko">한국어</option><option value="ur" lang="ur">اردو</option><option value="uz" lang="uz">Oʻzbekcha</option></select></nav></header>
 <nav id="top" class="room" aria-label="Course menu"></nav>
 <div id="frame"><nav id="side" class="room" aria-label="Menu"></nav><main>
+<dialog id="trask" class="room" lang="ko"></dialog>
 <div id="pub">
 <div class="title band" data-in="home"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 22C15 2 32 8 45 20S80 34 106 8"/><path d="M-5 36C15 16 33 22 46 33S80 48 106 22"/><path d="M-5 50C15 30 33 36 46 47S80 62 106 36"/><path d="M-5 64C15 44 33 50 46 61S80 76 106 50"/><path d="M-5 78C15 58 33 64 46 75S80 90 106 64"/></svg><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
   <p><span data-l="en" lang="en">Graduate course, spring 2027. Department of AI Security, Kyungwoon University. Professor Homyung Kim. 3 credits.</span><span data-l="ko" lang="ko">2027학년도 1학기 대학원, 경운대학교 AI보안학과. 담당 김호명 교수, 3학점.</span></p>
@@ -101,17 +103,17 @@
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20261231z"></script>
-<script src="course.js?v=20261231z"></script>
-<script src="guide.js?v=20261231z"></script>
-<script src="plan.js?v=20261231z"></script>
-<script src="study.js?v=20261231z"></script>
-<script src="app.js?v=20261231z"></script>
-<script src="room-lang.js?v=20261231z"></script>
-<script src="cards.js?v=20261231z"></script>
-<script src="firebase-config.js?v=20261231z"></script>
-<script src="vendor/firebase.js?v=20261231z"></script>
-<script src="room.js?v=20261231z"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20261231z' }));</script>
+<script src="lang.js?v=20261231a1"></script>
+<script src="course.js?v=20261231a1"></script>
+<script src="guide.js?v=20261231a1"></script>
+<script src="plan.js?v=20261231a1"></script>
+<script src="study.js?v=20261231a1"></script>
+<script src="app.js?v=20261231a1"></script>
+<script src="room-lang.js?v=20261231a1"></script>
+<script src="cards.js?v=20261231a1"></script>
+<script src="firebase-config.js?v=20261231a1"></script>
+<script src="vendor/firebase.js?v=20261231a1"></script>
+<script src="room.js?v=20261231a1"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20261231a1' }));</script>
 </body>
 </html>
