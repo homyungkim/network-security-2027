@@ -172,3 +172,6 @@ header nav{height:56px;gap:12px}#logo{flex:none;width:34px;height:34px;fill:none
 @media(max-width:860px){:root{--top:56px}.shell #top{display:none}.shell #side .pub{display:contents}.shell #side{padding:6px 4px}.shell.shut #side{padding-inline:4px}}
 .monitor #top{display:none}
 #draft{background:var(--sea);color:var(--ink)}
+/* 조 편성 */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:20px;align-items:start}.board .card{margin:0;padding:18px;gap:6px}.board .mine{border:2px solid var(--route)!important}.board .list{margin:6px 0 0}
+[data-drop] li{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:grab}[data-drop] .acts{flex:none}[data-drop] .acts select{width:74px}[data-drop] li>div:first-child{line-height:1.35}[data-drop] .acts{display:flex;gap:6px}[data-drop] .acts :is(button,select){min-width:0;min-height:38px;padding:0 9px;margin:0;font-size:14px}.moved{box-shadow:inset 3px 0 var(--route);padding-inline-start:10px!important}

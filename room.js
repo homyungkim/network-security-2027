@@ -35,7 +35,7 @@ const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
   start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', paper: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', rules: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
-  att: 'M5 4h14v16H5zM9 2v4M15 2v4M8 13l3 3 5-6',
+  teams: 'M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 20c0-4 2.500-6 6-6s6 2 6 6M4.500 12.500a2.200 2.200 0 1 1 1-4M19.500 12.500a2.200 2.200 0 1 0-1-4M2 18c0-2 .7-3.300 2-4M22 18c0-2-.7-3.300-2-4', att: 'M5 4h14v16H5zM9 2v4M15 2v4M8 13l3 3 5-6',
   run: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', watch: 'M3 4h18v12H3zM7 12l3-4 3 3 4-5M8 20h8',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
@@ -99,7 +99,7 @@ function start() {
   const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(COURSE.weeks[w - 1].c[i])}</summary>${body(w, i)}</details>`).join(''); $('kw').onchange = recall; };
   // 로그인, 등록, 승인 대기 화면. 로그인이 필요한 항목을 누르면 그 항목 아래에 같은 안내가 나옴
   const brand = `<p><b>${T('Network Security', '네트워크보안')}</b></p>`;
-  const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조가 내는 퀴즈'], ['changes', 'What we changed and why', '무엇을 왜 고쳤나'], ['ask', 'Ask the professor', '교수에게 질문']];
+  const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['teams', 'Teams and members', '조 편성'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조가 내는 퀴즈'], ['changes', 'What we changed and why', '무엇을 왜 고쳤나'], ['ask', 'Ask the professor', '교수에게 질문']];
   const gate = (h, html) => {
     app.innerHTML = `<section class="band" data-k="start"><h2>${h}</h2></section>` + LOCKED.map(([k, en, ko]) => `<section class="band" data-k="${k}"><h2>${T(en, ko)}</h2><p>${T('Only approved students can use this menu, so we know who wrote each entry.', '누가 썼는지 확인할 수 있도록, 승인받은 학생만 쓰는 메뉴입니다.')}</p><h3>${h}</h3></section>`).join('') + recallSec() + `<div id="gate">${html}</div>`;
     menu(brand, true); recall();
@@ -126,7 +126,7 @@ function start() {
     } catch (e) { lost(e); }
   });
 
-  const privacy = `<p class="note">${T('We store your name, student number, email, team, what you send here, your attendance and when this page was last open. Only you and the professor can see your student number, quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용, 출석 기록, 이 화면을 마지막으로 연 시각을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
+  const privacy = `<p class="note">${T('We store your name, student number, email, team, what you send here, your attendance and when this page was last open. Only you and the professor can see your student number, quiz answers, reviews and questions. Approved students can see your name and team. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용, 출석 기록, 이 화면을 마지막으로 연 시각을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 이름과 조는 승인된 학생이 볼 수 있습니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
   // 수업 진행 단계: settings/now 에 주차, 단계, 시작 시각을 둠
   const plan = w => PLAN[w] ?? [];
   const mmss = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s) % 60)).padStart(2, '0')}`;
@@ -163,6 +163,7 @@ function start() {
   function student(m) {
     const cw = COURSE.currentWeek || 1;
     app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div></section>
+    <section class="band" data-k="teams"><h2>${T('Teams and members', '조 편성')}</h2><div id="tms"></div></section>
     <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div><button type="button" id="older" hidden>${T('Show older quizzes', '지난 퀴즈 모두 보기')}</button></section>
     <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p>
       <form id="sf" class="form"><label for="sw">${T('Week', '주차')}${sel('sw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), cw)}</label><label for="su">${T('Link (https)', '링크 (https)')}<input id="su" type="url" pattern="https://.+" maxlength="500" required dir="ltr"></label>
@@ -229,6 +230,8 @@ function start() {
       if (await run(e.submitter, () => F.setDoc(D('changes', `w${w}_t${m.team}`), { week: w, team: m.team, what: $('ca').value.trim(), why: $('cb').value.trim(), by: m.name, uid: user.uid, at: now() }))) { $('ca').value = $('cb').value = ''; clean('ca', 'cb'); } };
 
     recall();
+    watch(D('settings', 'teams'), s => { const d = s.data(), l = [1,2,3,4,5,6,7,8,9].filter(t => d?.teams?.[t]?.length).sort((a, b) => (b === m.team) - (a === m.team) || a - b);
+      paint('tms', d?.on && l.length ? `<div class="board">${l.map(t => `<article class="card${t === m.team ? ' mine' : ''}"><h3>${tm(t)}${t === m.team ? ` <mark>${T('My team', '우리 조')}</mark>` : ''}</h3><ul class="list">${d.teams[t].map(x => `<li><span dir="ltr">${esc(x.n)}</span>${x.l ? ` <b class="done">${T('Leader', '조장')}</b>` : ''}</li>`).join('')}</ul></article>`).join('')}</div>` : `<p>${T('Teams are not announced yet.', '조 편성이 아직 발표되지 않았습니다.')}</p>`); });
     if (!m.team) ['sf', 'pf', 'cf'].forEach(i => { $(i).insertAdjacentHTML('beforebegin', `<p><b>${T('You can use this after your team is set.', '조가 정해진 뒤에 쓸 수 있습니다.')}</b></p>`); $(i).hidden = true; });
 
     let week = 0, revs = {};
@@ -289,8 +292,8 @@ function start() {
     return all(sh, 'row').map(r => { const o = []; all(r, 'c').forEach(c => { const col = [...c.getAttribute('r').replace(/\d/g, '')].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1, t = c.getAttribute('t'), val = all(c, 'v')[0]?.textContent ?? ''; o[col] = t === 's' ? str[+val] : t === 'inlineStr' ? all(c, 't').map(x => x.textContent).join('') : val; }); return Array.from(o, x => x ?? ''); });
   };
   const toRoster = t => { const hi = t.findIndex(r => r.some(c => /이름|성명|name/i.test(c))); if (hi < 0) throw Error('head'); const h = t[hi].map(x => String(x).replace(/\s/g, '')), col = (...re) => { for (const x of re) { const i = h.findIndex(c => x.test(c)); if (i >= 0) return i; } return -1; };
-    const ko = col(/(이름|성명).*한글|한글.*(이름|성명)/), en = col(/(이름|성명).*영문|영문.*(이름|성명)|english/i, /^name$/i, /^(이름|성명)$/), sid = col(/학번|student(id|no|number)/i), nat = col(/국적|nation/i), g = (r, i) => i < 0 ? '' : String(r[i] ?? '').trim().slice(0, 80);
-    return t.slice(hi + 1).map(r => ({ sid: g(r, sid), name: g(r, en) || g(r, ko), ko: g(r, ko), nation: g(r, nat) })).filter(r => r.name).slice(0, 200).map((r, i) => ({ ...r, no: i + 1 })); };
+    const ko = col(/(이름|성명).*한글|한글.*(이름|성명)/), en = col(/(이름|성명).*영문|영문.*(이름|성명)|english/i, /^name$/i, /^(이름|성명)$/), sid = col(/학번|student(id|no|number)/i), nat = col(/국적|nation/i), noc = col(/^번호$|^no\.?$/i), tc = col(/^조$|^조번호$|^team$/i), lc = col(/^조장$|leader/i), mc = col(/^비고$|추천이유|^memo$/i), g = (r, i) => i < 0 ? '' : String(r[i] ?? '').trim().slice(0, 80);
+    return t.slice(hi + 1).map(r => ({ no: parseInt(g(r, noc)) || 0, sid: g(r, sid), name: g(r, en) || g(r, ko), ko: g(r, ko), nation: g(r, nat), ...(tc < 0 ? {} : { team: /^[1-9]조?$/.test(g(r, tc)) ? parseInt(g(r, tc)) : 0 }), ...(lc < 0 ? {} : { lead: /^(o|○|y|yes|1|조장)$/i.test(g(r, lc)) }), ...(mc < 0 ? {} : { memo: g(r, mc) }) })).filter(r => r.name).slice(0, 200).map((r, i) => ({ ...r, no: r.no || i + 1 })).sort((a, b) => a.no - b.no); };
   const norm = s => String(s ?? '').normalize('NFKD').toUpperCase().replace(/[^A-Z가-힣 ]/g, '').split(/ +/).filter(Boolean).sort().join(' ');
   const find1 = (l, f) => { const x = l.filter(f); return x.length === 1 ? x[0] : null; };
 
@@ -362,7 +365,9 @@ function start() {
     <section class="band" lang="ko" data-k="review"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><div id="pr"></div></section>
     <section class="band" lang="ko" data-k="propose"><h2>조가 낸 퀴즈</h2><div id="pp"></div></section>
     <section class="band" lang="ko" data-k="changes"><h2>고친 이유 기록</h2><div id="pc"></div></section>
-    <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
+    <section class="band" lang="ko" data-k="teams"><h2>조 편성</h2><div id="th"></div>
+      <details id="td"><summary>추천 편성 파일 올리기</summary><div class="form"><label for="tfile">엑셀(xlsx) 또는 CSV 파일. 수강생 명단에 "조" 칸(1~9)을 더한 파일입니다. "조장"과 "비고" 칸도 읽습니다.<input id="tfile" type="file" accept=".xlsx,.csv,.txt"></label></div></details><div id="tp"></div><div id="tb"></div></section>
+    <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['teams', '조 편성'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
     menu('<h1 lang="ko">교수 화면</h1>');
     let run1 = null;
     let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('ts').textContent = u ? `학생 화면에 번역기 열기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
@@ -387,6 +392,28 @@ function start() {
       paint('ag', !S.roster.length ? '<p>수강생 명단을 올리면 출석부가 나옵니다.</p>' : `<p class="tag">○ 출석, △ 지각, × 결석, 공 공결. 칸을 누르면 고칠 수 있습니다. 직접 고친 칸에는 밑줄이 있습니다.</p><div class="scroll"><table class="att"><thead><tr><th>번호</th><th>학번</th><th>이름</th><th>국적</th>${weeks15.map(w => `<th>${w}</th>`).join('')}<th>출석</th><th>지각</th><th>결석</th></tr></thead><tbody>${roster().map(r => { const n = sum(r); return `<tr><td>${r.no}</td><td>${esc(r.sid || '없음')}</td><td>${esc(r.name)}${S.members.some(m => m.rid === r.id) ? '' : ' <small>등록 전</small>'}</td><td>${esc(r.nation)}</td>${weeks15.map(w => { const s = state(r, w); return `<td><button type="button" data-cell="${w}_${r.id}" class="${S.attfix.some(x => x.id === `w${w}_${r.id}`) ? 'fixed' : ''} ${s}" aria-label="${esc(r.name)} ${w}주차 ${ST[s]?.[1] ?? '기록 없음'}">${ST[s]?.[0] ?? '·'}</button></td>`; }).join('')}<td>${n[0]}</td><td>${n[1]}</td><td>${n[2]}</td></tr>`; }).join('')}</tbody></table></div><div class="opts"><button type="button" data-csv="att">출석부 CSV</button></div>`);
       const r = pick && S.roster.find(x => x.id === pick.r); paint('fx', r ? `<div class="card"><p><b>${esc(r.name)}</b> ${pick.w}주차</p><div class="opts">${Object.entries(ST).map(([k, v]) => `<button type="button" data-fix="${k}">${v[1]}</button>`).join('')}<button type="button" data-fix="auto">자동 기록대로</button><button type="button" data-fix="close">닫기</button></div></div>` : '');
     };
+    // 조 편성: 교수가 명단(roster)에 정한 조가 기준이고, 연결된 학생의 조도 같이 바뀜. 학생에게는 이름과 조장만 공개
+    let draft = {}, tpub = null;
+    const pubDoc = (ros, mem) => { const teams = {}; const add = (t, n, l) => { if (t) (teams[t] ??= []).push({ n, l: !!l }); };
+      [...ros].sort((a, b) => !!b.lead - !!a.lead || a.no - b.no).forEach(r => add(r.team, r.name, r.lead)); mem.filter(m => m.status === 'ok' && !isTest(m) && !ros.some(r => r.id === m.rid)).forEach(m => add(m.team, m.name)); return { on: true, teams, at: now() }; };
+    const commitTeams = (over, mOver = {}) => { const b = F.writeBatch(db), ros = S.roster.map(r => ({ ...r, ...over[r.id] })), mo = { ...mOver };
+      const mem = S.members.map(m => { const x = { ...m, ...mo[m.id] }, r = ros.find(r => r.id === x.rid); if (x.status === 'ok' && r?.team != null && r.team !== x.team) { mo[m.id] = { ...mo[m.id], team: r.team }; x.team = r.team; } return x; });
+      Object.entries(over).forEach(([i, o]) => Object.keys(o).length && b.update(D('roster', i), o)); Object.entries(mo).forEach(([i, o]) => b.update(D('members', i), o)); if (tpub?.on) b.set(D('settings', 'teams'), pubDoc(ros, mem)); return b.commit(); };
+    const setDraft = (i, o) => { const r = S.roster.find(x => x.id === i), d = { ...draft[i], ...o }; for (const k in d) if ((r[k] ?? (k === 'team' ? 0 : k === 'lead' ? false : '')) === d[k]) delete d[k]; if (Object.keys(d).length) draft[i] = d; else delete draft[i]; };
+    const drafted = () => S.roster.map(r => ({ ...r, team: r.team ?? 0, ...draft[r.id] })).sort(by('no'));
+    const move = (i, t) => { if (drafted().find(x => x.id === i)?.team !== t) setDraft(i, { team: t, lead: false }); drawTeams(); };
+    const drawTeams = () => { Object.keys(draft).forEach(i => S.roster.some(r => r.id === i) || delete draft[i]); const l = drafted(), n = Object.keys(draft).length, none = l.filter(r => !r.team).length; badge('teams', S.roster.length ? none : 0);
+      if (!S.roster.length) { paint('th', '<p>출석부에서 수강생 명단을 먼저 올려 주세요.</p>'); return paint('tb', ''); }
+      paint('th', `<p>모두 ${l.length}명${none ? `, 조가 없는 학생 ${none}명` : ''}. 이름을 끌어 다른 조에 놓거나 조 번호를 바꾸고 저장합니다.</p><div class="opts"><button type="button" class="go" data-team="save" ${n ? '' : 'disabled'}>${n ? `바꾼 ${n}명 저장` : '저장됨'}</button>${n ? '<button type="button" data-team="reset">변경 취소</button>' : ''}<button type="button" data-team="show" aria-pressed="${!!tpub?.on}" ${n ? 'disabled' : ''}>학생에게 ${tpub?.on ? '공개 중' : '공개하기'}</button><button type="button" data-csv="teams">조 편성 CSV</button></div><p class="note">학생에게는 조 번호, 이름, 조장만 보입니다. 이미 낸 과제와 평가는 그때의 조에 그대로 남습니다.</p>`);
+      paint('tb', `<div class="board">${[...(none ? [0] : []), 1, 2, 3, 4, 5, 6, 7, 8, 9].map(t => { const g = l.filter(r => r.team === t), nat = {}; g.forEach(r => nat[r.nation || '국적 없음'] = (nat[r.nation || '국적 없음'] ?? 0) + 1); const cap = t === 1 || t === 6 ? 4 : 3, top = Math.max(0, ...Object.values(nat)); const tips = !t || !g.length ? [] : [g.length !== cap && `권장 인원은 ${cap}명입니다`, nat['한국'] > 1 && '한국 학생이 2명 이상입니다', top > cap - 1 && `같은 국적은 ${cap - 1}명까지 권장합니다`, g.some(r => r.memo) && !g.some(r => /^컴퓨터/.test(r.memo ?? '')) && '컴퓨터 계열 학생이 없습니다'].filter(Boolean);
+        const ex = S.members.filter(m => m.status === 'ok' && m.team === t && !S.roster.some(r => r.id === m.rid));
+        return `<article class="card" data-drop="${t}"><h3>${t ? `${t}조` : '조 미정'} <small>${g.length}명</small></h3><p class="tag">${Object.entries(nat).map(([k, v]) => `${esc(k)} ${v}`).join(', ') || '비어 있음'}</p>${tips.length ? `<p class="done">확인: ${tips.join(', ')}</p>` : ''}<ul class="list">${g.map(r => `<li draggable="true" data-rid="${r.id}" class="${draft[r.id] ? 'moved' : ''}"><div><b>${esc(r.name)}</b>${r.ko ? ` <small>${esc(r.ko)}</small>` : ''}${r.lead ? ' <b class="done">조장</b>' : ''}<br><small>${esc([r.sid, r.nation].filter(Boolean).join(', '))}${r.memo ? `<br>${esc(r.memo)}` : ''}</small></div><div class="acts">${t ? `<button type="button" data-lead="${r.id}" aria-pressed="${!!r.lead}" aria-label="${esc(r.name)} 조장">조장</button>` : ''}${sel('tt' + r.id, [[0, '미정'], ...nine.map(([a]) => [a, a + '조'])], t).replace('<select', `<select aria-label="${esc(r.name)} 조"`)}</div></li>`).join('')}${ex.map(m => `<li><div>${esc(m.name)} <small>명단에 연결 안 됨</small></div></li>`).join('')}</ul></article>`; }).join('')}</div>`); };
+    const match = list => { const used = new Set(), same = (x, r) => norm(x.name) === norm(r.name) && (!x.sid || !r.sid || x.sid === r.sid) && (!x.ko || !r.ko || x.ko === r.ko);
+      list.forEach(r => { const free = S.roster.filter(x => !used.has(x.id)), old = (r.sid && find1(free, x => x.sid === r.sid)) || find1(free, x => same(x, r)) || find1(free, x => same(x, r) && x.no === r.no); if (old) { used.add(old.id); r.id = old.id; r.sid ||= old.sid; } }); return used; };
+    $('tfile').onchange = async () => { const f = $('tfile').files[0]; if (!f) return; try { const list = toRoster(await readTable(f)); if (!list.some(r => r.team)) throw Error('team'); match(list); draft = {}; const hit = list.filter(r => r.id), miss = list.filter(r => !r.id), left = S.roster.filter(r => !hit.some(x => x.id === r.id));
+        hit.forEach(r => setDraft(r.id, { team: r.team, lead: !!r.lead && !!r.team, ...(r.memo == null ? {} : { memo: r.memo }) })); $('td').open = false;
+        $('tp').innerHTML = `<p><b>${hit.length}명의 편성을 읽었습니다.</b> 아래에서 확인하고 고친 뒤 저장하세요.</p>${miss.length ? `<p>명단에서 찾지 못한 이름: ${miss.map(r => esc(r.name)).join(', ')}</p>` : ''}${left.length ? `<p>파일에 없는 학생: ${left.map(r => esc(r.name)).join(', ')}</p>` : ''}`; drawTeams();
+      } catch (x) { console.error(x); $('tp').innerHTML = '<p>파일을 읽지 못했습니다. 첫 줄에 "이름"과 "조" 칸이 있고 조가 1부터 9까지의 숫자인지 확인해 주세요.</p>'; } $('tfile').value = ''; };
     const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
     const setAtt = (o, en, ko) => run(null, () => F.setDoc(D('settings', 'att'), { codeOn: false, weeks: {}, ...cfg, ...o }), en, ko);
     watch(D('settings', 'att'), s => { cfg = s.data(); if (cfg) { ['start', 'end', 'lateMin'].forEach((k, i) => { if (cfg[k] != null && !dirty.has('a' + (i + 1))) $('a' + (i + 1)).value = cfg[k]; }); weeks15.forEach(w => { if (!dirty.has('d' + w)) $('d' + w).value = cfg.weeks?.[w]?.d ?? ''; }); } drawAtt(); });
@@ -399,15 +426,15 @@ function start() {
       if (await setAtt({ start: s, end: f, lateMin: l, weeks: W }, 'Saved.', '수업 일정을 저장했습니다.')) clean('a1', 'a2', 'a3', ...weeks15.map(w => 'd' + w)); };
     let next = null;
     $('rf').onchange = async () => { const f = $('rf').files[0]; next = null; if (!f) return; try {
-      const list = toRoster(await readTable(f)); if (!list.length) throw Error('empty'); const used = new Set();
-      list.forEach(r => { const free = S.roster.filter(x => !used.has(x.id)), old = (r.sid && find1(free, x => x.sid === r.sid)) || find1(free, x => norm(x.name) === norm(r.name) && (!x.sid || !r.sid) && (!x.ko || !r.ko || x.ko === r.ko)); if (old) { used.add(old.id); r.id = old.id; r.sid ||= old.sid; } });
+      const list = toRoster(await readTable(f)); if (!list.length) throw Error('empty'); const used = match(list);
       const gone = S.roster.filter(x => !used.has(x.id)), nat = {}; list.forEach(r => nat[r.nation || '국적 없음'] = (nat[r.nation || '국적 없음'] ?? 0) + 1); next = { list, gone };
       $('rp').innerHTML = `<p><b>${list.length}명</b>을 읽었습니다. ${Object.entries(nat).map(([k, v]) => `${esc(k)} ${v}명`).join(', ')}</p><p>학번이 빈 학생 ${list.filter(r => !r.sid).length}명, 새로 들어오는 학생 ${list.filter(r => !r.id).length}명</p>${gone.length ? `<p><b>명단에서 빠지는 학생 ${gone.length}명:</b> ${gone.map(x => esc(x.name)).join(', ')}</p>` : ''}<button type="button" class="go" id="rgo">이 명단으로 바꾸기</button>`;
-      $('rgo').onclick = async ev => { const b = F.writeBatch(db); next.list.forEach(({ id, ...r }) => b.set(id ? D('roster', id) : F.doc(C('roster')), r)); next.gone.forEach(x => b.delete(D('roster', x.id))); if (await run(ev.target, () => b.commit(), 'Saved.', '명단을 저장했습니다.')) { $('rp').innerHTML = ''; $('rf').value = ''; $('ar').open = false; } };
+      $('rgo').onclick = async ev => { const b = F.writeBatch(db), ros = next.list.map(({ id, ...r }) => { const o = S.roster.find(x => x.id === id); ['team', 'lead', 'memo'].forEach(k => { if (r[k] == null && o?.[k] != null) r[k] = o[k]; }); const ref = id ? D('roster', id) : F.doc(C('roster')); b.set(ref, r); return { ...r, id: ref.id }; }); next.gone.forEach(x => b.delete(D('roster', x.id)));
+        const mem = S.members.map(m => { const t = ros.find(r => r.id === m.rid)?.team; if (m.status === 'ok' && t != null && t !== m.team) { b.update(D('members', m.id), { team: t }); return { ...m, team: t }; } return m; }); if (tpub?.on) b.set(D('settings', 'teams'), pubDoc(ros, mem)); if (await run(ev.target, () => b.commit(), 'Saved.', '명단을 저장했습니다.')) { $('rp').innerHTML = ''; $('rf').value = ''; $('ar').open = false; } };
     } catch (x) { console.error(x); $('rp').innerHTML = '<p>파일을 읽지 못했습니다. 첫 줄에 "이름"과 "학번" 칸이 있는 xlsx나 CSV인지 확인해 주세요.</p>'; } };
     const draw = {
       members() { badge('members', S.members.filter(m => m.status !== 'ok').length); const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
-        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, [[0, '미정'], ...nine], m.team)}</td><td>${sel('ml' + m.id, [['', '연결 안 됨'], ...S.roster.filter(r => r.id === m.rid || !S.members.some(x => x.rid === r.id)).sort(by('no')).map(r => [r.id, esc(`${r.no}. ${r.name}`)])], m.rid ?? (ok ? '' : guess(m)?.id ?? ''))}${(r => r?.sid && r.sid !== m.sid ? ' <mark>학번 다름</mark>' : '')(S.roster.find(r => r.id === m.rid))}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button>${isTest(m) ? `<button type="button" data-wipe="${m.id}">연습 기록까지 지우기</button>` : ''}</td></tr>`;
+        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, [[0, '미정'], ...nine], (!ok && guess(m)?.team) || m.team)}${!ok && guess(m)?.team && guess(m).team !== m.team ? ` <small>학생이 고른 조 ${m.team || '없음'}</small>` : ''}</td><td>${sel('ml' + m.id, [['', '연결 안 됨'], ...S.roster.filter(r => r.id === m.rid || !S.members.some(x => x.rid === r.id)).sort(by('no')).map(r => [r.id, esc(`${r.no}. ${r.name}`)])], m.rid ?? (ok ? '' : guess(m)?.id ?? ''))}${(r => r?.sid && r.sid !== m.sid ? ' <mark>학번 다름</mark>' : '')(S.roster.find(r => r.id === m.rid))}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button>${isTest(m) ? `<button type="button" data-wipe="${m.id}">연습 기록까지 지우기</button>` : ''}</td></tr>`;
         const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>학번</th><th>조</th><th>수강생 명단</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
         paint('pm', `<h3>승인 대기 ${w.length}명</h3>${w.length ? tab(w) : '<p>기다리는 학생이 없습니다.</p>'}<details><summary>등록한 학생 ${o.length}명</summary>${tab(o, 1)}</details>`); },
       quizzes() { paint('pq', S.quizzes.sort((a, b) => time(b) - time(a)).map(q => { const a = S.answers.filter(x => x.quiz === q.id), k = S.keys.find(x => x.id === q.id)?.answer;
@@ -428,13 +455,14 @@ function start() {
         <form id="lf" class="form"><label for="ln">학생 화면에 한 줄 보내기 (영어 권장)<input id="ln" maxlength="300" value="${esc(live.note)}"></label><button>보내기</button></form>`);
       if ($('lf')) $('lf').onsubmit = e => { e.preventDefault(); setLive({ note: $('ln').value.trim() }).then(() => clean('ln')); }; };
     // 학생 화면이 '아직 없는 문서'를 기다리지 않도록 첫 접속 때 꺼진 상태로 만들어 둠
-    ['live', 'now'].forEach(k => F.getDoc(D('settings', k)).then(x => x.exists() || F.setDoc(D('settings', k), { on: false })).catch(e => console.error(e)));
+    ['live', 'now', 'teams'].forEach(k => F.getDoc(D('settings', k)).then(x => x.exists() || F.setDoc(D('settings', k), { on: false })).catch(e => console.error(e)));
+    watch(D('settings', 'teams'), s => { tpub = s.data(); drawTeams(); });
     const setLive = o => run(null, () => F.setDoc(D('settings', 'live'), { on: true, week: 1, step: 0, look: false, note: '', ...live, ...o }), 'Done.', '학생 화면에 반영했습니다.');
     watch(D('settings', 'live'), s => { live = s.data(); if (live?.on) $('lw').value = live.week; draw.pulse(); });
     $('lw').onchange = () => { if (live?.on) { clean('ln'); setLive({ week: +$('lw').value, step: 0, note: '', look: false }); } };
     draw.proposals = () => paint('pp', S.proposals.sort(by('team')).sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${p.week}주차 ${p.team}조, ${esc(who(p))}</p><h3>${esc(p.q)}</h3><ul>${p.options.map((o, i) => `<li>${esc(o)}${i === p.answer ? ' <b>(정답)</b>' : ''}</li>`).join('')}</ul><p>${esc(p.why)}</p><button type="button" data-use="${p.id}">퀴즈 칸으로 가져가기</button></article>`).join('') || '<p>아직 없습니다.</p>');
     draw.changes = () => paint('pc', S.changes.sort(by('team')).sort(by('week', -1)).map(c => `<article class="card"><p class="tag">${c.week}주차 ${c.team}조, ${esc(who(c))}</p><p>${esc(c.what)}</p><p class="reply">${esc(c.why)}</p></article>`).join('') || '<p>아직 없습니다.</p>');
-    draw.roster = () => { draw.members(); drawAtt(); }; draw.attendance = draw.attfix = drawAtt;
+    draw.roster = () => { draw.members(); drawAtt(); drawTeams(); }; draw.attendance = draw.attfix = drawAtt;
     draw.keys = draw.answers = draw.quizzes;
     Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); drawAtt(); } }));
     watch(D('settings', 'class'), s => { $('rw').value = s.data()?.reviewWeek || 0; });
@@ -446,10 +474,22 @@ function start() {
     // 학번이 TEST로 시작하는 연습 계정만 기록까지 한 번에 지울 수 있음
     const wipe = async i => { const x = F.writeBatch(db); for (const c of ['answers', 'submissions', 'reviews', 'proposals', 'changes', 'attendance', 'questions']) (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); ['pulse', 'presence', 'members'].forEach(c => x.delete(D(c, i))); await x.commit(); };
     const twice = (b, t) => { if (b.dataset.sure) return true; const o = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(() => { delete b.dataset.sure; b.textContent = o; }, 4000); return false; };
-    app.onchange = e => { if (e.target.id.startsWith('ml')) { const i = e.target.id.slice(2), m = S.members.find(x => x.id === i); if (m?.status === 'ok') { clean(e.target.id); const v = e.target.value, r = S.roster.find(x => x.id === v); run(null, () => { const x = F.writeBatch(db); x.update(D('members', i), { rid: v }); if (r && !r.sid && m.sid) x.update(D('roster', v), { sid: m.sid }); return x.commit(); }, 'Saved.', '명단 연결을 바꿨습니다.'); } }
-      if (e.target.id.startsWith('mt') && S.members.find(x => x.id === e.target.id.slice(2))?.status === 'ok') { const i = e.target.id.slice(2); clean(e.target.id); run(null, () => F.updateDoc(D('members', i), { team: +e.target.value }), 'Saved.', '조를 바꿨습니다.'); } };
+    app.onchange = e => { const id = e.target.id, i = id.slice(2), v = e.target.value, m = S.members.find(x => x.id === i);
+      if (id.startsWith('ml')) { const r = S.roster.find(x => x.id === v);
+        if (m?.status === 'ok') { clean(id); run(null, () => commitTeams(r ? { [v]: { ...(r.sid || !m.sid ? {} : { sid: m.sid }), ...(r.team == null ? { team: m.team } : {}) } } : {}, { [i]: { rid: v } }), 'Saved.', '명단 연결을 바꿨습니다.'); }
+        else if (r?.team) { $('mt' + i).value = r.team; dirty.add('mt' + i); } }
+      if (id.startsWith('mt') && m?.status === 'ok') { clean(id); run(null, () => commitTeams(S.roster.some(r => r.id === m.rid) ? { [m.rid]: { team: +v, lead: false } } : {}, { [i]: { team: +v } }), 'Saved.', '조를 바꿨습니다.'); }
+      if (id.startsWith('tt')) { clean(id); move(i, +v); } };
+    app.ondragstart = e => { const l = e.target.closest?.('[data-rid]'); if (l) e.dataTransfer.setData('text/plain', l.dataset.rid); };
+    app.ondragover = e => { if (e.target.closest?.('[data-drop]')) e.preventDefault(); };
+    app.ondrop = e => { const c = e.target.closest?.('[data-drop]'), r = e.dataTransfer.getData('text/plain'); if (c && S.roster.some(x => x.id === r)) { e.preventDefault(); move(r, +c.dataset.drop); } };
     app.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.ok) { const m = S.members.find(x => x.id === d.ok), rid = $('ml' + d.ok).value, r = S.roster.find(x => x.id === rid), t = +$('mt' + d.ok).value; clean('ml' + d.ok, 'mt' + d.ok); run(b, () => { const x = F.writeBatch(db); x.update(D('members', d.ok), { status: 'ok', team: t, rid }); if (r && !r.sid) x.update(D('roster', rid), { sid: m.sid }); return x.commit(); }, 'Approved.', rid ? '승인하고 출석부와 연결했습니다.' : '승인했습니다. 수강생 명단과는 연결되지 않았습니다.'); }
+      if (d.ok) { const m = S.members.find(x => x.id === d.ok), rid = $('ml' + d.ok).value, r = S.roster.find(x => x.id === rid), t = +$('mt' + d.ok).value; clean('ml' + d.ok, 'mt' + d.ok);
+        run(b, () => commitTeams(r ? { [rid]: { team: t, ...(r.sid ? {} : { sid: m.sid }) } } : {}, { [d.ok]: { status: 'ok', team: t, rid } }), 'Approved.', rid ? '승인하고 출석부와 연결했습니다.' : '승인했습니다. 수강생 명단과는 연결되지 않았습니다.'); }
+      if (d.lead) { const r = drafted().find(x => x.id === d.lead), on = !r.lead; drafted().filter(x => x.team === r.team && x.lead).forEach(x => setDraft(x.id, { lead: false })); setDraft(r.id, { lead: on }); drawTeams(); }
+      if (d.team === 'save') { const o = draft; if (await run(b, () => commitTeams(o), 'Saved.', '조 편성을 저장했습니다.')) { draft = {}; $('tp').innerHTML = ''; drawTeams(); } }
+      if (d.team === 'reset') { draft = {}; $('tp').innerHTML = ''; $('tfile').value = ''; drawTeams(); }
+      if (d.team === 'show') { const on = !tpub?.on; run(b, () => F.setDoc(D('settings', 'teams'), on ? pubDoc(S.roster, S.members) : { on: false }), 'Done.', on ? '승인된 학생에게 조 편성을 공개했습니다.' : '학생 화면에서 조 편성을 숨겼습니다.'); }
       if (d.wipe && isTest(S.members.find(x => x.id === d.wipe)) && twice(b, '한 번 더 누르면 모두 삭제')) run(b, () => wipe(d.wipe), 'Deleted.', '연습 계정과 기록을 모두 지웠습니다.');
       if (d.kick && twice(b, '한 번 더 누르면 처리')) run(b, () => F.deleteDoc(D('members', d.kick)), 'Done.', '명단에서 뺐습니다. 제출 기록은 남아 있습니다.');
       if (d.open) { const q = S.quizzes.find(x => x.id === d.open); if (!q.open && q.at0 && !twice(b, '정답이 이미 공개됨. 그래도 열기')) return; run(b, () => F.updateDoc(D('quizzes', d.open), { open: !q.open, at0: true }), 'Done.', q.open ? '마감했습니다.' : '열었습니다.'); }
@@ -464,7 +504,7 @@ function start() {
       if (d.fix) { const p = pick, id = `w${p.w}_${p.r}`; pick = null; drawAtt(); if (d.fix !== 'close') run(null, () => d.fix === 'auto' ? F.deleteDoc(D('attfix', id)) : F.setDoc(D('attfix', id), { week: p.w, rid: p.r, state: d.fix, at: now() }), 'Saved.', '출결을 고쳤습니다.'); }
       if (d.csv) csv(d.csv); };
     const csv = k => { const q = i => S.quizzes.find(x => x.id === i), day = x => x.at?.toDate?.().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }) ?? '';
-      const M = { att: [['번호', '학번', '이름', '이름(한글)', '국적', ...weeks15.map(w => `${w}주`), '출석', '지각', '결석', '공결'], r => [r.no, r.sid, r.name, r.ko, r.nation, ...weeks15.map(w => ST[state(r, w)]?.[1] ?? ''), ...sum(r)]],
+      const M = { teams: [['조', '조장', '번호', '학번', '이름', '이름(한글)', '국적', '비고'], r => [r.team || '', r.lead ? 'O' : '', r.no, r.sid, r.name, r.ko, r.nation, r.memo ?? '']], att: [['번호', '학번', '이름', '이름(한글)', '국적', ...weeks15.map(w => `${w}주`), '출석', '지각', '결석', '공결'], r => [r.no, r.sid, r.name, r.ko, r.nation, ...weeks15.map(w => ST[state(r, w)]?.[1] ?? ''), ...sum(r)]],
         members: [['이름', '학번', '조', '이메일', '상태'], m => [m.name, m.sid, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],
         answers: [['주차', '문제', '이름', '학번', '조', '답', '맞음', '시각'], a => [q(a.quiz)?.week, q(a.quiz)?.q, name(a.uid), sidOf(a.uid), teamOf(a.uid), a.choice + 1, S.keys.find(x => x.id === a.quiz)?.answer === a.choice ? 1 : 0, day(a)]],
         submissions: [['주차', '조', '링크', '메모', '낸 사람', '학번', '시각'], x => [x.week, x.team, x.url, x.note, x.by, sidOf(x.uid), day(x)]],
@@ -474,7 +514,7 @@ function start() {
         changes: [['주차', '조', '고친 것', '이유', '쓴 사람', '학번', '시각'], c => [c.week, c.team, c.what, c.why, c.by, sidOf(c.uid), day(c)]] }[k];
       // 엑셀이 수식으로 읽지 않도록 = + - @ 로 시작하는 글 앞에 '를 붙임
       const cell = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...(k === 'att' ? roster() : S[k]).map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...(k === 'att' ? roster() : k === 'teams' ? [...S.roster].sort(by('no')).sort((a, b) => (a.team || 99) - (b.team || 99)) : S[k]).map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
   }
 }
 }
