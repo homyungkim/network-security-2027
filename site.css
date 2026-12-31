@@ -136,9 +136,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 .dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .att{font-size:15px}.att th,.att td{padding:4px 5px;white-space:nowrap}.room .att button{min-height:34px;min-width:34px;padding:0;border:0;background:none;font-size:17px}.room .att button:hover{background:var(--sea)}.room .att .x{color:var(--route);font-weight:800}.room .att .fixed{text-decoration:underline;text-underline-offset:4px}
 .steps li p{margin:8px 0 0;font-weight:400}.steps [aria-current] .tag{color:inherit}
-#trbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px clamp(16px,3vw,44px);background:var(--sea)}
+#trbar{padding:8px clamp(12px,3vw,44px);background:var(--sea)}#trtop,#trsz{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#trsz{gap:0}#trno{margin:4px 0;font-weight:600}
 [hidden]{display:none!important}
-#trbar .go{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:6px;background:var(--route);color:var(--on);font-weight:700;text-decoration:none}
 /* 공개 항목도 왼쪽 메뉴 옆에 보임 */
 .shell #pub .band{padding:28px clamp(16px,3vw,44px) 48px}.shell #pub h2:first-child{margin-top:0}.shell #draft{padding-inline:16px}.shell #pub #route{min-height:calc(100dvh - 56px)}.shell #pub #route:has(>.title:not([hidden])){min-height:0}
 .shell #pub>section:not(#route,.links,.about){min-height:calc(100dvh - 56px)}.monitor #pub{display:none}
@@ -178,3 +177,8 @@ header nav{height:56px;gap:12px}#logo{flex:none;width:34px;height:34px;fill:none
 #practice{position:fixed;z-index:6;inset-inline-end:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:2px solid var(--route);border-radius:12px;padding:16px 18px;font-size:15px}#practice ol{list-style:none;padding:0;margin:8px 0 0}#practice p{margin-top:8px}
 #when{font-size:17px}#when mark{margin-inline-start:6px}#week .day{color:var(--ink);font-weight:600;margin-bottom:12px;display:block}
 #when .room::before{content:"·";margin-inline:4px}.steps time{font-variant-numeric:tabular-nums;opacity:.75;margin-inline-end:4px}.steps .rest{list-style:none;counter-increment:list-item 0;font-size:14px;opacity:.75}
+/* 번역 자막 패널: 다른 항목을 봐도 위에 붙어 있게 #app을 칸으로 치지 않음 */
+#app:has(#trbar[data-size]:not([data-size=""])){display:contents}
+#trbar[data-size]:not([data-size=""]){position:sticky;top:var(--top);z-index:1}
+#trbox{margin-top:8px}#trbox iframe{display:block;width:100%;height:45vh;height:45dvh;border:1px solid var(--line);border-radius:10px;background:#fff}[data-size=big] #trbox iframe{height:calc(100dvh - var(--top) - 84px)}
+.room #trbar button{min-height:44px;padding:6px 12px}.room #trsz button{border-radius:0;margin:0 0 0 -1px}.room #trsz button:first-child{border-start-start-radius:6px;border-end-start-radius:6px}.room #trsz button:last-child{border-start-end-radius:6px;border-end-end-radius:6px}.room #trsz [aria-pressed=true]{background:var(--deep);color:#f3f7f5}#trnew{padding:10px 6px;font-weight:600;margin-inline-start:auto}
