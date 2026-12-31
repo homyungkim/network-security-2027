@@ -7,7 +7,7 @@
 <meta name="description" content="Network Security, graduate course, spring 2027">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261231w">
+<link rel="stylesheet" href="site.css?v=20261231x">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -18,7 +18,8 @@
 <div id="pub">
 <div class="title band" data-in="home"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 22C15 2 32 8 45 20S80 34 106 8"/><path d="M-5 36C15 16 33 22 46 33S80 48 106 22"/><path d="M-5 50C15 30 33 36 46 47S80 62 106 36"/><path d="M-5 64C15 44 33 50 46 61S80 76 106 50"/><path d="M-5 78C15 58 33 64 46 75S80 90 106 64"/></svg><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
   <p><span data-l="en" lang="en">Graduate course, spring 2027. Department of AI Security, Kyungwoon University. Professor Homyung Kim. 3 credits.</span><span data-l="ko" lang="ko">2027학년도 1학기 대학원, 경운대학교 AI보안학과. 담당 김호명 교수, 3학점.</span></p>
-  <p id="when"></p></div>
+  <p id="when"></p>
+  <a id="newhere" href="#m-guide"><span data-l="en" lang="en">First time here? Start with this guide</span><span data-l="ko" lang="ko">처음 오셨나요? 이 안내부터 보세요</span></a></div>
 <section id="route" class="band" data-in="home route">
   <h2 data-in="route"><span data-l="en" lang="en">Weeks</span><span data-l="ko" lang="ko">주차</span></h2>
   <div class="hero">
@@ -38,6 +39,12 @@
 <section class="band about" data-in="home"><h2><span data-l="en" lang="en">What you will learn</span><span data-l="ko" lang="ko">교과목 개요</span></h2>
 <div><p><span data-l="en" lang="en">You will study the basic concepts and principles of network security, and learn the weaknesses and main attack techniques at each network layer. The course covers cryptography and PKI, security protocols such as IPsec and TLS, firewalls and intrusion detection and prevention systems, and the structure and working principles of zero trust. It also covers security for wireless and mobile, cloud and industrial control networks, and detection methods that use AI.</span><span data-l="ko" lang="ko">본 과목은 네트워크 보안의 기본 개념과 원리를 학습하고, 네트워크 계층별 취약점과 주요 공격 기법을 이해한다. 암호 기술과 PKI, IPsec·TLS 등 보안 프로토콜, 방화벽과 침입 탐지·차단 시스템, 제로트러스트의 구조와 동작 원리를 다루며, 무선·이동통신, 클라우드, 산업제어망 등 다양한 네트워크 환경의 보안 기술과 AI를 활용한 탐지 기법을 학습한다.</span></p>
 <p><span data-l="en" lang="en">The goal is to build the theoretical foundation and research skills you need to analyse network threats and design suitable responses.</span><span data-l="ko" lang="ko">이를 통해 네트워크 보안 위협을 분석하고 적절한 대응 방안을 설계할 수 있는 이론적 기반과 연구 역량 함양을 목표로 한다.</span></p></div></section>
+
+<section id="guide" class="band" data-in="guide">
+  <h2><span data-l="en" lang="en">Start here</span><span data-l="ko" lang="ko">처음 오셨나요?</span></h2>
+  <p><span data-l="en" lang="en">Welcome to Kyungwoon University. Follow the steps in order. You do not need to sign in to read this. Your ticks stay only in this browser.</span><span data-l="ko" lang="ko">경운대학교에 오신 것을 환영합니다. 순서대로 따라 하세요. 로그인하지 않아도 볼 수 있고, 체크 표시는 이 브라우저에만 저장됩니다.</span></p>
+  <p id="gdone" role="status"></p><div id="steps"></div>
+</section>
 
 <section id="class" class="band" data-in="class">
   <h2><span data-l="en" lang="en">One hour of theory, two hours of your research</span><span data-l="ko" lang="ko">이론 1시간, 학생 연구 발표 2시간</span></h2>
@@ -93,15 +100,16 @@
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20261231w"></script>
-<script src="course.js?v=20261231w"></script>
-<script src="app.js?v=20261231w"></script>
-<script src="room-lang.js?v=20261231w"></script>
-<script src="cards.js?v=20261231w"></script>
-<script src="plan.js?v=20261231w"></script>
-<script src="firebase-config.js?v=20261231w"></script>
-<script src="vendor/firebase.js?v=20261231w"></script>
-<script src="room.js?v=20261231w"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20261231w' }));</script>
+<script src="lang.js?v=20261231x"></script>
+<script src="course.js?v=20261231x"></script>
+<script src="guide.js?v=20261231x"></script>
+<script src="app.js?v=20261231x"></script>
+<script src="room-lang.js?v=20261231x"></script>
+<script src="cards.js?v=20261231x"></script>
+<script src="plan.js?v=20261231x"></script>
+<script src="firebase-config.js?v=20261231x"></script>
+<script src="vendor/firebase.js?v=20261231x"></script>
+<script src="room.js?v=20261231x"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20261231x' }));</script>
 </body>
 </html>

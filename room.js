@@ -30,7 +30,7 @@ const when = t => t?.toDate ? t.toDate().toLocaleString('en-GB', { month: 'short
 const sel = (id, list, v) => `<select id="${id}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
 const body = (w, i) => `<p>${two([CARDS[w][i][0], CARDS[w][i][1], ...(CARD_TR[w]?.[i] ?? [])])}</p><p class="terms" dir="ltr" lang="en">${CARDS[w][i][2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p>`;
 const card = (w, i) => `<article class="card"><h3>${two(COURSE.weeks[w - 1].c[i])}</h3>${body(w, i)}</article>`;
-const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12V10', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+const ICONS = { guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z', menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12V10', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   members: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.500 2.500 3.500 5.500', live: 'M3 5h18v11H3zM12 16v4M8 20h8M10 8l4 2.500-4 2.500z',
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
@@ -73,10 +73,10 @@ function start() {
   const badge = (k, n) => { const b = document.querySelector(`#side [data-k="${k}"] .n`); if (b) { b.textContent = n || ''; b.hidden = !n; } };
   const secs = () => [...app.querySelectorAll('section[data-k]')];
   // 공개 항목(#pub)과 로그인 항목(#app)을 한 화면에 두고 고른 것만 보임. 그래서 메뉴와 로그인 상태가 그대로 남음
-  const PUB = [['home', 'Course home', '강의 홈'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '조별 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
+  const PUB = [['home', 'Course home', '강의 홈'], ['guide', 'Start here', '처음 오셨나요?'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '조별 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
   $('pub').before(app); // 지금 단계와 자막이 공개 항목에서도 맨 위에 오게 함
   let shown = '';
-  const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '') || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
+  const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '').split('.')[0] || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
     $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });
     l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && now && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; };
   const go = k => { history.pushState(null, '', '#m-' + k); show(); };

@@ -25,6 +25,24 @@ C.weeks.forEach((w, i) => {
   b.onclick = () => show(picked = i + 1);
   $('map').append(b);
 });
+// 첫 시간 안내: 한 단계씩 펼치고, 마쳤다고 표시하면 다음 단계가 열림
+{
+  const link = (u, t) => `<p><a class="gl" href="${esc(u)}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener noreferrer"'}>${two(t)}</a></p>`;
+  const draw = x => x.when ? '<p class="whenhere"></p>' : x.p ? `<p>${two(x.p)}</p>` : x.ol ? `<ol>${x.ol.map(t => `<li>${two(t)}</li>`).join('')}</ol>` : x.ul ? `<ul>${x.ul.map(t => `<li>${two(t)}</li>`).join('')}</ul>`
+    : x.a ? link(...x.a) : x.wait ? `<p class="wait"><mark>${two(['Not final', '확정 전'])}</mark> ${two(x.wait)}</p>`
+    : x.src ? `<p class="note"><a href="${esc(x.src)}" target="_blank" rel="noopener noreferrer">${two(['Source: Kyungwoon University website, checked 31 December 2026', '출처: 경운대학교 공식 홈페이지, 2026년 12월 31일 확인', 'ماخذ: کیونگ وون یونیورسٹی کی ویب سائٹ، 31 دسمبر 2026 کو دیکھا گیا', 'Manba: Kyungwoon universiteti sayti, 2026-yil 31-dekabrda tekshirilgan'])}</a></p>`
+    : x.grades ? `<ul class="gg">${C.grades.map(g => `<li><b>${g.p}</b> ${two(g.n)}</li>`).join('')}</ul>`
+    : x.tel ? `<ul class="tel">${x.tel.map(([n, at, t]) => `<li><b>${two(n)}</b>${at ? `<span>${two(at)}</span>` : ''}<a dir="ltr" href="tel:+82${t.slice(1).replace(/-/g, '')}">${t}</a></li>`).join('')}</ul>`
+    : x.faq.map(([q, a]) => `<h4>${two(q)}</h4><p>${two(a)}</p>`).join('');
+  $('steps').innerHTML = GUIDE.map((g, i) => `<details id="g-${g.k}" name="guide"><summary><i>${i + 1}</i><b>${two(g.t)}</b></summary><div>${g.b.map(draw).join('')}<label for="gc-${g.k}"><input type="checkbox" id="gc-${g.k}">${two(['I have done this step', '이 단계를 마쳤습니다', 'میں نے یہ مرحلہ مکمل کر لیا', 'Bu qadamni bajardim'])}</label></div></details>`).join('');
+  const open = k => { const d = $('g-' + k); if (d) { GUIDE.forEach(g => { $('g-' + g.k).open = g.k === k; }); setTimeout(() => d.scrollIntoView({ block: 'start' }), 60); } };
+  const mark = () => { const n = GUIDE.filter(g => $('gc-' + g.k).checked).length, m = GUIDE.length; GUIDE.forEach(g => $('g-' + g.k).classList.toggle('ok', $('gc-' + g.k).checked));
+    $('gdone').innerHTML = two([`${n} of ${m} steps done`, `${m}단계 중 ${n}단계 완료`, `${m} میں سے ${n} مراحل مکمل`, `${m} qadamdan ${n} tasi bajarildi`]); };
+  GUIDE.forEach((g, i) => { const c = $('gc-' + g.k); c.checked = get('g.' + g.k, '') === '1'; c.onchange = () => { put('g.' + g.k, c.checked ? '1' : ''); mark(); if (c.checked && GUIDE[i + 1]) open(GUIDE[i + 1].k); }; });
+  mark(); const first = GUIDE.find(g => !$('gc-' + g.k).checked); if (first) $('g-' + first.k).open = true;
+  // 주소 #m-guide.lms 처럼 단계를 적으면 그 단계를 펼침
+  const at = () => { const m = location.hash.match(/^#m-guide\.(\w+)$/); if (m) open(m[1]); }; addEventListener('hashchange', at); at();
+}
 // 수업 일정: 요일과 날짜를 네 언어로 보여 줌
 const LOC = { en: 'en-GB', ko: 'ko-KR', ur: 'ur-PK-u-nu-latn' }, DAY = 864e5;
 // 우즈베크어 날짜 이름은 브라우저에 없는 경우가 많아 직접 적음
@@ -45,6 +63,7 @@ const setSchedule = s => {
   const r = esc(sched.room), m = sched.room.match(/^제?\s*(\d+)\s*호관\s*([\w-]+)호?$/), room = m ? [`Building ${m[1]}, Room ${m[2]}`, r, `عمارت ${m[1]}، کمرہ ${m[2]}`, `${m[1]}-bino, ${m[2]}-xona`] : [r, r, r, r];
   const a = fmt(top, { weekday: 'long' }), b = fmt(first, { month: 'long', day: 'numeric' }), t = `${s.start}\u2013${s.end}`;
   $('when').innerHTML = `<b>${two(['Class time', '수업 시간'])}</b> ${two([`Every ${a[0]} ${t}, from ${b[0]}`, `매주 ${a[1]} ${t}, ${b[1]} 시작`, `ہر ${a[2]} \u2066${t}\u2069، ${b[2]} سے`, `Har ${a[3]} ${t}, ${b[3]}dan boshlab`])}${r ? ` <span class="room">${two(room)}</span>` : ''}${s.temp ? ` <mark>${two(['Not final', '확정 전'])}</mark>` : ''}`;
+  document.querySelectorAll('.whenhere').forEach(e => { e.innerHTML = $('when').innerHTML; });
   show(picked || C.currentWeek || 1);
 };
 globalThis.setSchedule = setSchedule;
