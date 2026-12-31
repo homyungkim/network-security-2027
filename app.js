@@ -31,6 +31,7 @@ C.weeks.forEach((w, i) => {
   const draw = x => x.when ? '<p class="whenhere"></p>' : x.p ? `<p>${two(x.p)}</p>` : x.ol ? `<ol>${x.ol.map(t => `<li>${two(t)}</li>`).join('')}</ol>` : x.ul ? `<ul>${x.ul.map(t => `<li>${two(t)}</li>`).join('')}</ul>`
     : x.a ? link(...x.a) : x.wait ? `<p class="wait"><mark>${two(['Not final', '확정 전'])}</mark> ${two(x.wait)}</p>`
     : x.warn ? `<p class="warn"><b>${two(x.warn)}</b></p>`
+    : x.ai ? `<ul class="ai">${AI_RULES.map(([t, u, r]) => `<li><b>${two(t)}</b> <mark>${two(u)}</mark><br>${two(r)}</li>`).join('')}</ul>`
     : x.src ? `<p class="note"><a href="${esc(x.src)}" target="_blank" rel="noopener noreferrer">${two(['Source: Kyungwoon University website, checked 31 December 2026', '출처: 경운대학교 공식 홈페이지, 2026년 12월 31일 확인', 'ماخذ: کیونگ وون یونیورسٹی کی ویب سائٹ، 31 دسمبر 2026 کو دیکھا گیا', 'Manba: Kyungwoon universiteti sayti, 2026-yil 31-dekabrda tekshirilgan'])}</a></p>`
     : x.grades ? `<ul class="gg">${C.grades.map(g => `<li><b>${g.p}</b> ${two(g.n)}</li>`).join('')}</ul>`
     : x.tel ? `<ul class="tel">${x.tel.map(([n, at, t]) => `<li><b>${two(n)}</b>${at ? `<span>${two(at)}</span>` : ''}<a dir="ltr" href="tel:+82${t.slice(1).replace(/-/g, '')}">${t}</a></li>`).join('')}</ul>`
@@ -58,7 +59,7 @@ const setSchedule = s => {
   sched = { start: s.start, end: s.end, temp: !!s.temp, weeks, room: String(s.room ?? base.room ?? '').slice(0, 60) };
   // 오늘이 든 주(월~일)의 주차. 개강 전은 0
   const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), mon = plus(today, -((new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7)), end = plus(mon, 6);
-  C.currentWeek = fixed || +(Object.keys(weeks).find(w => weeks[w] >= mon && weeks[w] <= end) ?? Object.keys(weeks).filter(w => weeks[w] < mon).pop() ?? 0);
+  C.currentWeek = fixed || +((l => (l.find(w => weeks[w] >= today) ?? l.pop()))(Object.keys(weeks).filter(w => weeks[w] >= mon && weeks[w] <= end).sort((a, b) => weeks[a] < weeks[b] ? -1 : 1)) ?? Object.keys(weeks).filter(w => weeks[w] < mon).pop() ?? 0);
   const count = {}; Object.values(weeks).forEach(d => { const k = new Date(d + 'T00:00:00Z').getUTCDay(); (count[k] ??= []).push(d); }); const top = Object.values(count).sort((a, b) => b.length - a.length)[0][0], first = Object.values(weeks).sort()[0];
   // '제2호관 322' 꼴이면 다른 언어로도 바꿔 보이고, 아니면 적은 그대로 보임
   const r = esc(sched.room), m = sched.room.match(/^제?\s*(\d+)\s*호관\s*([\w-]+)호?$/), room = m ? [`Building ${m[1]}, Room ${m[2]}`, r, `عمارت ${m[1]}، کمرہ ${m[2]}`, `${m[1]}-bino, ${m[2]}-xona`] : [r, r, r, r];
@@ -114,7 +115,7 @@ addEventListener('hashchange', weekAt);
 function show(n) {
   const w = C.weeks[n - 1];
   document.querySelectorAll('#map button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n));
-  const day = sched?.weeks[n], when = day ? `<p class="day">${two(fmt(day, { month: 'long', day: 'numeric', weekday: 'short' }))} <span dir="ltr">${sched.start}\u2013${sched.end}</span></p>` : `<p class="day">${two(['No class date yet', '수업 날짜 미정'])}</p>`;
+  const day = sched?.weeks[n], when = day ? `<p class="day">${two(fmt(day, { month: 'long', day: 'numeric', weekday: 'short' }))} <span dir="ltr">${sched.start}\u2013${sched.end}</span></p>` : `<p class="day">${two(sched && Object.keys(sched.weeks).some(w => +w < n) && Object.keys(sched.weeks).some(w => +w > n) ? ['No class this week', '이번 주는 휴강', 'اس ہفتے کلاس نہیں ہے', 'Bu hafta dars yoʻq'] : ['No class date yet', '수업 날짜 미정'])}</p>`;
   $('week').innerHTML = `<p>${two([`Week ${n}`, `${n}주차`, `ہفتہ ${n}`, `${n}-hafta`])}${n === C.currentWeek ? `<mark>${two(['This week', '이번 주'])}</mark>` : ''}</p>
     <h2>${two(w.t)}</h2>${when}<ul>${w.c.map(x => `<li>${two(x)}</li>`).join('')}</ul>
     <dl><dt>${two(['In class', '학생 활동'])}</dt><dd>${two(w.s)}</dd><dt>${two(['Hand in', '제출물'])}</dt><dd>${two(w.d)}</dd>

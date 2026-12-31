@@ -5,15 +5,15 @@ const PLAN = {
 1: [
   {"min":10,"go":"guide.course","t":["Welcome and course guide","환영과 과목 소개","خوش آمدید اور کورس کا تعارف","Xush kelibsiz va kurs bilan tanishuv"],"note":"번역기 QR을 화면에 띄워 입장시킨다. 이 수업에서 배우는 것과 오늘 할 일을 소개한다."},
   {"min":15,"go":"guide.account","t":["School account and LMS","학교 계정과 LMS 접속","یونیورسٹی اکاؤنٹ اور LMS","Universitet hisobi va LMS"],"note":"LMS(https://lms.ikw.ac.kr/ilos/main/main_form.acl)를 열고 접속 순서를 한 단계씩 함께 한다. 로그인한 학생은 LMS 스마트 출석까지 해 본다. 접속하지 못한 학생의 이름과 이유를 적어 수업 뒤 처리한다."},
-  {"min":15,"go":"","t":["Join the class page","홈페이지 로그인과 등록","کلاس کے صفحے میں شامل ہوں","Dars sahifasiga qoʻshilish"],"note":"QR로 주소를 보여 주고 등록 요청을 승인한다. 조는 2주차에 바로잡는다."},
+  {"min":15,"go":"","t":["Join the class page","홈페이지 로그인과 등록","کلاس کے صفحے میں شامل ہوں","Dars sahifasiga qoʻshilish"],"note":"QR로 주소를 보여 주고 등록 요청을 승인한다. 조는 2주차에 바로잡는다. 1교시 안에 29명을 모두 승인한다. 못 한 학생은 이름을 적어 두고 쉬는 시간에 승인한 뒤, 홈페이지 출석 칸을 직접 고친다."},
   {"min":10,"go":"guide.captions","t":["Turn on live captions","번역 자막 켜기","براہ راست ترجمہ چلائیں","Jonli subtitrni yoqish"],"note":"학생을 홈페이지의 번역 패널로 옮기고 29명이 모두 접속했는지 확인한다."},
   {"min":10,"go":"guide.class","t":["How a class works, and attendance","수업 한 회의 진행과 출석","کلاس کیسے چلتی ہے، اور حاضری","Dars qanday oʻtadi va davomat"],"note":"먼저 \"6주 이상 결석하면 성적과 관계없이 F\"를 화면에 크게 띄우고, 학교 규정임을 영어로 두 번 말한다. 3시간이 어떤 순서로 진행되는지 보여 준다. 공식 출석은 LMS 스마트 출석이고 홈페이지 출석은 확인용임을 알린다. 과제는 홈페이지나 교수 이메일로 내고, 공결 출석 인정 서류는 교수에게 직접 낸다고 안내한다."},
   {"min":10,"go":"quiz","t":["Practice","화면 연습","مشق","Mashq"],"note":"연습 문항 1개를 열고 강의 따라가기를 한 번 넘겨 본다. 점수에 넣지 않는다."},
   {"min":10,"go":"guide.grading","t":["Grading and stand-in rules","평가와 대리 발표 규칙","نمبر اور متبادل مقرر کے قواعد","Baholash va oʻrnini bosuvchi notiq qoidalari"],"note":"평가 비율은 초안임을 밝히고, 점수가 매겨지는 활동과 대리 발표 규칙을 설명한다."},
   {"min":10,"go":"guide.team","t":["Teamwork and the paper","조 활동과 논문","ٹیم کا کام اور مقالہ","Jamoa ishi va maqola"],"note":"조마다 논문 1편을 쓰는 과정과 역할 세 가지를 보여 준다. 조는 2주차에 발표한다."},
   {"min":10,"go":"ask","t":["How to ask for help","질문하는 방법","مدد کیسے مانگیں","Qanday yordam soʻrash"],"note":"학생 질문 화면을 보여 주고 자주 묻는 질문에 답한다."},
-  {"min":15,"go":"","t":["Research ethics and AI rules","연구윤리와 AI 사용 규칙","تحقیقی اخلاقیات اور AI کے قواعد","Tadqiqot etikasi va AI qoidalari"],"note":"AI가 만든 가짜 참고문헌을 찾는 과정을 직접 보여 준다."},
-  {"min":15,"go":"","t":["Skills and topic survey","역량·희망 주제 설문","مہارت اور موضوع کا سروے","Koʻnikma va mavzu soʻrovnomasi"],"note":"주제 풀 세 가지를 짧게 설명하고 설문을 받는다. LMS와 홈페이지에 접속하지 못한 학생도 함께 확인한다."},
+  {"min":15,"go":"","t":["Research ethics and AI rules","연구윤리와 AI 사용 규칙","تحقیقی اخلاقیات اور AI کے قواعد","Tadqiqot etikasi va AI qoidalari"],"note":"과제별 AI 허용 범위표(aiRules)를 5분 동안 보여 준 뒤, AI가 만든 가짜 참고문헌을 찾는 과정을 직접 보여 준다."},
+  {"min":15,"go":"","t":["Skills and topic survey","역량·희망 주제 설문","مہارت اور موضوع کا سروے","Koʻnikma va mavzu soʻrovnomasi"],"note":"주제 풀 세 가지를 짧게 설명하고 설문을 받는다. LMS와 홈페이지에 접속하지 못한 학생도 함께 확인한다. 홈페이지에 설문 기능이 없으면 LMS 설문으로 받고, LMS에 접속하지 못한 학생은 종이로 받는다."},
   {"min":15,"go":"live","t":["First idea: where trust changes","첫 이론: 신뢰가 바뀌는 곳","پہلا تصور: اعتماد کہاں بدلتا ہے","Birinchi gʻoya: ishonch qayerda oʻzgaradi"],"note":"고른 5장만 설명하고 마지막 2분에 핵심 질문을 던진다. 문제 풀이는 하지 않는다.","card":1,"slides":"1장 PPT 5, 12, 30, 31, 60","q":["Where does trust change in your home network, and what should be checked there?","집이나 연구실 망에서 신뢰가 바뀌는 곳은 어디이고, 거기서 무엇을 확인해야 하나?","آپ کے گھر کے نیٹ ورک میں اعتماد کہاں بدلتا ہے، اور وہاں کیا جانچنا چاہیے؟","Uy tarmogʻingizda ishonch qayerda oʻzgaradi va u yerda nimani tekshirish kerak?"],"act":"stop"},
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2주차까지 할 일 두 가지(1장 읽기, 접속이 안 된 계정 해결)를 알린다."}
 ],
@@ -27,11 +27,11 @@ const PLAN = {
   {"min":10,"go":"","t":["Teams announced","조 발표","ٹیموں کا اعلان","Jamoalar eʼlon qilinadi"],"note":"9개 조를 화면에 띄우고 홈페이지의 조를 바로잡는다."},
   {"min":10,"go":"","t":["Choose roles","역할 정하기","ذمہ داریاں طے کریں","Vazifalarni tanlash"],"note":"실험·분석, 문헌·검증, 집필·발표 역할을 설명한다."},
   {"min":17,"go":"","t":["Model talk","교수 시범 발표","نمونے کی پیشکش","Namuna taqdimot"],"note":"10분 발표하고 7분 질문을 받는다. 이론 연결 슬라이드의 좋은 예를 보여 준다."},
-  {"min":13,"go":"","t":["Practise scoring","채점 맞춰 보기","نمبر دینے کی مشق","Baholash mashqi"],"note":"2주차 평가를 연 뒤 점수 분포를 보고 기준을 맞춘다. 성적에 넣지 않는다."},
+  {"min":13,"go":"","t":["Practise scoring","채점 맞춰 보기","نمبر دینے کی مشق","Baholash mashqi"],"note":"홈페이지 평가 칸은 쓰지 않는다. 항목마다 0~5점을 손가락으로 동시에 들게 하고, 차이가 큰 항목의 이유를 두 명에게 물어 기준을 맞춘다. 성적에 넣지 않는다."},
   {"min":12,"go":"","t":["Threat modelling for your paper","위협 모델링으로 논문 문제 잡기","آپ کے مقالے کے لیے خطرات کی ماڈلنگ","Maqolangiz uchun tahdidlarni modellashtirish"],"note":"STRIDE와 ATT&CK를 4장으로 설명하고, 논문의 위협 모델에 쓰는 법을 보여 준다.","slides":"1장 PPT 41, 43, 44, 48"},
   {"min":16,"go":"","t":["Paper structure and topic pool","논문 구조와 주제 풀","مقالے کی ساخت اور موضوعات","Maqola tuzilishi va mavzular"],"note":"좋은 논문 한 편의 구조를 보여 주고 주제 풀의 주의점을 설명한다."},
   {"min":16,"go":"submit","t":["Team topic discussion","조별 주제 토의","ٹیم میں موضوع پر گفتگو","Jamoada mavzu muhokamasi"],"note":"조를 돌며 주제가 너무 넓은 곳을 줄여 준다."},
-  {"min":6,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"A그룹 첫 발표 순서와 24시간 전 제출을 알린다."}
+  {"min":6,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"먼저 2분 동안 오늘의 핵심을 영어 한 문장으로 받는다. A그룹 첫 발표 순서와 24시간 전 제출을 알린다."}
 ],
 3: [
   {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 교수가 준비한 1문항을 연다. 지난주 핵심을 묻는다."},
@@ -47,7 +47,7 @@ const PLAN = {
   {"min":16,"go":"review","t":["Talk, Team 4","4조 발표","پیشکش، ٹیم 4","Taqdimot, 4-jamoa"],"note":"발표 10분, 9조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":4,"red":9,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":16,"go":"review","t":["Talk, Team 5","5조 발표","پیشکش، ٹیم 5","Taqdimot, 5-jamoa"],"note":"발표 10분, 6조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":5,"red":6,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":13,"go":"review","t":["Joint Q&A","함께 질의응답","مشترکہ سوال و جواب","Birgalikda savol-javob"],"note":"발표마다 다 하지 못한 질문을 모아 조마다 2분쯤 답하게 한다. 남는 시간에 이론을 잘못 쓴 곳을 바로잡는다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 4: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 3주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":3},
@@ -58,11 +58,12 @@ const PLAN = {
   {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
   {"min":20,"go":"review","t":["Talk, Team 6","6조 발표","پیشکش، ٹیم 6","Taqdimot, 6-jamoa"],"note":"발표 10분, 1조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","act":"openReviews","team":6,"red":1,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":20,"go":"review","t":["Talk, Team 7","7조 발표","پیشکش، ٹیم 7","Taqdimot, 7-jamoa"],"note":"발표 10분, 2조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":7,"red":2,"parts":"발표 10분, 질의 7분, 채점 3분"},
-  {"min":10,"go":"review","t":["Quick notes on the talks","발표 중간 정리","پیشکشوں پر مختصر نوٹ","Taqdimotlar boʻyicha qisqa qaydlar"],"note":"앞의 두 발표에서 이론을 잘못 쓴 곳을 바로잡는다."},
+  {"min":7,"go":"review","t":["Quick notes on the talks","발표 중간 정리","پیشکشوں پر مختصر نوٹ","Taqdimotlar boʻyicha qisqa qaydlar"],"note":"앞의 두 발표에서 이론을 잘못 쓴 곳을 바로잡는다."},
+  {"min":3,"go":"survey","t":["Anonymous survey","익명 설문","گمنام سروے","Anonim soʻrovnoma"],"note":"자막, 강의 난이도, 조 활동을 묻는 설문을 연다. 이름을 받지 않는다고 말한다."},
   {"min":20,"go":"review","t":["Talk, Team 8","8조 발표","پیشکش، ٹیم 8","Taqdimot, 8-jamoa"],"note":"발표 10분, 3조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":8,"red":3,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":20,"go":"review","t":["Talk, Team 9","9조 발표","پیشکش، ٹیم 9","Taqdimot, 9-jamoa"],"note":"발표 10분, 4조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":9,"red":4,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":5,"go":"submit","t":["Journal approval","저널 승인","جریدے کی منظوری","Jurnalni tasdiqlash"],"note":"B그룹의 후보 저널을 SCIE·Scopus 등재, 게재료, 투고 범위로 함께 확인하고 승인 여부를 알린다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 5: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 4주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":4},
@@ -70,7 +71,7 @@ const PLAN = {
   {"min":11,"go":"live","t":["Signature-based and behaviour-based detection","시그니처 기반 탐지와 행위 기반 탐지","سگنیچر اور رویے کی بنیاد پر پتا لگانا","Signatura va xatti-harakat asosida aniqlash"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"5장 PPT 23, 31, 34"},
   {"min":11,"go":"live","t":["Encrypted traffic analysis, false positives and false negatives","암호화 트래픽 분석, 오탐과 미탐","انکرپٹڈ ٹریفک کا تجزیہ، فالس پازیٹو اور فالس نیگیٹو","Shifrlangan trafik tahlili, soxta ijobiy va soxta salbiy natijalar"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"5장 PPT 39, 40, 47, 57, 63"},
   {"min":2,"go":"live","t":["One-minute explain-back","1분 다시 설명하기","ایک منٹ میں دوبارہ سمجھائیں","Bir daqiqada qayta tushuntirish"],"note":"학생 1명을 지목한다. 통역 오류가 드러나면 바로잡는다.","q":["A detector is wrong only 0.1% of the time. Why can most of its alerts still be false?","오탐률이 0.1%인 탐지기의 경보가 왜 대부분 거짓일 수 있나?","ایک ڈیٹیکٹر صرف 0.1% بار غلط ہوتا ہے۔ پھر بھی اس کے زیادہ تر الرٹ غلط کیوں ہو سکتے ہیں؟","Detektor atigi 0,1% holatda adashadi. Nega signallarining koʻpi baribir yolgʻon boʻlishi mumkin?"],"act":"stop"},
-  {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
+  {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"4문항 가운데 1문항은 틀린 풀이에서 잘못된 곳을 찾는 문항이다. 번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
   {"min":16,"go":"review","t":["Talk, Team 2","2조 발표","پیشکش، ٹیم 2","Taqdimot, 2-jamoa"],"note":"발표 10분, 8조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","act":"openReviews","team":2,"red":8,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":16,"go":"review","t":["Talk, Team 3","3조 발표","پیشکش، ٹیم 3","Taqdimot, 3-jamoa"],"note":"발표 10분, 9조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":3,"red":9,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":16,"go":"review","t":["Talk, Team 4","4조 발표","پیشکش، ٹیم 4","Taqdimot, 4-jamoa"],"note":"발표 10분, 6조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":4,"red":6,"parts":"발표 10분, 질의 4분, 채점 2분"},
@@ -78,7 +79,7 @@ const PLAN = {
   {"min":16,"go":"review","t":["Talk, Team 5","5조 발표","پیشکش، ٹیم 5","Taqdimot, 5-jamoa"],"note":"발표 10분, 7조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":5,"red":7,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":16,"go":"review","t":["Talk, Team 1","1조 발표","پیشکش، ٹیم 1","Taqdimot, 1-jamoa"],"note":"발표 10분, 7조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":1,"red":7,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":13,"go":"review","t":["Joint Q&A","함께 질의응답","مشترکہ سوال و جواب","Birgalikda savol-javob"],"note":"발표마다 다 하지 못한 질문을 모아 조마다 2분쯤 답하게 한다. 남는 시간에 이론을 잘못 쓴 곳을 바로잡는다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 6: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 5주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":5},
@@ -86,14 +87,14 @@ const PLAN = {
   {"min":11,"go":"live","t":["Limits of ML detection: data bias, concept drift, adversarial evasion","ML 탐지 모델의 한계: 데이터 편향, 개념 드리프트, 적대적 우회","ML ڈیٹیکشن کی حدود: ڈیٹا کا تعصب، کانسیپٹ ڈرفٹ، مخالفانہ چکما (adversarial evasion)","ML aniqlash chegaralari: ma’lumotlar ogʻishi, concept drift, adversarial chetlab oʻtish"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"10장 PPT 23, 24, 26, 35, 37, 39"},
   {"min":11,"go":"live","t":["LLM and AI-agent traffic and its control","LLM·AI 에이전트 트래픽과 통제","LLM اور AI ایجنٹ کی ٹریفک اور اس کا کنٹرول","LLM va AI-agent trafigi hamda uni nazorat qilish"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"10장 PPT 31, 48, 54, 59"},
   {"min":2,"go":"live","t":["One-minute explain-back","1분 다시 설명하기","ایک منٹ میں دوبارہ سمجھائیں","Bir daqiqada qayta tushuntirish"],"note":"학생 1명을 지목한다. 통역 오류가 드러나면 바로잡는다.","q":["A model has 99.9% accuracy. Why may it catch no attacks?","정확도 99.9%인 모델이 왜 공격을 하나도 못 잡을 수 있나?","ایک ماڈل کی درستگی 99.9% ہے۔ پھر بھی وہ کوئی حملہ کیوں نہیں پکڑتا؟","Model aniqligi 99,9%. Nega u birorta hujumni ham topmasligi mumkin?"],"act":"stop"},
-  {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
+  {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"4문항 가운데 1문항은 틀린 풀이에서 잘못된 곳을 찾는 문항이다. 번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
   {"min":20,"go":"review","t":["Talk, Team 7","7조 발표","پیشکش، ٹیم 7","Taqdimot, 7-jamoa"],"note":"발표 10분, 3조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","act":"openReviews","team":7,"red":3,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":20,"go":"review","t":["Talk, Team 8","8조 발표","پیشکش، ٹیم 8","Taqdimot, 8-jamoa"],"note":"발표 10분, 4조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":8,"red":4,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":10,"go":"review","t":["Quick notes on the talks","발표 중간 정리","پیشکشوں پر مختصر نوٹ","Taqdimotlar boʻyicha qisqa qaydlar"],"note":"앞의 두 발표에서 이론을 잘못 쓴 곳을 바로잡는다."},
   {"min":20,"go":"review","t":["Talk, Team 9","9조 발표","پیشکش، ٹیم 9","Taqdimot, 9-jamoa"],"note":"발표 10분, 5조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":9,"red":5,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":20,"go":"review","t":["Talk, Team 6","6조 발표","پیشکش، ٹیم 6","Taqdimot, 6-jamoa"],"note":"발표 10분, 2조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":6,"red":2,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":5,"go":"submit","t":["Data and search plan check","데이터·검색 계획 점검","ڈیٹا اور تلاش کے منصوبے کی جانچ","Maʼlumot va qidiruv rejasini tekshirish"],"note":"데이터셋의 알려진 오류, 문헌 검색식, 제외 기준에서 겹치는 문제를 짚는다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 7: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 6주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":6},
@@ -102,24 +103,24 @@ const PLAN = {
   {"min":11,"go":"live","t":["ZTNA, microsegmentation, SASE","ZTNA, 마이크로세그먼테이션, SASE","ZTNA، مائیکرو سیگمنٹیشن، SASE","ZTNA, mikrosegmentatsiya, SASE"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다. 마지막에 10장 62번(AI 에이전트의 권한 경계)을 한 장 보여 준다.","card":2,"slides":"7장 PPT 40, 42, 46, 51, 64"},
   {"min":2,"go":"live","t":["One-minute explain-back","1분 다시 설명하기","ایک منٹ میں دوبارہ سمجھائیں","Bir daqiqada qayta tushuntirish"],"note":"학생 1명을 지목한다. 통역 오류가 드러나면 바로잡는다.","q":["A password and an app code are both stolen. What would still stop the attacker?","비밀번호와 앱 인증번호를 모두 빼앗겨도 공격자를 막을 수 있는 것은 무엇인가?","پاس ورڈ اور ایپ کا کوڈ دونوں چوری ہو گئے۔ حملہ آور کو پھر بھی کیا روکے گا؟","Parol ham, ilova kodi ham oʻgʻirlandi. Hujumchini baribir nima toʻxtatadi?"],"act":"stop"},
   {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
-  {"min":25,"go":"","t":["Read another team's draft","다른 조 원고 읽기","دوسری ٹیم کا مسودہ پڑھیں","Boshqa jamoa qoralamasini oʻqish"],"note":"조 이름을 지운 원고를 번호로 나눠 준다. 어느 조 원고인지 말하지 않는다."},
-  {"min":15,"go":"","t":["Write the review","리뷰서 쓰기","جائزہ لکھیں","Taqriz yozish"],"note":"리뷰가 칭찬이나 영어 지적에 머물지 않게 돌아본다."},
-  {"min":10,"go":"","t":["Get your reviews","리뷰서 돌려받기","اپنے جائزے وصول کریں","Taqrizlarni olish"],"note":"리뷰서를 원고의 주인에게 전달한다."},
-  {"min":45,"go":"changes","t":["Team consultations","조별 상담과 고치기","ٹیموں سے مشاورت","Jamoalar bilan maslahat"],"note":"조마다 5분씩 1조부터 9조까지 상담한다."},
+  {"min":25,"go":"","t":["Read another team's draft","다른 조 원고 읽기","دوسری ٹیم کا مسودہ پڑھیں","Boshqa jamoa qoralamasini oʻqish"],"note":"조 이름을 지운 원고를 번호로 나눠 준다. 어느 조 원고인지 말하지 않는다. 홈페이지에 원고 배정 기능이 없으면 번호만 적힌 PDF를 조마다 교수 이메일로 보내거나 인쇄해 나눠 준다. 파일 이름과 문서 속성의 작성자 이름도 지운다."},
+  {"min":15,"go":"","t":["Write the review","리뷰서 쓰기","جائزہ لکھیں","Taqriz yozish"],"note":"리뷰가 칭찬이나 영어 지적에 머물지 않게 돌아본다. 기능이 없으면 원고 번호만 적은 종이 리뷰서에 쓰게 한다. 리뷰한 조의 이름은 적지 않는다."},
+  {"min":10,"go":"","t":["Get your reviews","리뷰서 돌려받기","اپنے جائزے وصول کریں","Taqrizlarni olish"],"note":"리뷰서를 원고의 주인에게 전달한다. 종이로 받으면 교수가 걷어서 번호를 보고 원고 주인에게 직접 준다. 조끼리 주고받지 않는다."},
+  {"min":45,"go":"changes","t":["Team consultations","조별 상담과 고치기","ٹیموں سے مشاورت","Jamoalar bilan maslahat"],"note":"조마다 5분씩 1조부터 9조까지 상담한다. 기능이 없으면 상담 순서와 시각을 칠판에 적는다."},
   {"min":5,"go":"changes","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"다음 주 중간고사 순서와 구술 질문 목록을 알린다."}
 ],
 8: [
   {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"LMS 스마트 출석을 연다. 발표 순서와 구술 방법을 알린다."},
-  {"min":15,"go":"","t":["Team 1: talk and oral","1조 발표와 구술","ٹیم 1: پیشکش اور زبانی امتحان","1-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":1,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 2: talk and oral","2조 발표와 구술","ٹیم 2: پیشکش اور زبانی امتحان","2-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":2,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 3: talk and oral","3조 발표와 구술","ٹیم 3: پیشکش اور زبانی امتحان","3-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":3,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 4: talk and oral","4조 발표와 구술","ٹیم 4: پیشکش اور زبانی امتحان","4-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":4,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 5: talk and oral","5조 발표와 구술","ٹیم 5: پیشکش اور زبانی امتحان","5-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":5,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 6: talk and oral","6조 발표와 구술","ٹیم 6: پیشکش اور زبانی امتحان","6-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":6,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 1: talk and oral","1조 발표와 구술","ٹیم 1: پیشکش اور زبانی امتحان","1-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":1,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 2: talk and oral","2조 발표와 구술","ٹیم 2: پیشکش اور زبانی امتحان","2-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":2,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 3: talk and oral","3조 발표와 구술","ٹیم 3: پیشکش اور زبانی امتحان","3-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":3,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 4: talk and oral","4조 발표와 구술","ٹیم 4: پیشکش اور زبانی امتحان","4-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":4,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 5: talk and oral","5조 발표와 구술","ٹیم 5: پیشکش اور زبانی امتحان","5-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":5,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 6: talk and oral","6조 발표와 구술","ٹیم 6: پیشکش اور زبانی امتحان","6-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":6,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":5,"go":"","t":["Buffer","여유","اضافی وقت","Zaxira vaqt"],"note":"늦어진 시간을 흡수한다."},
-  {"min":15,"go":"","t":["Team 7: talk and oral","7조 발표와 구술","ٹیم 7: پیشکش اور زبانی امتحان","7-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":7,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 8: talk and oral","8조 발표와 구술","ٹیم 8: پیشکش اور زبانی امتحان","8-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":8,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 9: talk and oral","9조 발표와 구술","ٹیم 9: پیشکش اور زبانی امتحان","9-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":9,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 7: talk and oral","7조 발표와 구술","ٹیم 7: پیشکش اور زبانی امتحان","7-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":7,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 8: talk and oral","8조 발표와 구술","ٹیم 8: پیشکش اور زبانی امتحان","8-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":8,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 9: talk and oral","9조 발표와 구술","ٹیم 9: پیشکش اور زبانی امتحان","9-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":9,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":5,"go":"ask","t":["Wrap-up","정리","اختتام","Yakun"],"note":"공통으로 나온 문제를 알린다."}
 ],
 9: [
@@ -136,7 +137,7 @@ const PLAN = {
   {"min":16,"go":"review","t":["Talk, Team 1","1조 발표","پیشکش، ٹیم 1","Taqdimot, 1-jamoa"],"note":"발표 10분, 8조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":1,"red":8,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":16,"go":"review","t":["Talk, Team 2","2조 발표","پیشکش، ٹیم 2","Taqdimot, 2-jamoa"],"note":"발표 10분, 6조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":2,"red":6,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":13,"go":"review","t":["Joint Q&A","함께 질의응답","مشترکہ سوال و جواب","Birgalikda savol-javob"],"note":"발표마다 다 하지 못한 질문을 모아 조마다 2분쯤 답하게 한다. 남는 시간에 이론을 잘못 쓴 곳을 바로잡는다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 10: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 9주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":9},
@@ -151,7 +152,7 @@ const PLAN = {
   {"min":20,"go":"review","t":["Talk, Team 6","6조 발표","پیشکش، ٹیم 6","Taqdimot, 6-jamoa"],"note":"발표 10분, 3조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":6,"red":3,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":20,"go":"review","t":["Talk, Team 7","7조 발표","پیشکش، ٹیم 7","Taqdimot, 7-jamoa"],"note":"발표 10분, 4조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":7,"red":4,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":5,"go":"submit","t":["Tables and figures check","결과 표와 그림 점검","جدولوں اور تصویروں کی جانچ","Jadval va rasmlarni tekshirish"],"note":"좋은 표와 고칠 표를 하나씩 보여 주고 고치는 법을 설명한다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 11: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 10주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":10},
@@ -167,7 +168,7 @@ const PLAN = {
   {"min":16,"go":"review","t":["Talk, Team 2","2조 발표","پیشکش، ٹیم 2","Taqdimot, 2-jamoa"],"note":"발표 10분, 9조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":2,"red":9,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":16,"go":"review","t":["Talk, Team 3","3조 발표","پیشکش، ٹیم 3","Taqdimot, 3-jamoa"],"note":"발표 10분, 6조의 반박과 질의응답 4분, 채점·교대 2분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":3,"red":6,"parts":"발표 10분, 질의 4분, 채점 2분"},
   {"min":13,"go":"review","t":["Joint Q&A","함께 질의응답","مشترکہ سوال و جواب","Birgalikda savol-javob"],"note":"발표마다 다 하지 못한 질문을 모아 조마다 2분쯤 답하게 한다. 남는 시간에 이론을 잘못 쓴 곳을 바로잡는다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 12: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 11주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":11},
@@ -182,7 +183,7 @@ const PLAN = {
   {"min":20,"go":"review","t":["Talk, Team 7","7조 발표","پیشکش، ٹیم 7","Taqdimot, 7-jamoa"],"note":"발표 10분, 5조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":7,"red":5,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":20,"go":"review","t":["Talk, Team 8","8조 발표","پیشکش، ٹیم 8","Taqdimot, 8-jamoa"],"note":"발표 10분, 1조의 반박과 질의응답 7분, 채점·교대 3분을 지킨다. 이론 연결 슬라이드가 정확한지 한 가지만 짚는다.","team":8,"red":1,"parts":"발표 10분, 질의 7분, 채점 3분"},
   {"min":5,"go":"submit","t":["Full draft check","전체 원고 구조 점검","پورے مسودے کی جانچ","Toʻliq qoralamani tekshirish"],"note":"13주차 익명 리뷰 전에 원고에서 조 이름을 지우는 법과 남은 일정을 확인한다."},
-  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
+  {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2분: 오늘의 핵심을 영어 한 문장으로 받는다. 2분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다. 1분: 다음 주 할 일 한 가지를 화면에 띄운다. 끝나면 '수업 끝내기'를 누른다. 이때 동료평가도 닫힌다.","act":"closeReviews"}
 ],
 13: [
   {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 12주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":12},
@@ -190,10 +191,10 @@ const PLAN = {
   {"min":17,"go":"live","t":["In-vehicle networks and V2X, ship and rail communication","차량 내부망과 V2X, 선박·철도 통신","گاڑی کے اندرونی نیٹ ورک اور V2X، بحری جہاز اور ریل کا مواصلاتی نظام","Avtomobil ichki tarmoqlari va V2X, kema va temir yoʻl aloqasi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"14장 PPT 4, 8, 20, 21, 43, 45, 65"},
   {"min":2,"go":"live","t":["One-minute explain-back","1분 다시 설명하기","ایک منٹ میں دوبارہ سمجھائیں","Bir daqiqada qayta tushuntirish"],"note":"학생 1명을 지목한다. 통역 오류가 드러나면 바로잡는다.","q":["Aircraft, ships and cars send unsigned messages. How can a receiver check them?","항공기, 선박, 자동차가 서명 없는 메시지를 보낸다. 받는 쪽은 무엇으로 확인할 수 있나?","ہوائی جہاز، بحری جہاز اور گاڑیاں بغیر دستخط کے پیغام بھیجتی ہیں۔ وصول کنندہ انہیں کیسے جانچے؟","Samolyot, kema va avtomobillar imzosiz xabar yuboradi. Qabul qiluvchi ularni qanday tekshiradi?"],"act":"stop"},
   {"min":10,"go":"quiz","t":["Theory quiz, 4 questions","이론 퀴즈 4문항","نظریاتی کوئز، 4 سوال","Nazariy test, 4 ta savol"],"note":"번역기 마이크를 끄고 4문항을 함께 연다. 6분 뒤 마감하고, 마이크를 다시 켠 뒤 정답과 응답 분포를 보며 4분 풀이한다."},
-  {"min":25,"go":"","t":["Read another team's draft","다른 조 원고 읽기","دوسری ٹیم کا مسودہ پڑھیں","Boshqa jamoa qoralamasini oʻqish"],"note":"조 이름을 지운 원고를 번호로 나눠 준다. 어느 조 원고인지 말하지 않는다."},
-  {"min":15,"go":"","t":["Write the review","리뷰서 쓰기","جائزہ لکھیں","Taqriz yozish"],"note":"리뷰가 칭찬이나 영어 지적에 머물지 않게 돌아본다."},
-  {"min":10,"go":"","t":["Get your reviews","리뷰서 돌려받기","اپنے جائزے وصول کریں","Taqrizlarni olish"],"note":"리뷰서를 원고의 주인에게 전달한다."},
-  {"min":45,"go":"changes","t":["Team consultations","조별 상담과 고치기","ٹیموں سے مشاورت","Jamoalar bilan maslahat"],"note":"조마다 5분씩 1조부터 9조까지 상담한다."},
+  {"min":25,"go":"","t":["Read another team's draft","다른 조 원고 읽기","دوسری ٹیم کا مسودہ پڑھیں","Boshqa jamoa qoralamasini oʻqish"],"note":"조 이름을 지운 원고를 번호로 나눠 준다. 어느 조 원고인지 말하지 않는다. 홈페이지에 원고 배정 기능이 없으면 번호만 적힌 PDF를 조마다 교수 이메일로 보내거나 인쇄해 나눠 준다. 파일 이름과 문서 속성의 작성자 이름도 지운다."},
+  {"min":15,"go":"","t":["Write the review","리뷰서 쓰기","جائزہ لکھیں","Taqriz yozish"],"note":"리뷰가 칭찬이나 영어 지적에 머물지 않게 돌아본다. 기능이 없으면 원고 번호만 적은 종이 리뷰서에 쓰게 한다. 리뷰한 조의 이름은 적지 않는다."},
+  {"min":10,"go":"","t":["Get your reviews","리뷰서 돌려받기","اپنے جائزے وصول کریں","Taqrizlarni olish"],"note":"리뷰서를 원고의 주인에게 전달한다. 종이로 받으면 교수가 걷어서 번호를 보고 원고 주인에게 직접 준다. 조끼리 주고받지 않는다."},
+  {"min":45,"go":"changes","t":["Team consultations","조별 상담과 고치기","ٹیموں سے مشاورت","Jamoalar bilan maslahat"],"note":"조마다 5분씩 1조부터 9조까지 상담한다. 기능이 없으면 상담 순서와 시각을 칠판에 적는다."},
   {"min":5,"go":"changes","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"다음 주 투고 준비 기준과 개인 구술 질문 목록을 알린다."}
 ],
 14: [
@@ -206,20 +207,20 @@ const PLAN = {
   {"min":45,"go":"submit","t":["Final team check","조별 최종 점검","ٹیم کی آخری جانچ","Jamoaning yakuniy tekshiruvi"],"note":"조마다 5분씩 투고 준비 기준을 확인하고 투고 승인 여부를 알린다."},
   {"min":5,"go":"","t":["Common problems","공통 문제 정리","عام مسائل","Umumiy muammolar"],"note":"여러 조에서 나온 문제를 한 번에 설명한다."},
   {"min":40,"go":"submit","t":["Submit or finish preparing","투고 또는 투고 준비 완료","جمع کرائیں یا تیاری مکمل کریں","Topshirish yoki tayyorgarlikni tugatish"],"note":"승인받은 조의 투고 과정을 돕는다."},
-  {"min":10,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"15주차 발표 순서와 구술 방법을 알린다."}
+  {"min":10,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"먼저 2분 동안 오늘의 핵심을 영어 한 문장으로 받는다. 15주차 발표 순서와 구술 방법을 알린다."}
 ],
 15: [
   {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"LMS 스마트 출석을 연다. 발표 순서와 구술 방법을 알린다."},
-  {"min":15,"go":"","t":["Team 1: talk and oral","1조 발표와 구술","ٹیم 1: پیشکش اور زبانی امتحان","1-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":1,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 2: talk and oral","2조 발표와 구술","ٹیم 2: پیشکش اور زبانی امتحان","2-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":2,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 3: talk and oral","3조 발표와 구술","ٹیم 3: پیشکش اور زبانی امتحان","3-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":3,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 4: talk and oral","4조 발표와 구술","ٹیم 4: پیشکش اور زبانی امتحان","4-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":4,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 5: talk and oral","5조 발표와 구술","ٹیم 5: پیشکش اور زبانی امتحان","5-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":5,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 6: talk and oral","6조 발표와 구술","ٹیم 6: پیشکش اور زبانی امتحان","6-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":6,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 1: talk and oral","1조 발표와 구술","ٹیم 1: پیشکش اور زبانی امتحان","1-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":1,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 2: talk and oral","2조 발표와 구술","ٹیم 2: پیشکش اور زبانی امتحان","2-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":2,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 3: talk and oral","3조 발표와 구술","ٹیم 3: پیشکش اور زبانی امتحان","3-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":3,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 4: talk and oral","4조 발표와 구술","ٹیم 4: پیشکش اور زبانی امتحان","4-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":4,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 5: talk and oral","5조 발표와 구술","ٹیم 5: پیشکش اور زبانی امتحان","5-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":5,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 6: talk and oral","6조 발표와 구술","ٹیم 6: پیشکش اور زبانی امتحان","6-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":6,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":5,"go":"","t":["Buffer","여유","اضافی وقت","Zaxira vaqt"],"note":"늦어진 시간을 흡수한다."},
-  {"min":15,"go":"","t":["Team 7: talk and oral","7조 발표와 구술","ٹیم 7: پیشکش اور زبانی امتحان","7-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":7,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 8: talk and oral","8조 발표와 구술","ٹیم 8: پیشکش اور زبانی امتحان","8-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":8,"parts":"발표 6분, 구술 6분, 채점 3분"},
-  {"min":15,"go":"","t":["Team 9: talk and oral","9조 발표와 구술","ٹیم 9: پیشکش اور زبانی امتحان","9-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":9,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 7: talk and oral","7조 발표와 구술","ٹیم 7: پیشکش اور زبانی امتحان","7-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":7,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 8: talk and oral","8조 발표와 구술","ٹیم 8: پیشکش اور زبانی امتحان","8-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":8,"parts":"발표 6분, 구술 6분, 채점 3분"},
+  {"min":15,"go":"","t":["Team 9: talk and oral","9조 발표와 구술","ٹیم 9: پیشکش اور زبانی امتحان","9-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다. 메모 기능이 없으면 교수만 보는 종이 명단에 적고, 화면에는 질문만 띄운다.","team":9,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":5,"go":"ask","t":["Wrap-up","정리","اختتام","Yakun"],"note":"학기를 마무리하고 투고 뒤 할 일을 알린다."}
 ]
 };

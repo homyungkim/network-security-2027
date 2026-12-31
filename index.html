@@ -6,9 +6,13 @@
 <meta name="claude:search" content="Course website for a graduate class in network security. Students pick a week on a 15-stop route map to see its topic, activity and hand-in, find their team's talks, read the grading and paper rules, and tick two self-check lists. Pale map colours with a magenta route. Works in English, Korean, Urdu and Uzbek. Also known as a syllabus or class homepage.">
 <meta name="description" content="Network Security, graduate course, spring 2027">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>const VER = "20270101a"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+(() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
+  const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
+  look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20261231a1">
+<link rel="stylesheet" href="site.css?v=20270101a">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -103,17 +107,18 @@
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20261231a1"></script>
-<script src="course.js?v=20261231a1"></script>
-<script src="guide.js?v=20261231a1"></script>
-<script src="plan.js?v=20261231a1"></script>
-<script src="study.js?v=20261231a1"></script>
-<script src="app.js?v=20261231a1"></script>
-<script src="room-lang.js?v=20261231a1"></script>
-<script src="cards.js?v=20261231a1"></script>
-<script src="firebase-config.js?v=20261231a1"></script>
-<script src="vendor/firebase.js?v=20261231a1"></script>
-<script src="room.js?v=20261231a1"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20261231a1' }));</script>
+<script src="lang.js?v=20270101a"></script>
+<script src="course.js?v=20270101a"></script>
+<script src="guide.js?v=20270101a"></script>
+<script src="plan.js?v=20270101a"></script>
+<script src="study.js?v=20270101a"></script>
+<script src="app.js?v=20270101a"></script>
+<script src="prof-lang.js?v=20270101a"></script>
+<script src="room-lang.js?v=20270101a"></script>
+<script src="cards.js?v=20270101a"></script>
+<script src="firebase-config.js?v=20270101a"></script>
+<script src="vendor/firebase.js?v=20270101a"></script>
+<script src="room.js?v=20270101a"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101a' }));</script>
 </body>
 </html>

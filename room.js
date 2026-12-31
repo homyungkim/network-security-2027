@@ -10,7 +10,7 @@ const tm = n => !n ? T('Team not set', '조 미정') : two([`Team ${n}`, `${n}�
 const root = document.documentElement;
 const get = (k, d) => { try { return localStorage.getItem('cns.' + k) ?? d; } catch { return d; } };
 const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; try { localStorage.setItem('cns.lang', root.lang); } catch {} };
-setLang(get('lang', 'en')); $('lang').onchange = () => setLang($('lang').value);
+setLang(get('lang', 'en')); $('lang').onchange = () => { setLang($('lang').value); try { localStorage.setItem('cns.pick', root.lang); } catch {} };
 // 접힌 메뉴의 아이콘에 지금 언어로 이름을 띄움
 document.addEventListener('pointerover', e => { const a = e.target.closest?.('#side a, #side button'); if (a) a.title = [...a.querySelectorAll(`span[data-l=${root.lang}]`)].map(x => x.textContent).join('') || a.querySelector('span')?.textContent || ''; });
 
@@ -25,7 +25,7 @@ function paint(id, html) {
   if (f && box.querySelector('#' + CSS.escape(f))) $(f).focus();
 }
 const clean = (...ids) => ids.forEach(i => { dirty.delete(i); });
-let sayT; const say = (en, ko, bad) => { const s = $('say'); s.innerHTML = T(en, ko); s.className = bad ? 'bad' : ''; s.hidden = false; clearTimeout(sayT); sayT = setTimeout(() => s.hidden = true, 6000); };
+let sayT; const say = (en, ko, bad, hold) => { const s = $('say'); const p = profFind(ko); s.innerHTML = p ? two([p[0], ko, p[1], p[2]]) : T(en, ko); s.className = bad ? 'bad' : ''; s.hidden = false; clearTimeout(sayT); if (!hold) sayT = setTimeout(() => s.hidden = true, 6000); };
 const when = t => t?.toDate ? t.toDate().toLocaleString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' }) : '';
 const sel = (id, list, v) => `<select id="${id}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
 const body = (w, i) => `<p>${two([CARDS[w][i][0], CARDS[w][i][1], ...(CARD_TR[w]?.[i] ?? [])])}</p><p class="terms" dir="ltr" lang="en">${CARDS[w][i][2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p>`;
@@ -38,7 +38,12 @@ const ICONS = { guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-
   sched: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4M9 13h2M13 13h2M9 16h2', teams: 'M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 20c0-4 2.500-6 6-6s6 2 6 6M4.500 12.500a2.200 2.200 0 1 1 1-4M19.500 12.500a2.200 2.200 0 1 0-1-4M2 18c0-2 .7-3.300 2-4M22 18c0-2-.7-3.300-2-4', att: 'M5 4h14v16H5zM9 2v4M15 2v4M8 13l3 3 5-6',
   tr: 'M3 5h18v14H3zM6 11h5M13.500 11h4.500M6 15h8M16.500 15h1.500',
   run: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', watch: 'M3 4h18v12H3zM7 12l3-4 3 3 4-5M8 20h8',
+  logs: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', survey: 'M4 20h16M7 20v-7M12 20V6M17 20v-10',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
+const SURVEY = [
+  [['The live captions are', '번역 자막은', 'لائیو سب ٹائٹل', 'Jonli subtitrlar'], [['too slow to follow', '느려서 따라가기 어렵다', 'اتنے سست ہیں کہ ساتھ چلنا مشکل ہے', 'juda sekin, ergashish qiyin'], ['a little slow, but useful', '조금 느리지만 쓸 만하다', 'تھوڑے سست مگر مفید ہیں', 'biroz sekin, lekin foydali'], ['good', '좋다', 'اچھے ہیں', 'yaxshi'], ['I do not use them', '쓰지 않는다', 'میں استعمال نہیں کرتا/کرتی', 'men foydalanmayman']]],
+  [['The theory lecture is', '이론 강의는', 'نظریے کا لیکچر', 'Nazariy maʼruza'], [['too difficult', '너무 어렵다', 'بہت مشکل ہے', 'juda qiyin'], ['difficult, but I can follow', '어렵지만 따라갈 수 있다', 'مشکل ہے مگر سمجھ آ جاتا ہے', 'qiyin, lekin tushuna olaman'], ['right for me', '알맞다', 'میرے لیے مناسب ہے', 'menga mos'], ['too easy', '너무 쉽다', 'بہت آسان ہے', 'juda oson']]],
+  [['Our team work is', '조 활동은', 'ہماری ٹیم کا کام', 'Jamoaviy ishimiz'], [['going well', '잘 되고 있다', 'ٹھیک چل رہا ہے', 'yaxshi ketyapti'], ['slow, but we can fix it', '느리지만 우리가 풀 수 있다', 'سست ہے مگر ہم خود ٹھیک کر سکتے ہیں', 'sekin, lekin oʻzimiz hal qilamiz'], ['in trouble. We need help', '문제가 있어 도움이 필요하다', 'مشکل میں ہے۔ ہمیں مدد چاہیے', 'muammo bor. Yordam kerak']]]];
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const app = $('app');
 const page = (h, body) => { app.innerHTML = `<section class="band"><h1>${h}</h1>${body}</section>`; };
@@ -50,18 +55,23 @@ function start() {
   const F = FBSDK, fb = F.initializeApp(FIREBASE_CONFIG), auth = F.getAuth(fb), db = F.getFirestore(fb);
   if (['localhost', '127.0.0.1'].includes(location.hostname)) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); window.TEST = { F, auth, db }; }
   const D = (c, i) => F.doc(db, c, i), C = c => F.collection(db, c), now = F.serverTimestamp;
-  let stops = [], user, state;
+  let stops = [], user, state, newTeam = null;
   const off = () => { ticks.forEach(clearInterval); ticks = []; document.body.classList.remove('monitor'); stops.forEach(f => f()); stops = []; };
   const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id }));
   const by = (k, d = 1) => (a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d;
   const time = x => x.at?.seconds ?? Infinity;
   const lost = e => { console.error(e); say('Could not load. Check your connection and reload the page.', '불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.', 1); };
   const watch = (q, f) => stops.push(F.onSnapshot(q, f, lost));
+  // 10초가 지나도 서버가 답하지 않으면 기다리는 중이라고 알리고 단추를 풂. 같은 단추를 또 눌러도 두 번 보내지 않음
+  const pend = new Set(), waitSay = () => say('Waiting for the connection. It will be sent by itself. Keep this page open.', '연결을 기다리고 있습니다. 연결되면 저절로 보냅니다. 창을 닫지 마세요.', 1, true);
   const run = async (btn, job, en = 'Saved.', ko = '저장했습니다.') => {
-    if (btn) btn.disabled = true;
+    const key = btn && (btn.form ? btn.form.id + (btn.form.dataset.t ?? '') : btn.id + (btn.dataset.q ?? JSON.stringify(btn.dataset)));
+    if (key && pend.has(key)) { waitSay(); return false; }
+    if (btn) btn.disabled = true; if (key) pend.add(key);
+    const slow = setTimeout(() => { if (btn) btn.disabled = false; waitSay(); }, 10000);
     try { if (!navigator.onLine) throw Error('offline'); await job(); say(en, ko); return true; }
     catch (e) { console.error(e); say('Not saved. Check your connection and try again.', '저장하지 못했습니다. 연결을 확인하고 다시 해 주세요.', 1); return false; }
-    finally { if (btn) btn.disabled = false; }
+    finally { clearTimeout(slow); pend.delete(key); if (btn) btn.disabled = false; }
   };
   const login = async () => {
     try { await F.signInWithPopup(auth, new F.GoogleAuthProvider()); }
@@ -126,8 +136,8 @@ function start() {
       if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && ({ monitor, screen }[new URLSearchParams(location.search).get('view')] ?? professor)();
       if (u !== user) return; askTr('other');
       watch(D('members', u.uid), s => {
-        const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name + m.sid : 'new';
-        if (k === state) return absent(m); state = k;
+        const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.name + m.sid + (m.status === 'ok' ? '' : m.team) : 'new';
+        if (k === state) { if (m?.status === 'ok') newTeam?.(m); return absent(m); } state = k;
         // 승인, 조 변경, 취소로 화면을 다시 그리기 전에 앞 화면의 알림과 타이머를 멈춤 (맨 앞 하나는 이 알림)
         stops.splice(1).forEach(f => f()); ticks.forEach(clearInterval); ticks = [];
         !m ? join() : m.status === 'ok' ? (student(m), absent(m)) : waiting(m);
@@ -164,7 +174,8 @@ function start() {
   const setNow = (n, o) => run(null, () => { const x = { on: true, week: n?.week ?? 1, step: n?.step ?? 0, at: now(), ...o }, p = x.on ? plan(x.week)[x.step] : { act: 'stop' }, b = F.writeBatch(db);
     b.set(D('settings', 'now'), x);
     if (p?.card != null) b.set(D('settings', 'live'), { on: true, week: x.week, step: p.card, look: false, note: '' }); else if (p?.act === 'stop') b.set(D('settings', 'live'), { on: false }, { merge: true });
-    if (p?.act === 'openReviews') b.set(D('settings', 'class'), { reviewWeek: x.week }); if (p?.act === 'closeReviews') b.set(D('settings', 'class'), { reviewWeek: 0 });
+    // 동료평가는 발표가 시작된 뒤의 모든 단계에서 열어 두고(정리 때 빠진 평가를 보냄, 단계를 되돌려도 다시 열림), 수업을 끝낼 때 닫음
+    if (x.on && plan(x.week).slice(0, x.step + 1).some(s => s.act === 'openReviews')) b.set(D('settings', 'class'), { reviewWeek: x.week }, { merge: true }); if (!x.on) b.set(D('settings', 'class'), { reviewWeek: 0 }, { merge: true });
     return b.commit(); }, 'Done.', '진행 단계를 바꿨습니다.');
   const stepInfo = p => `<p>${esc(p.note)}</p>${p.parts || p.slides ? `<p class="tag">${esc([p.parts, p.slides].filter(Boolean).join(' / '))}</p>` : ''}${p.q ? `<p class="tag">${two(p.q)}</p>` : ''}`;
   const stepBtns = n => { const l = plan(n.week); return `<div class="opts"><button type="button" data-step="${n.step - 1}" ${n.step ? '' : 'disabled'}>이전 단계</button><button type="button" class="go" data-step="${n.step + 1}" ${n.step < l.length - 1 ? '' : 'disabled'}>다음 단계</button><button type="button" data-step="end">수업 끝내기</button></div>`; };
@@ -211,8 +222,12 @@ function start() {
     <section class="band" data-k="changes"><h2>${T('What we changed and why', '무엇을 왜 고쳤나')}</h2><p>${T('After the reviews in weeks 7 and 13, write one change to your paper and the reason. The oral exam may ask about it.', '7주차와 13주차 리뷰 뒤에 원고에서 고친 것 하나와 그 이유를 적습니다. 구술 때 물어볼 수 있습니다.')}</p>
       <form id="cf" class="form"><label for="cwk">${T('Week', '주차')}${sel('cwk', [[7, 7], [13, 13]], cw > 8 ? 13 : 7)}</label><label for="ca">${T('What did you change?', '무엇을 고쳤나요?')}<textarea id="ca" rows="2" minlength="5" maxlength="1000" required></textarea></label>
       <label for="cb">${T('Why?', '왜 고쳤나요?')}<textarea id="cb" rows="2" minlength="5" maxlength="1000" required></textarea></label><button class="go">${T('Save', '저장')}</button></form><div id="chg"></div></section>
+    <section class="band" data-k="logs"><h2>${T('My weekly record', '나의 주간 기록')}</h2><p>${T('One minute each week: what you did for the team, the result, and what comes next. Only you and the professor can see it.', '매주 1분이면 됩니다. 조를 위해 한 일, 결과물, 다음 할 일을 적으세요. 본인과 교수만 봅니다.')}</p><p id="lgoff">${T('This menu is closed now.', '지금은 닫혀 있습니다.')}</p>
+      <form id="lgf" class="form" hidden><label for="lgw">${T('Week', '주차')}${sel('lgw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), cw)}</label><label for="lg1">${T('What I did this week', '이번 주에 한 일')}<textarea id="lg1" rows="2" minlength="2" maxlength="500" required></textarea></label><label for="lg2">${T('Result: file, page or link (optional)', '산출물: 파일, 쪽수, 링크 (선택)')}<input id="lg2" maxlength="500"></label><label for="lg3">${T('What I will do next (optional)', '다음 할 일 (선택)')}<input id="lg3" maxlength="500"></label><button class="go">${T('Save', '저장')}</button></form><div id="lgs"></div></section>
+    <section class="band" data-k="survey"><h2>${T('Anonymous survey', '익명 설문')}</h2><p id="svoff"></p>
+      <form id="svf" class="form" hidden><p>${T('We do not save your name, number, team or the time. The professor cannot see who wrote what.', '이름, 학번, 조, 시각을 저장하지 않습니다. 누가 썼는지 교수도 알 수 없습니다.')}</p>${SURVEY.map(([q, o], i) => `<fieldset><legend>${two(q)}</legend>${o.map((t, j) => `<label for="sv${i}_${j}"><input type="radio" id="sv${i}_${j}" name="sv${i}" value="${j}" required><span>${two(t)}</span></label>`).join('')}</fieldset>`).join('')}<label for="svt">${T('One thing to change (optional)', '바꾸면 좋을 것 하나 (선택)')}<textarea id="svt" rows="2" maxlength="1000"></textarea></label><button class="go">${T('Send', '보내기')}</button></form></section>
     ${recallSec()}
-    <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
+    <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><p>${T('For the one-sentence summary at the end of class, start with "Summary:".', '수업 끝의 한 문장 요약은 "Summary:"로 시작해 쓰세요.')}</p><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
     app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="absbar" role="status" hidden></div><div id="attbar" hidden></div><div id="trbar" hidden></div>');
@@ -263,22 +278,21 @@ function start() {
     every(120000, here);
     let quizzes = [], mine = {}, keys = {};
     const quiz = () => { badge('quiz', quizzes.filter(q => q.open && mine[q.id] == null).length); paint('quiz', quizzes.map(q => {
-      const a = mine[q.id], k = keys[q.id];
+      const a = mine[q.id], k = keys[q.id]?.answer, ex = keys[q.id]?.ex;
       if (!q.open && k == null) return '';
       return `<article class="card"><p class="tag">${wk(q.week)}${q.open ? '' : ` ${T('Closed', '마감')}`}</p><h3 dir="auto">${esc(q.q)}</h3><div class="opts">${q.options.map((o, i) =>
-        `<button type="button" dir="auto" data-q="${q.id}" data-i="${i}" ${a != null || !q.open ? 'disabled' : ''} class="${a === i ? 'picked' : ''}${k === i ? ' right' : ''}">${esc(o)}${k === i ? ` <b>${T('Answer', '정답')}</b>` : ''}${a === i ? ` <b>${T('Your choice', '내 답')}</b>` : ''}</button>`).join('')}</div></article>`;
+        `<button type="button" dir="auto" data-q="${q.id}" data-i="${i}" ${a != null || !q.open ? 'disabled' : ''} class="${a === i ? 'picked' : ''}${k === i ? ' right' : ''}">${esc(o)}${k === i ? ` <b>${T('Answer', '정답')}</b>` : ''}${a === i ? ` <b>${T('Your choice', '내 답')}</b>` : ''}</button>`).join('')}</div>${ex?.[0] || ex?.[1] ? `<p><b>${T('Why', '해설')}</b> ${two([ex[0] || ex[1], ex[1] || ex[0]])}</p>` : ''}</article>`;
     }).join('') || `<p>${T('No quiz is open now.', '지금 열린 퀴즈가 없습니다.')}</p>`); };
     $('quiz').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b) return;
       if (b.dataset.sure !== '1') { b.closest('.opts').querySelectorAll('button').forEach(x => { x.dataset.sure = ''; x.querySelector('.sure')?.remove(); }); b.dataset.sure = '1'; b.insertAdjacentHTML('beforeend', ` <b class="sure">${T('Press again to send', '한 번 더 누르면 제출')}</b>`); return; }
       run(b, () => F.setDoc(D('answers', b.dataset.q + '_' + user.uid), { quiz: b.dataset.q, uid: user.uid, choice: +b.dataset.i, at: now() }), 'Answer sent.', '답을 보냈습니다.'); };
     // 읽기 횟수를 아끼려고 최근 12문항만 먼저 읽음
     const listen = all => watch(all ? C('quizzes') : F.query(C('quizzes'), F.orderBy('at', 'desc'), F.limit(12)), s => { $('older').hidden = all || s.size < 12; quizzes = rows(s).sort((a, b) => b.open - a.open || time(b) - time(a)); openQ = quizzes.some(q => q.open); drawTr(); quiz();
-      quizzes.forEach(q => { if (q.open) delete keys[q.id]; else if (keys[q.id] == null) F.getDoc(D('keys', q.id)).then(d => { if (d.exists()) { keys[q.id] = d.data().answer; quiz(); } }).catch(lost); }); });
+      quizzes.forEach(q => { if (q.open) delete keys[q.id]; else if (keys[q.id] == null) F.getDoc(D('keys', q.id)).then(d => { if (d.exists()) { keys[q.id] = d.data(); quiz(); } }).catch(lost); }); });
     listen(false); $('older').onclick = () => listen(true);
     watch(F.query(C('answers'), F.where('uid', '==', user.uid)), s => { mine = {}; rows(s).forEach(a => mine[a.quiz] = a.choice); quiz(); });
 
-    let subs = [];
-    watch(F.query(C('submissions'), F.where('team', '==', m.team)), s => { subs = rows(s).sort(by('week')); paint('subs', subs.length ? `<ul class="list">${subs.map(x => `<li><b>${wk(x.week)}</b> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(x.url)}</a> <span dir="auto">${esc(x.note)}</span> <small dir="ltr">${esc(x.by)}, ${when(x.at)}</small></li>`).join('')}</ul>` : ''); });
+    const drawSubs = l => { const subs = l.sort(by('week')); paint('subs', subs.length ? `<ul class="list">${subs.map(x => `<li><b>${wk(x.week)}</b> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(x.url)}</a> <span dir="auto">${esc(x.note)}</span> <small dir="ltr">${esc(x.by)}, ${when(x.at)}</small></li>`).join('')}</ul>` : ''); };
     $('sf').onsubmit = async e => { e.preventDefault(); const w = +$('sw').value;
       if (await run(e.submitter, () => F.setDoc(D('submissions', `w${w}_t${m.team}`), { week: w, team: m.team, url: $('su').value.trim(), note: $('sn').value.trim(), by: m.name, uid: user.uid, at: now() }), 'Handed in.', '제출했습니다.')) { $('su').value = $('sn').value = ''; clean('su', 'sn'); } };
 
@@ -291,33 +305,53 @@ function start() {
     watch(D('settings', 'live'), s => { live = s.data(); drawLive(); });
     watch(D('pulse', user.uid), s => { pulse = s.data(); drawLive(); });
 
-    watch(F.query(C('proposals'), F.where('team', '==', m.team)), s => paint('props', rows(s).sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${wk(p.week)}, <span dir="auto">${esc(p.by)}</span></p><h3 dir="auto">${esc(p.q)}</h3><p dir="auto">${esc(p.options[p.answer])}</p></article>`).join('')));
+    const drawProps = l => paint('props', l.sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${wk(p.week)}, <span dir="auto">${esc(p.by)}</span></p><h3 dir="auto">${esc(p.q)}</h3><p dir="auto">${esc(p.options[p.answer])}</p></article>`).join(''));
     $('pf').onsubmit = async e => { e.preventDefault(); const w = +$('pw').value, o = [0,1,2,3].map(i => $('po' + i).value.trim()), a = w % 4; // 정답이 늘 1번에 오지 않게 자리를 옮김
       const options = o.slice(1); options.splice(a, 0, o[0]);
       if (await run(e.submitter, () => F.setDoc(D('proposals', `w${w}_t${m.team}`), { week: w, team: m.team, q: $('pq').value.trim(), options, answer: a, why: $('pe').value.trim(), by: m.name, uid: user.uid, at: now() }), 'Question sent.', '문제를 보냈습니다.')) { const ids = ['pq', 'pe', 'po0', 'po1', 'po2', 'po3']; ids.forEach(i => $(i).value = ''); clean(...ids); } };
 
-    watch(F.query(C('changes'), F.where('team', '==', m.team)), s => paint('chg', rows(s).sort(by('week')).map(c => `<article class="card"><p class="tag">${wk(c.week)}, <span dir="auto">${esc(c.by)}</span></p><p dir="auto">${esc(c.what)}</p><p class="reply" dir="auto">${esc(c.why)}</p></article>`).join('')));
+    const drawChg = l => paint('chg', l.sort(by('week')).map(c => `<article class="card"><p class="tag">${wk(c.week)}, <span dir="auto">${esc(c.by)}</span></p><p dir="auto">${esc(c.what)}</p><p class="reply" dir="auto">${esc(c.why)}</p></article>`).join(''));
     $('cf').onsubmit = async e => { e.preventDefault(); const w = +$('cwk').value;
       if (await run(e.submitter, () => F.setDoc(D('changes', `w${w}_t${m.team}`), { week: w, team: m.team, what: $('ca').value.trim(), why: $('cb').value.trim(), by: m.name, uid: user.uid, at: now() }))) { $('ca').value = $('cb').value = ''; clean('ca', 'cb'); } };
 
     recall();
-    watch(D('settings', 'teams'), s => { const d = s.data(), l = [1,2,3,4,5,6,7,8,9].filter(t => d?.teams?.[t]?.length).sort((a, b) => (b === m.team) - (a === m.team) || a - b);
-      paint('tms', d?.on && l.length ? `<div class="board">${l.map(t => `<article class="card${t === m.team ? ' mine' : ''}"><h3>${tm(t)}${t === m.team ? ` <mark>${T('My team', '우리 조')}</mark>` : ''}</h3><ul class="list">${d.teams[t].map(x => `<li><span dir="ltr">${esc(x.n)}</span>${x.l ? ` <b class="done">${T('Leader', '조장')}</b>` : ''}</li>`).join('')}</ul></article>`).join('')}</div>` : `<p>${T('Teams are not announced yet.', '조 편성이 아직 발표되지 않았습니다.')}</p>`); });
-    if (!m.team) ['sf', 'pf', 'cf'].forEach(i => { $(i).insertAdjacentHTML('beforebegin', `<p><b>${T('You can use this after your team is set.', '조가 정해진 뒤에 쓸 수 있습니다.')}</b></p>`); $(i).hidden = true; });
+    let tdoc = null; const drawTeam = () => { const d = tdoc, l = [1,2,3,4,5,6,7,8,9].filter(t => d?.teams?.[t]?.length).sort((a, b) => (b === m.team) - (a === m.team) || a - b);
+      paint('tms', d?.on && l.length ? `<div class="board">${l.map(t => `<article class="card${t === m.team ? ' mine' : ''}"><h3>${tm(t)}${t === m.team ? ` <mark>${T('My team', '우리 조')}</mark>` : ''}</h3><ul class="list">${d.teams[t].map(x => `<li><span dir="ltr">${esc(x.n)}</span>${x.l ? ` <b class="done">${T('Leader', '조장')}</b>` : ''}</li>`).join('')}</ul></article>`).join('')}</div>` : `<p>${T('Teams are not announced yet.', '조 편성이 아직 발표되지 않았습니다.')}</p>`); };
+    watch(D('settings', 'teams'), s => { tdoc = s.data(); drawTeam(); });
+    ['sf', 'pf', 'cf'].forEach(i => $(i).insertAdjacentHTML('beforebegin', `<p class="noteam"><b>${T('You can use this after your team is set.', '조가 정해진 뒤에 쓸 수 있습니다.')}</b></p>`));
+    const forms = () => { ['sf', 'pf', 'cf'].forEach(i => { $(i).hidden = !m.team; }); app.querySelectorAll('.noteam').forEach(e => { e.hidden = !!m.team; }); };
+    let tstops = []; const byTeam = () => { tstops.forEach(f => f()); tstops = [['submissions', drawSubs], ['proposals', drawProps], ['changes', drawChg]].map(([c, f]) => F.onSnapshot(F.query(C(c), F.where('team', '==', m.team)), s => f(rows(s)), lost)); };
+    stops.push(() => { tstops.forEach(f => f()); newTeam = null; }); byTeam(); forms();
+    newTeam = x => { if (x.team === m.team) return; m.team = x.team; $('nav').innerHTML = `<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`; byTeam(); forms(); drawTeam(); review(); say('Your team has changed.', '조가 바뀌었습니다.'); };
 
-    let week = 0, revs = {};
+    let week = 0, revs = {}, kept = [];
     const ITEMS = [['Link to theory', '이론 연결'], ['Evidence', '근거'], ['Critical review', '비판적 검토'], ['Answers', '질의 대응']];
     const review = () => {
       const r = COURSE.rota.find(x => x[0] === week), teams = (r ? r[2].map(p => p[0]).sort() : [8, 15].includes(week) ? nine.map(x => x[0]) : []).filter(t => t !== m.team);
       badge('review', teams.filter(t => !revs[`w${week}_t${t}`]).length);
-      paint('rev', !teams.length ? `<p>${T('No review is open now.', '지금 열린 평가가 없습니다.')}</p>` : `<p>${wk(week)}. ${T('0 to 5 points for each item. Give one sentence of evidence.', '항목마다 0~5점입니다. 근거를 한 문장 씁니다.')}</p>` + teams.map(t => { const v = revs[`w${week}_t${t}`];
+      paint('rev', !teams.length ? `<p>${T('No review is open now.', '지금 열린 평가가 없습니다.')}</p>${kept.length ? `<div class="card"><p><b>${T('This review closed before you sent it. Your text is kept here until you close this page.', '보내기 전에 평가가 닫혔습니다. 쓰던 글은 이 창을 닫을 때까지 여기에 남습니다.')}</b></p>${kept.filter(x => x.id.endsWith('_r')).map(x => `<p>${tm(+x.id.split('_')[1])}: <span dir="auto">${esc(x.v)}</span></p>`).join('')}</div>` : ''}` : `<p>${wk(week)}. ${T('0 to 5 points for each item. Give one sentence of evidence.', '항목마다 0~5점입니다. 근거를 한 문장 씁니다.')}</p>` + teams.map(t => { const v = revs[`w${week}_t${t}`];
         return `<form class="card" data-t="${t}"><h3>${tm(t)} ${v ? `<small class="done">${T('Sent. You can still change it.', '제출함. 아직 고칠 수 있습니다.')}</small>` : ''}</h3><div class="scores">${ITEMS.map((n, i) => `<label for="r${week}_${t}_${i}">${two(n)}${sel(`r${week}_${t}_${i}`, [['', '-'], ...[0,1,2,3,4,5].map(x => [x, x])], v?.s[i] ?? '').replace('<select', '<select required')}</label>`).join('')}</div>
         <label for="r${week}_${t}_r">${T('Reason (10 letters or more)', '근거 (10자 이상)')}<textarea id="r${week}_${t}_r" rows="2" minlength="10" maxlength="1000" required>${esc(v?.reason)}</textarea></label><button class="go">${T('Send review', '평가 보내기')}</button></form>`; }).join(''));
     };
     $('rev').onsubmit = async e => { e.preventDefault(); const t = +e.target.dataset.t, w = week, id = i => `r${w}_${t}_${i}`, why = $(id('r')).value.trim();
       if (why.length < 10) return say('Write a longer reason.', '근거를 조금 더 길게 써 주세요.', 1);
       if (await run(e.submitter, () => F.setDoc(D('reviews', `w${w}_t${t}_${user.uid}`), { week: w, team: t, uid: user.uid, s: [0,1,2,3].map(i => +$(id(i)).value), reason: why, at: now() }), 'Review sent.', '평가를 보냈습니다.')) clean(...[0,1,2,3,'r'].map(id)); };
-    watch(D('settings', 'class'), s => { week = s.data()?.reviewWeek || 0; review(); });
+    watch(D('settings', 'class'), s => { const d = s.data() ?? {}, w = d.reviewWeek || 0;
+      if (w !== week) { const l = [...$('rev').querySelectorAll('select,textarea')].filter(e => dirty.has(e.id) && e.value).map(e => ({ id: e.id, v: e.value })); if (l.length) kept = l; }
+      week = w; review(); if (w) { kept.forEach(x => { if ($(x.id)) { $(x.id).value = x.v; dirty.add(x.id); } }); if (kept.some(x => x.id.startsWith(`r${w}_`))) kept = []; }
+      ['logs', 'survey'].forEach(k => { const a = document.querySelector(`#side a[data-k=${k}]`); if (a) a.hidden = !d[k]; }); logs(!!d.logs); survey(!!d.survey); });
+    // 주간 개인 기여 기록: 본인과 교수만 봄. 교수가 켠 동안에만 보임
+    let logStop = null, mylogs = []; stops.push(() => logStop?.());
+    const drawLog = () => paint('lgs', mylogs.sort(by('week', -1)).map(x => `<article class="card"><p class="tag">${wk(x.week)}</p><p dir="auto">${esc(x.did)}</p>${x.out ? `<p dir="auto"><b>${T('Result', '산출물')}</b> ${esc(x.out)}</p>` : ''}${x.next ? `<p dir="auto"><b>${T('Next', '다음 할 일')}</b> ${esc(x.next)}</p>` : ''}</article>`).join(''));
+    const fillLog = () => { const x = mylogs.find(l => l.week === +$('lgw').value); [['lg1', 'did'], ['lg2', 'out'], ['lg3', 'next']].forEach(([i, k]) => { if (!dirty.has(i)) $(i).value = x?.[k] ?? ''; }); };
+    const logs = on => { $('lgf').hidden = $('lgs').hidden = !on; $('lgoff').hidden = on; if (on && !logStop) logStop = F.onSnapshot(F.query(C('logs'), F.where('uid', '==', user.uid)), s => { mylogs = rows(s); drawLog(); fillLog(); }, e => { console.error(e); logStop = null; }); };
+    $('lgw').onchange = () => { clean('lg1', 'lg2', 'lg3'); fillLog(); };
+    $('lgf').onsubmit = async e => { e.preventDefault(); const w = +$('lgw').value, v = i => $(i).value.trim(); if (v('lg1').length < 2) return;
+      if (await run(e.submitter, () => F.setDoc(D('logs', `w${w}_${user.uid}`), { week: w, uid: user.uid, did: v('lg1'), out: v('lg2'), next: v('lg3'), at: now() }))) { clean('lg1', 'lg2', 'lg3'); } };
+    // 익명 설문: 답만 보내고 이름, uid, 조, 시각은 보내지 않음
+    const survey = on => { const done = get('survey', '') === '1'; $('svf').hidden = !on || done; $('svoff').hidden = on && !done; $('svoff').innerHTML = done ? T('Thank you. Your answers were sent.', '고맙습니다. 답을 보냈습니다.') : T('No survey is open now.', '지금 열린 설문이 없습니다.'); };
+    $('svf').onsubmit = async e => { e.preventDefault(); const a = SURVEY.map((_, i) => +$('svf').elements['sv' + i].value);
+      if (await run(e.submitter, () => F.addDoc(C('survey'), { a, text: $('svt').value.trim() }), 'Sent.', '보냈습니다.')) { try { localStorage.setItem('cns.survey', '1'); } catch {} $('svf').reset(); clean('svt'); survey(true); $('svf').hidden = true; $('svoff').hidden = false; $('svoff').innerHTML = T('Thank you. Your answers were sent.', '고맙습니다. 답을 보냈습니다.'); } };
     watch(F.query(C('reviews'), F.where('uid', '==', user.uid)), s => { revs = {}; rows(s).forEach(r => revs[`w${r.week}_t${r.team}`] = r); review(); });
 
     watch(F.query(C('questions'), F.where('uid', '==', user.uid)), s => paint('qs', rows(s).sort((a, b) => time(b) - time(a)).map(q => `<article class="card"><p dir="auto">${esc(q.text)}</p>${q.reply ? `<p class="reply" dir="auto"><b>${T('Professor', '교수')}</b> ${esc(q.reply)}</p>` : `<p class="tag">${T('No reply yet', '아직 답이 없습니다')}</p>`}</article>`).join('')));
@@ -370,8 +404,8 @@ function start() {
 
   /* ---------- 모니터링 창 (교수) ---------- */
   function monitor() {
-    setLang('ko'); document.body.classList.remove('shell'); $('side').innerHTML = ''; app.hidden = false; document.body.classList.add('monitor'); $('nav').innerHTML = '<h1 lang="ko">모니터링</h1><button type="button" id="veil"></button>';
-    app.innerHTML = '<div id="mo" lang="ko"></div>';
+    profLang(); document.body.classList.remove('shell'); $('side').innerHTML = ''; app.hidden = false; document.body.classList.add('monitor'); $('nav').innerHTML = '<h1>모니터링</h1><button type="button" id="veil"></button>';
+    app.innerHTML = '<div id="mo"></div>';
     const S = { members: [], quizzes: [], questions: [], pulse: [], presence: [], answers: [], submissions: [], reviews: [], roster: [], attendance: [] };
     let n = null, live = null, set = {}, cfg = null, secret = '', bare = false, week = 0, qkey = '', wstop = [], qstop = null;
     const total = () => S.members.filter(m => m.status === 'ok').sort(by('name'));
@@ -380,7 +414,7 @@ function start() {
     const bar = (a, b) => `<i class="meter"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></i>`;
     const draw = () => {
       $('veil').textContent = bare ? '이름과 내용 가리기' : '이름과 내용 보이기'; $('veil').setAttribute('aria-pressed', bare);
-      const all = total(), on = all.filter(m => isOn(m.id)), p = n?.on && plan(n.week)[n.step], open = S.quizzes.filter(q => q.open), done = q => S.answers.filter(a => a.quiz === q.id && all.some(m => m.id === a.uid)), key = `${live?.week}-${live?.step}`, pu = live?.on ? S.pulse.filter(x => x.key === key) : [], wait = S.questions.filter(q => !q.reply).sort((a, b) => time(a) - time(b));
+      const all = total(), on = all.filter(m => isOn(m.id)), p = n?.on && plan(n.week)[n.step], open = S.quizzes.filter(q => q.open), done = q => S.answers.filter(a => a.quiz === q.id && all.some(m => m.id === a.uid)), key = `${live?.week}-${live?.step}`, pu = live?.on ? S.pulse.filter(x => x.key === key) : [], wait = S.questions.filter(q => !q.reply && !/^\s*summary\s*[:：]/i.test(q.text ?? '')).sort((a, b) => time(a) - time(b));
       const who = id => { const m = S.members.find(x => x.id === id); return m ? `${m.name} (${m.sid || '학번 없음'})` : '(삭제된 학생)'; };
       const talk = COURSE.rota.find(r => r[0] === week)?.[2].map(x => x[0]) ?? ([8, 15].includes(week) ? nine.map(x => x[0]) : []);
       const rev = set.reviewWeek ? COURSE.rota.find(r => r[0] === set.reviewWeek)?.[2].map(x => x[0]) ?? ([8, 15].includes(set.reviewWeek) ? nine.map(x => x[0]) : []) : [], need = all.reduce((s, m) => s + rev.filter(t => t !== m.team).length, 0);
@@ -388,6 +422,7 @@ function start() {
         ${tile(`${week}주차 진행`, p ? two(p.t) : '시작 전', p ? `<p class="left"></p>${bare ? stepInfo(p) : ''}${stepBtns(n)}` : `<button type="button" class="go" data-step="start">수업 시작</button>`, 'wide dark')}
         ${cfg?.codeOn && secret ? tile('출석 번호', `<span class="code">${esc(secret)}</span>`, '<p>수업 참여 화면에 넣으세요.</p>') : ''}
         ${tile('출석', `${S.attendance.length} / ${S.roster.length || all.length}명`, bar(S.attendance.length, S.roster.length || all.length) + (bare && S.roster.length ? `<p class="tag">아직 없음: ${S.roster.filter(r => !S.members.some(m => m.rid === r.id && S.attendance.some(a => a.uid === m.id))).map(r => esc(r.name)).join(', ') || '없음'}</p>` : ''))}
+        ${S.members.some(m => m.status !== 'ok') ? tile('승인 대기', `${S.members.filter(m => m.status !== 'ok').length}명`, '<p>수업이 끝나기 전에 승인해야 자동 출석이 됩니다.</p>', 'warn') : ''}
         ${tile('접속', `${on.length} / ${all.length}명`, bar(on.length, all.length))}
         ${open.length ? open.map((q, i) => { const d = done(q), no = on.filter(m => !d.some(a => a.uid === m.id)); return tile(open.length > 1 ? `퀴즈 ${i + 1}` : '퀴즈', `${d.length} / ${all.length}명 응답`, bar(d.length, all.length) + (bare ? `<p>${esc(q.q)}</p>${q.options.map((o, j) => `<p class="tag">${j + 1}. ${esc(o)}: ${d.filter(a => a.choice === j).length}명</p>`).join('')}<p class="tag">접속했지만 아직 답하지 않음: ${no.map(m => esc(m.name)).join(', ') || '없음'}</p>` : '')); }).join('') : tile('퀴즈', '닫힘')}
         ${tile('이해도', live?.on ? `다시 설명 ${pu.filter(x => !x.ok).length}명` : '강의 전', live?.on ? `<p>이해했습니다 ${pu.filter(x => x.ok).length}명, ${live.step + 1}번째 카드</p>` : '', pu.filter(x => !x.ok).length >= 6 ? 'warn' : '')}
@@ -419,7 +454,7 @@ function start() {
 
   /* ---------- 강의실 화면: 프로젝터용. 이름, 질문, 링크, 관리 버튼을 넣지 않음 ---------- */
   function screen() {
-    root.lang = 'en'; root.dir = 'ltr'; document.body.classList.remove('shell'); document.body.classList.add('monitor', 'screen'); $('side').innerHTML = ''; app.hidden = false; app.innerHTML = '<div id="sc"></div>';
+    root.lang = 'en'; root.dir = 'ltr'; document.body.classList.remove('shell'); document.body.classList.add('monitor', 'screen'); $('side').innerHTML = ''; app.hidden = false; app.innerHTML = '<div id="sc"></div><p id="door" hidden></p>';
     let n = null, live = null, open = [], quiz = [], answers = [], keys = {}, total = 0, qkey = '', qstop = null;
     // 방금 마감한 퀴즈는 다음 단계로 넘어갈 때까지 정답과 함께 보여 줌. 슬라이드 화면에 다녀와도 남게 이 창에만 적어 둠
     const stepKey = () => n?.on ? `${n.week}-${n.step}` : 'off'; let last = {}; try { last = JSON.parse(sessionStorage.getItem('cns.lastq')) ?? {}; } catch {}
@@ -437,41 +472,48 @@ function start() {
     watch(F.query(C('quizzes'), F.where('open', '==', true)), s => { open = rows(s); pick().catch(lost); });
     watch(D('settings', 'now'), s => { n = s.data({ serverTimestamps: 'estimate' }) ?? {}; pick().catch(lost); });
     watch(D('settings', 'live'), s => { live = s.data(); draw(); });
-    every(1000, tick);
+    let cfg = null, code = ''; watch(D('settings', 'att'), s => { cfg = s.data(); door(); }); watch(D('secrets', 'att'), s => { code = s.data()?.code ?? ''; door(); });
+    // 교실 번호 확인을 켠 날의 출석 시간에만 번호를 띄움
+    const door = () => { const t = Date.now(), on = cfg?.codeOn && code && Object.values(cfg.weeks ?? {}).some(x => x.open.toMillis() <= t && t <= x.close.toMillis()); $('door').hidden = !on; $('door').innerHTML = on ? `Attendance number <b>${esc(code)}</b>` : ''; };
+    every(1000, tick); every(20000, door);
   }
 
   /* ---------- 교수 (한국어 화면) ---------- */
   // 강의실 화면 둘은 같은 창(nsScreen)을 써서 프로젝터 창을 바꾸지 않고 내용만 바꿈. noopener를 붙이면 새 창이 되므로 붙이지 않음
+  // 교수 화면은 한국어로 적고, 다른 언어를 고르면 prof-lang.js로 바꿔 보임. 언어를 고른 적이 없으면 한국어
+  const profLang = () => { setLang(get('pick', 'ko')); profText(); stops.push(profText); };
   const winBtns = '<button type="button" data-win="present">강의실 화면: 슬라이드와 자막</button><button type="button" data-win="screen">강의실 화면: 퀴즈와 요약</button>';
   const WIN = { teacher: ['http://localhost:3000/teacher', 'nsTeacher'], present: ['http://localhost:3000/present', 'nsScreen'], screen: ['./?view=screen', 'nsScreen'] };
   function professor() {
-    setLang('ko');
+    profLang();
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [], roster: [], attendance: [], attfix: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
-    app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
-    <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button>${winBtns}</div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다. 강의실 화면은 창 하나를 같이 쓰므로, 프로젝터 쪽에 한 번 옮겨 두면 내용만 바뀝니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
-    <section class="band" lang="ko" data-k="tr"><h2>실시간 번역</h2><p id="ts"></p>
+    app.innerHTML = `<section class="band" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div><p class="note">수업이 끝난 뒤 승인하면 그날 자동 출석이 기록되지 않습니다. 그날 수업에 온 학생은 출석부에서 칸을 눌러 고쳐 주세요.</p></section>
+    <section class="band" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button>${winBtns}</div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다. 강의실 화면은 창 하나를 같이 쓰므로, 프로젝터 쪽에 한 번 옮겨 두면 내용만 바뀝니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><p class="note" id="rkn" hidden>수업 중에는 주차를 바꿀 수 없습니다. 바꾸려면 먼저 수업을 끝내세요.</p><div id="pn"></div></section>
+    <section class="band" data-k="tr"><h2>실시간 번역</h2><p id="trst"></p>
       <h3>수업 전에</h3><ol><li>이 노트북에서 번역기 프로그램을 켭니다.</li><li><b>번역기 교수 화면</b>을 엽니다.</li><li>번역기에서 입장 링크를 이 홈페이지로 보내거나 아래 칸에 직접 넣습니다.</li><li><b>강의실 화면</b>을 열어 프로젝터 쪽으로 옮깁니다.</li></ol>
-      <div class="opts"><button type="button" class="go" data-win="teacher">번역기 교수 화면</button>${winBtns}</div><p class="note">번역기 교수 화면과 슬라이드 화면은 번역기를 켠 이 노트북에서만 열립니다. 열리지 않으면 번역기 프로그램이 켜져 있는지 확인하세요.</p><form id="tf" class="form"><label for="tu">직접 넣기: 오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note" id="ts"></p><p class="note">번역기가 끊기면 1분까지 기다리고, 돌아오지 않으면 요약 카드와 영어 PPT로 계속하세요. 쉬는 시간에 다시 켜서 새 링크를 넣으면 학생 화면의 자막이 새 주소로 바뀝니다.</p><div class="opts"><button>학생 화면에 자막 넣기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form></section>
-    <section class="band" lang="ko" data-k="sched"><h2>수업 일정</h2><div id="st"></div><form id="ap" class="form"><div class="scores"><label for="a0">첫 수업일<input id="a0" type="date" required></label><label for="a4">요일${sel('a4', ['일', '월', '화', '수', '목', '금', '토'].map((n, i) => [i, n + '요일']), 2)}</label><label for="a1">시작<input id="a1" type="time" required></label><label for="a2">끝<input id="a2" type="time" required></label></div><label for="a5">강의실<input id="a5" maxlength="60" placeholder="제2호관 322"></label><label for="a3">지각 기준: 시작하고 몇 분 뒤부터<input id="a3" type="number" min="0" max="180" value="10" required></label>
+      <div class="opts"><button type="button" class="go" data-win="teacher">번역기 교수 화면</button>${winBtns}</div><p class="note">번역기 교수 화면과 슬라이드 화면은 번역기를 켠 이 노트북에서만 열립니다. 열리지 않으면 번역기 프로그램이 켜져 있는지 확인하세요.</p><form id="tf" class="form"><label for="tu">직접 넣기: 오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note">번역기가 끊기면 1분까지 기다리고, 돌아오지 않으면 요약 카드와 영어 PPT로 계속하세요. 쉬는 시간에 다시 켜서 새 링크를 넣으면 학생 화면의 자막이 새 주소로 바뀝니다.</p><div class="opts"><button>학생 화면에 자막 넣기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form></section>
+    <section class="band" data-k="sched"><h2>수업 일정</h2><div id="st"></div><form id="ap" class="form"><div class="scores"><label for="a0">첫 수업일<input id="a0" type="date" required></label><label for="a4">요일${sel('a4', ['일', '월', '화', '수', '목', '금', '토'].map((n, i) => [i, n + '요일']), 2)}</label><label for="a1">시작<input id="a1" type="time" required></label><label for="a2">끝<input id="a2" type="time" required></label></div><label for="a5">강의실<input id="a5" maxlength="60" placeholder="제2호관 322"></label><label for="a3">지각 기준: 시작하고 몇 분 뒤부터<input id="a3" type="number" min="0" max="180" value="10" required></label>
       <h3>주차별 날짜</h3><p class="note">첫 수업일이나 요일을 바꾸면 15주가 모두 다시 채워집니다. 휴강이나 보강이 있는 주는 그 뒤에 날짜만 따로 고치세요. 비우면 그 주는 출석을 받지 않습니다.</p><div class="dates">${COURSE.weeks.map((_, i) => `<label for="d${i + 1}"><span>${i + 1}주차 <small id="dw${i + 1}"></small></span><input id="d${i + 1}" type="date"></label>`).join('')}</div><button class="go">일정 저장</button></form><p class="note">수업 시작 15분 전부터 끝날 때까지 들어온 학생이 자동으로 출석 처리됩니다. 일정을 고쳐도 이미 기록된 출석과 지각은 바뀌지 않습니다.</p></section>
-    <section class="band" lang="ko" data-k="att"><h2>출석부</h2><p>확인용 기록입니다. 공식 출석은 LMS 스마트출석입니다.</p><div id="ab"></div>
+    <section class="band" data-k="att"><h2>출석부</h2><p>확인용 기록입니다. 공식 출석은 LMS 스마트출석입니다.</p><div id="ab"></div>
       <details id="ar"><summary>수강생 명단 올리기</summary><div class="form"><label for="rf">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 학번, 이름(영문), 이름(한글), 국적이 있어야 합니다.<input id="rf" type="file" accept=".xlsx,.csv,.txt"></label><div id="rp"></div></div></details>
       <div id="fx"></div><div id="ag"></div></section>
-    <section class="band" lang="ko" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
-    <section class="band" lang="ko" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
-      <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><div id="pq"></div></section>
-    <section class="band" lang="ko" data-k="ask"><h2>학생 질문</h2><div id="pa"></div></section>
-    <section class="band" lang="ko" data-k="submit"><h2>조별 제출</h2><form id="mf" class="form"><label for="cmail">과제를 받을 이메일. 승인된 학생에게만 보입니다. 비워 두면 나오지 않습니다.<input id="cmail" type="email" maxlength="120" autocomplete="off"></label><button class="go">이메일 저장</button></form><div id="ps"></div></section>
-    <section class="band" lang="ko" data-k="review"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><div id="pr"></div></section>
-    <section class="band" lang="ko" data-k="propose"><h2>조가 낸 퀴즈</h2><div id="pp"></div></section>
-    <section class="band" lang="ko" data-k="changes"><h2>고친 이유 기록</h2><div id="pc"></div></section>
-    <section class="band" lang="ko" data-k="teams"><h2>조 편성</h2><div id="th"></div>
+    <section class="band" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
+    <section class="band" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
+      <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><details id="qup"><summary>퀴즈 파일 올리기</summary><div class="form"><label for="qfile">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 주차, 구분, 문제, 보기1~보기4, 정답 번호, 해설(영어), 해설(한국어), 근거 슬라이드가 있어야 합니다.<input id="qfile" type="file" accept=".xlsx,.csv,.txt"></label><div id="qp"></div></div></details><p class="note">저장한 문항은 열기 전까지 교수만 볼 수 있습니다.</p><div id="pq"></div></section>
+    <section class="band" data-k="ask"><h2>학생 질문</h2><div id="psum"></div><div id="pa"></div><button type="button" id="pam" hidden>지난 질문 모두 보기</button></section>
+    <section class="band" data-k="submit"><h2>조별 제출</h2><form id="mf" class="form"><label for="cmail">과제를 받을 이메일. 승인된 학생에게만 보입니다. 비워 두면 나오지 않습니다.<input id="cmail" type="email" maxlength="120" autocomplete="off"></label><button class="go">이메일 저장</button></form><div id="ps"></div></section>
+    <section class="band" data-k="review"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><label class="row" for="rvw">결과를 볼 주차 ${sel('rvw', [...new Set([...COURSE.rota.map(x => x[0]), 8, 15])].sort((a, b) => a - b).map(w => [w, `${w}주차`]), 3)}</label><div id="pr"></div></section>
+    <section class="band" data-k="propose"><h2>조가 낸 퀴즈</h2><div id="pp"></div></section>
+    <section class="band" data-k="changes"><h2>고친 이유 기록</h2><div id="pc"></div></section>
+    <section class="band" data-k="logs"><h2>주간 기여 기록</h2><div id="plog"></div></section>
+    <section class="band" data-k="survey"><h2>익명 설문</h2><div id="psv"></div></section>
+    <section class="band" data-k="teams"><h2>조 편성</h2><div id="th"></div>
       <details id="td"><summary>추천 편성 파일 올리기</summary><div class="form"><label for="tfile">엑셀(xlsx) 또는 CSV 파일. 수강생 명단에 "조" 칸(1~9)을 더한 파일입니다. "조장"과 "비고" 칸도 읽습니다.<input id="tfile" type="file" accept=".xlsx,.csv,.txt"></label></div></details><div id="tp"></div><div id="tb"></div></section>
-    <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['teams', '조 편성'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
-    menu('<h1 lang="ko">교수 화면</h1>'); askTr('prof');
+    <section class="band" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['teams', '조 편성'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유'], ['logs', '기여 기록']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
+    menu('<h1>교수 화면</h1>'); askTr('prof');
     let run1 = null;
-    let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('ts').textContent = u ? `학생 화면에 자막 켜기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 자막 켜기 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
+    let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('trst').textContent = u ? `학생 화면에 자막 켜기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 자막 켜기 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
     // 제출용 이메일은 공개 파일에 적지 않고 DB에만 둠. 승인된 학생만 읽음
     watch(D('settings', 'contact'), s => { if (document.activeElement !== $('cmail')) $('cmail').value = s.data()?.mail || ''; });
@@ -480,8 +522,8 @@ function start() {
       if (await saveTr(e.submitter, u)) { $('tu').value = ''; clean('tu'); } };
     $('tx').onclick = e => run(e.target, () => F.setDoc(D('settings', 'translator'), { url: '', at: now() }), 'Removed.', '번역기 링크를 지웠습니다. 수업 중이면 학생 화면에 번역기가 멈췄다는 안내가 나옵니다.');
     const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; const ck = clocks(plan(w), cfg?.start && cfg?.end ? cfg : COURSE.schedule); paint('pn', `<ol class="steps">${plan(w).map((p, i) => `${ck[i].rest ? `<li class="rest">쉬는 시간 ${ck[i].rest}분</li>` : ''}<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><time>${ck[i].t}</time> <span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' + stepInfo(p) : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
-    watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; drawRun(); });
-    $('rk').onchange = () => { if (run1?.on) setNow(run1, { week: +$('rk').value, step: 0 }); else drawRun(); };
+    watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; $('rk').disabled = !!run1?.on; $('rkn').hidden = !run1?.on; drawRun(); draw.quizzes(); });
+    $('rk').onchange = drawRun;
     every(1000, () => { const e = document.querySelector('#pn .left'); if (e) { const l = leftOf(run1); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; } });
     app.querySelectorAll('[data-win]').forEach(b => { b.onclick = () => { const w = open(...WIN[b.dataset.win]); if (w) w.focus(); else say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); }; });
     $('mon').onclick = () => { if (!open('./?view=monitor', 'monitor', 'width=1200,height=800')) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); };
@@ -563,21 +605,44 @@ function start() {
       $('rgo').onclick = async ev => { const b = F.writeBatch(db), ros = next.list.map(({ id, ...r }) => { const o = S.roster.find(x => x.id === id); ['team', 'lead', 'memo'].forEach(k => { if (r[k] == null && o?.[k] != null) r[k] = o[k]; }); const ref = id ? D('roster', id) : F.doc(C('roster')); b.set(ref, r); return { ...r, id: ref.id }; }); next.gone.forEach(x => b.delete(D('roster', x.id)));
         const mem = S.members.map(m => { const t = ros.find(r => r.id === m.rid)?.team; if (m.status === 'ok' && t != null && t !== m.team) { b.update(D('members', m.id), { team: t }); return { ...m, team: t }; } return m; }); if (tpub?.on) b.set(D('settings', 'teams'), pubDoc(ros, mem)); if (await run(ev.target, () => b.commit(), 'Saved.', '명단을 저장했습니다.')) { $('rp').innerHTML = ''; $('rf').value = ''; $('ar').open = false; } };
     } catch (x) { console.error(x); $('rp').innerHTML = '<p>파일을 읽지 못했습니다. 첫 줄에 "이름"과 "학번" 칸이 있는 xlsx나 CSV인지 확인해 주세요.</p>'; } };
+    // 문항은 열기 전에는 keys에만 있고, 열 때 quizzes에 만들어짐
+    let needAns = () => {}, needRev = () => {}, rvw = 0; const curW = () => (run1?.on ? run1.week : COURSE.currentWeek) || 1, qopenW = (w, l) => qshow[w] ?? (l.some(q => q.week === w && q.open) || w === [...new Set(l.map(q => q.week))].sort((a, b) => (b === curW()) - (a === curW()) || a - b)[0]);
+    let moved = false; const qshow = {}, allQ = () => [...S.quizzes, ...S.keys.filter(k => k.q && !S.quizzes.some(q => q.id === k.id)).map(k => ({ ...k, open: false, at0: false }))].map(q => { const k = S.keys.find(x => x.id === q.id); return { ...q, kind: k?.kind, no: k?.no }; });
+    const openQs = l => { const x = F.writeBatch(db); l.forEach(q => x.set(D('quizzes', q.id), { week: q.week, q: q.q, options: q.options, open: true, at0: true, at: now() })); return x.commit(); };
+    const summary = q => /^\s*summary\s*[:：]/i.test(q.text ?? '');
     const draw = {
       members() { badge('members', S.members.filter(m => m.status !== 'ok').length); const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
-        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, [[0, '미정'], ...nine], (!ok && guess(m)?.team) || m.team)}${!ok && guess(m)?.team && guess(m).team !== m.team ? ` <small>학생이 고른 조 ${m.team || '없음'}</small>` : ''}</td><td>${sel('ml' + m.id, [['', '연결 안 됨'], ...S.roster.filter(r => r.id === m.rid || !S.members.some(x => x.rid === r.id)).sort(by('no')).map(r => [r.id, esc(`${r.no}. ${r.name}`)])], m.rid ?? (ok ? '' : guess(m)?.id ?? ''))}${(r => r?.sid && r.sid !== m.sid ? ' <mark>학번 다름</mark>' : '')(S.roster.find(r => r.id === m.rid))}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button>${isTest(m) ? `<button type="button" data-wipe="${m.id}">연습 기록까지 지우기</button>` : ''}</td></tr>`;
-        const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>학번</th><th>조</th><th>수강생 명단</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
+        const line = (m, ok) => { const g = !ok && guess(m), l = S.roster.find(r => r.id === m.rid); return `<li class="mem"><div><b>${esc(m.name)}</b> <span>${esc(m.sid || '학번 없음')}</span>${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>학번 중복</mark>' : ''}<br><small>${esc(m.email)}</small></div>
+          <label for="mt${m.id}"><span>조</span>${sel('mt' + m.id, [[0, '미정'], ...nine], g?.team || m.team)}${g?.team && g.team !== m.team ? `<small>${m.team ? `학생이 고른 조 ${m.team}` : '학생이 조를 고르지 않음'}</small>` : ''}</label>
+          <label for="ml${m.id}"><span>수강생 명단</span>${sel('ml' + m.id, [['', '연결 안 됨'], ...S.roster.filter(r => r.id === m.rid || !S.members.some(x => x.rid === r.id)).sort(by('no')).map(r => [r.id, esc(`${r.no}. ${r.name}`)])], m.rid ?? (ok ? '' : g?.id ?? ''))}${l?.sid && l.sid !== m.sid ? '<mark>학번 다름</mark>' : ''}</label>
+          <div class="opts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '빼기' : '거절'}</button>${isTest(m) ? `<button type="button" data-wipe="${m.id}">연습 기록까지 지우기</button>` : ''}</div></li>`; };
+        const tab = (l, ok) => `<ul class="list">${l.map(m => line(m, ok)).join('')}</ul>`;
         paint('pm', `<h3>승인 대기 ${w.length}명</h3>${w.length ? tab(w) : '<p>기다리는 학생이 없습니다.</p>'}<details><summary>등록한 학생 ${o.length}명</summary>${tab(o, 1)}</details>`); },
-      quizzes() { paint('pq', S.quizzes.sort((a, b) => time(b) - time(a)).map(q => { const a = S.answers.filter(x => x.quiz === q.id), k = S.keys.find(x => x.id === q.id)?.answer;
-        return `<article class="card"><p class="tag">${q.week}주차, ${q.open ? '응답 받는 중' : q.at0 ? '마감' : '열기 전'}, ${a.length}명 응답</p><h3>${esc(q.q)}</h3>${q.options.map((o, i) => { const n = a.filter(x => x.choice === i).length; return `<div class="res"><span>${i + 1}. ${esc(o)}${i === k ? ' <b>정답</b>' : ''}</span><i style="width:${a.length ? n / a.length * 100 : 0}%"></i><b>${n}</b></div>`; }).join('')}
-        <div class="opts"><button type="button" class="${q.open ? '' : 'go'}" data-open="${q.id}">${q.open ? '마감하고 정답 공개' : q.at0 ? '다시 열기' : '학생에게 열기'}</button>${a.length ? '' : `<button type="button" data-dq="${q.id}">삭제</button>`}</div></article>`; }).join('')); },
-      questions() { badge('ask', S.questions.filter(q => !q.reply).length); paint('pa', S.questions.sort((a, b) => !!a.reply - !!b.reply || time(b) - time(a)).map(q => `<article class="card"><p class="tag">${esc(who(q))}, ${teamOf(q.uid)}조, ${when(q.at)}</p><p dir="auto">${esc(q.text)}</p><label for="a${q.id}">답<textarea id="a${q.id}" rows="2" maxlength="2000">${esc(q.reply)}</textarea></label><button type="button" class="go" data-re="${q.id}">${q.reply ? '답 고치기' : '답 보내기'}</button></article>`).join('') || '<p>아직 질문이 없습니다.</p>'); },
+      quizzes() { // 예전에 만든, 아직 열지 않은 문항은 학생이 읽을 수 없는 keys로 옮김
+        const old = S.quizzes.filter(q => !q.open && !q.at0); if (old.length && got.has('quizzes') && got.has('keys') && !moved) { moved = true; const x = F.writeBatch(db); old.forEach(q => { x.set(D('keys', q.id), { week: q.week, q: q.q, options: q.options, at: q.at ?? now() }, { merge: true }); x.delete(D('quizzes', q.id)); }); x.commit().catch(e => { moved = false; console.error(e); }); }
+        const l = allQ(), cur = curW(), ws = [...new Set(l.map(q => q.week))].sort((a, b) => (b === cur) - (a === cur) || a - b);
+        needAns(); const one = q => { const a = S.answers.filter(x => x.quiz === q.id), k = S.keys.find(x => x.id === q.id), ka = k?.answer;
+          return `<article class="card"><p class="tag">${q.kind === 'o' ? (k?.spare ? '예비 여는 문항, ' : '여는 문항, ') : ''}${q.open ? '응답 받는 중' : q.at0 ? '마감' : '열기 전'}, ${a.length}명 응답</p><h3>${esc(q.q)}</h3>${q.options.map((o, i) => { const n = a.filter(x => x.choice === i).length; return `<div class="res"><span>${i + 1}. ${esc(o)}${i === ka ? ' <b>정답</b>' : ''}</span><i style="width:${a.length ? n / a.length * 100 : 0}%"></i><b>${n}</b></div>`; }).join('')}${k?.ex?.[1] || k?.ex?.[0] ? `<p class="tag">${T(esc(k.ex[0] || k.ex[1]), esc(k.ex[1] || k.ex[0]))}${k.src ? ` <span data-raw>(${esc(k.src)})</span>` : ''}</p>` : ''}
+        <div class="opts"><button type="button" class="${q.open ? '' : 'go'}" data-open="${q.id}">${q.open ? '마감하고 정답 공개' : q.at0 ? '다시 열기' : '학생에게 열기'}</button>${a.length ? '' : `<button type="button" data-dq="${q.id}">삭제</button>`}</div></article>`; };
+        paint('pq', ws.map((w, i) => { const g = l.filter(q => q.week === w).sort((a, b) => (b.kind === 'o') - (a.kind === 'o') || (a.no ?? 99) - (b.no ?? 99) || time(a) - time(b)), n = g.filter(q => !q.open && !q.at0 && q.kind !== 'o').length, o = g.filter(q => q.open).length;
+          return `<details data-qw="${w}" ${qopenW(w, l) ? 'open' : ''}><summary>${w}주차 ${g.length}문항${o ? `, 응답 받는 중 ${o}` : ''}</summary><div class="opts">${n > 1 ? `<button type="button" class="go" data-qall="open" data-w="${w}">${n}문항 함께 열기</button>` : ''}${o > 1 ? `<button type="button" data-qall="close" data-w="${w}">${o}문항 함께 마감하고 정답 공개</button>` : ''}</div>${g.map(one).join('')}</details>`; }).join(''));
+        $('pq').querySelectorAll('[data-qw]').forEach(e => { e.querySelector('summary').onclick = () => { qshow[e.dataset.qw] = !e.open; if (!e.open) needAns(); }; }); },
+      questions() { badge('ask', S.questions.filter(q => !q.reply && !summary(q)).length); const sm = S.questions.filter(summary).sort((a, b) => time(b) - time(a)); paint('psum', sm.length ? `<details class="card"><summary>한 문장 요약 ${sm.length}건</summary><ul class="list">${sm.map(q => `<li><b>${esc(who(q))}</b> <small>${when(q.at)}</small><br><span dir="auto">${esc(q.text.replace(/^[^:：]*[:：]\s*/, ''))}</span></li>`).join('')}</ul></details>` : ''); paint('pa', S.questions.filter(q => !summary(q)).sort((a, b) => !!a.reply - !!b.reply || time(b) - time(a)).map(q => `<article class="card"><p class="tag">${esc(who(q))}, ${teamOf(q.uid)}조, ${when(q.at)}</p><p dir="auto">${esc(q.text)}</p><label for="a${q.id}">답<textarea id="a${q.id}" rows="2" maxlength="2000">${esc(q.reply)}</textarea></label><button type="button" class="go" data-re="${q.id}">${q.reply ? '답 고치기' : '답 보내기'}</button></article>`).join('') || '<p>아직 질문이 없습니다.</p>'); },
       submissions() { const w = [...new Set(S.submissions.map(x => x.week))].sort((a, b) => b - a);
         paint('ps', w.map(n => `<h3>${n}주차</h3><ul class="list">${nine.map(([t]) => { const x = S.submissions.find(y => y.week === n && y.team === t); return `<li><b>${t}조</b> ${x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a> ${esc(x.note)} <small>${esc(who(x))}, ${when(x.at)}</small>` : '<small>아직 없음</small>'}</li>`; }).join('')}</ul>`).join('') || '<p>아직 제출이 없습니다.</p>'); },
       reviews() { const g = {}; S.reviews.forEach(r => (g[r.week * 100 + r.team] ??= []).push(r));
         paint('pr', Object.keys(g).sort((a, b) => b - a).map(k => { const l = g[k], av = i => (l.reduce((s, r) => s + r.s[i], 0) / l.length).toFixed(1), tot = (l.reduce((s, r) => s + r.s[0] + r.s[1] + r.s[2] + r.s[3], 0) / l.length).toFixed(1);
           return `<details class="card"><summary><b>${Math.floor(k / 100)}주차 ${k % 100}조</b> 평균 ${tot} / 20, ${l.length}명</summary><p class="tag">이론 연결 ${av(0)}, 근거 ${av(1)}, 비판적 검토 ${av(2)}, 질의 대응 ${av(3)}</p><ul class="list">${l.map(r => `<li><b>${esc(who(r))}</b> ${r.s.join(', ')} <span dir="auto">${esc(r.reason)}</span></li>`).join('')}</ul></details>`; }).join('') || '<p>아직 평가가 없습니다.</p>'); },
     };
+    // 퀴즈 파일 올리기: 모두 열기 전 상태로, 교수만 읽는 keys에 저장
+    let qnext = null; $('qfile').onchange = async () => { const f = $('qfile').files[0]; if (!f) return; try {
+      const t = await readTable(f), hi = t.findIndex(x => x.some(c => /^문제/.test(String(c).trim())) && x.some(c => /정답/.test(c))); if (hi < 0) throw Error('head'); const h = t[hi].map(x => String(x).replace(/\s/g, '')), at = re => h.findIndex(c => re.test(c)), g = (x, i) => i < 0 ? '' : String(x[i] ?? '').trim();
+      const c = { w: at(/^주차/), k: at(/^구분/), q: at(/^문제/), a: at(/정답/), e: at(/해설.*영어/), ko: at(/해설.*한국어/), s: at(/근거/) }, oc = [1, 2, 3, 4, 5, 6].map(n => at(new RegExp('^보기' + n))).filter(i => i >= 0), bad = [], list = [];
+      t.slice(hi + 1).forEach((x, i) => { if (!g(x, c.q)) return; const o = oc.map(j => g(x, j)).filter(Boolean), w = parseInt(g(x, c.w)), a = parseInt(g(x, c.a)); if (!(w >= 1 && w <= 15) || o.length < 2 || !(a >= 1 && a <= o.length) || g(x, c.q).length > 500) return bad.push(hi + i + 2); list.push({ week: w, q: g(x, c.q), options: o, answer: a - 1, kind: /여는|open/i.test(g(x, c.k)) ? 'o' : 'q', spare: /예비/.test(g(x, c.k)), no: i, ex: [g(x, c.e), g(x, c.ko)], src: g(x, c.s) }); });
+      if (!list.length) throw Error('empty'); const same = q => allQ().find(z => z.week === q.week && z.q === q.q), fresh = list.filter(q => !same(q)?.at0); qnext = fresh.map(q => [same(q)?.id, q]);
+      $('qp').innerHTML = `<p><b>${list.length}문항</b>을 읽었습니다. ${[...new Set(list.map(q => q.week))].map(w => `${w}주차 ${list.filter(q => q.week === w).length}`).join(', ')}</p>${bad.length ? `<p><b>읽지 못한 줄:</b> ${bad.join(', ')}. 주차, 보기, 정답 번호를 확인해 주세요.</p>` : ''}${list.length > fresh.length ? `<p>이미 학생에게 연 ${list.length - fresh.length}문항은 바꾸지 않습니다.</p>` : ''}<button type="button" class="go" id="qgo" ${fresh.length ? '' : 'disabled'}>${fresh.length}문항 저장 (학생에게는 안 보임)</button>`;
+      $('qgo').onclick = async ev => { if (await run(ev.target, async () => { for (let i = 0; i < qnext.length; i += 300) { const x = F.writeBatch(db); qnext.slice(i, i + 300).forEach(([id, q]) => x.set(id ? D('keys', id) : F.doc(C('keys')), { ...q, at: now() })); await x.commit(); } }, 'Saved.', '문항을 저장했습니다.')) { $('qp').innerHTML = ''; $('qfile').value = ''; $('qup').open = false; } };
+    } catch (x) { console.error(x); $('qp').innerHTML = '<p>파일을 읽지 못했습니다. 첫 줄에 주차, 문제, 보기1, 보기2, 정답 번호가 있는 xlsx나 CSV인지 확인해 주세요.</p>'; } };
     let live = null;
     draw.pulse = () => { const c = live?.on && CARDS[live.week], p = S.pulse.filter(x => x.key === `${live?.week}-${live?.step}`);
       paint('pl', !c ? `<p>시작하면 학생 화면에 그 주 요약 카드가 나옵니다.</p><button type="button" class="go" data-live="start">시작</button>` : `<p>${live.week}주차, ${live.step + 1} / ${c.length}</p>${card(live.week, live.step)}
@@ -595,16 +660,33 @@ function start() {
     draw.changes = () => paint('pc', S.changes.sort(by('team')).sort(by('week', -1)).map(c => `<article class="card"><p class="tag">${c.week}주차 ${c.team}조, ${esc(who(c))}</p><p>${esc(c.what)}</p><p class="reply">${esc(c.why)}</p></article>`).join('') || '<p>아직 없습니다.</p>');
     draw.roster = () => { draw.members(); drawAtt(); drawTeams(); }; draw.attendance = draw.attfix = drawAtt;
     draw.keys = draw.answers = draw.quizzes;
-    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); if (!s.metadata.fromCache) got.add(c); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); drawAtt(); } }));
-    watch(D('settings', 'class'), s => { $('rw').value = s.data()?.reviewWeek || 0; });
-    $('rw').onchange = () => run(null, () => F.setDoc(D('settings', 'class'), { reviewWeek: +$('rw').value }));
+    // 답, 평가, 질문, 기여 기록은 학기 말에 수천 건이라 고른 주차만 읽음. 전체는 CSV를 누를 때만 읽음 (무료 읽기 한도)
+    const BIG = ['answers', 'reviews', 'questions', 'logs'], part = {}; stops.push(() => Object.values(part).forEach(x => x.stop.forEach(f => f())));
+    const need = (c, key, qs, then) => { if (part[c]?.key === key) return; part[c]?.stop.forEach(f => f()); const got1 = {}; const x = part[c] = { key, stop: [] }; if (!qs.length) { S[c] = []; return; } x.stop = qs.map((q, i) => F.onSnapshot(q, s => { got1[i] = rows(s); S[c] = Object.values(got1).flat(); then(); }, lost)); };
+    needAns = () => { const l = allQ(), cur = curW(), ids = l.filter(q => q.at0 && qopenW(q.week, l)).map(q => q.id).sort(), cut = []; for (let i = 0; i < ids.length; i += 30) cut.push(F.query(C('answers'), F.where('quiz', 'in', ids.slice(i, i + 30)))); need('answers', ids.join(), cut, () => draw.quizzes()); };
+    needRev = () => { const w = rvw || revWeek || [...COURSE.rota.map(x => x[0]), 8, 15].sort((a, b) => a - b).filter(x => x <= curW()).pop() || 3; if ($('rvw')) $('rvw').value = w; need('reviews', String(w), [F.query(C('reviews'), F.where('week', '==', w))], () => draw.reviews()); };
+    let allAsk = false; const needAsk = () => need('questions', String(allAsk), [allAsk ? C('questions') : F.query(C('questions'), F.orderBy('at', 'desc'), F.limit(100))], () => { draw.questions(); $('pam').hidden = allAsk || S.questions.length < 100; });
+    $('pam').onclick = () => { allAsk = true; needAsk(); }; needAsk(); $('rvw').onchange = () => { rvw = +$('rvw').value; needRev(); };
+    Object.keys(S).filter(c => !BIG.includes(c)).forEach(c => watch(C(c), s => { S[c] = rows(s); if (!s.metadata.fromCache) got.add(c); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); drawAtt(); } }));
+    let revWeek = 0, flags = {}; S.logs = [];
+    watch(D('settings', 'class'), s => { flags = s.data() ?? {}; $('rw').value = revWeek = flags.reviewWeek || 0; needRev(); extra(); });
+    // 기여 기록과 익명 설문: 켠 동안에만 읽음. 새 접근 규칙을 게시하기 전에는 켜지지 않음
+    const needLog = () => { if (flags.logs) { const w = lw || curW(); need('logs', String(w), [F.query(C('logs'), F.where('week', '==', w))], () => drawLogs()); } };
+    let survN = 0, surv = [], survStop = null, lw = 0;
+    const extra = () => { needLog();
+      if (flags.survey && !survStop) { survStop = F.onSnapshot(C('survey'), s => { survN = s.size; surv = rows(s); drawSurvey(); }, console.error); stops.push(survStop); } drawLogs(); drawSurvey(); };
+    const tog = (k, on, off) => `<div class="opts"><button type="button" data-tog="${k}" aria-pressed="${!!flags[k]}">${flags[k] ? on : off}</button></div>`;
+    const drawLogs = () => { const cur = lw || (run1?.on ? run1.week : COURSE.currentWeek) || 1, ok = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team')), l = S.logs.filter(x => x.week === cur);
+      paint('plog', `${tog('logs', '학생 화면에 켜짐', '학생 화면에 켜기')}<p class="note">학생이 매주 한 일, 산출물, 다음 할 일을 적습니다. 본인과 교수만 봅니다. 끄면 학생 메뉴에서 사라지고 기록은 남습니다.</p>${S.logs.length || flags.logs ? `<label class="row" for="lgw">주차 ${sel('lgw', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), cur)}</label><p>${l.length} / ${ok.length}명이 적었습니다.${ok.length > l.length ? ` 아직: ${ok.filter(m => !l.some(x => x.uid === m.id)).map(m => esc(m.name)).join(', ')}` : ''}</p><ul class="list">${ok.map(m => [m, l.find(x => x.uid === m.id)]).filter(x => x[1]).map(([m, x]) => `<li><b>${m.team || '-'}조 ${esc(m.name)}</b> <small>${esc(m.sid)}, ${when(x.at)}</small><br><b>한 일</b> <span dir="auto">${esc(x.did)}</span>${x.out ? `<br><b>산출물</b> <span dir="auto">${esc(x.out)}</span>` : ''}${x.next ? `<br><b>다음</b> <span dir="auto">${esc(x.next)}</span>` : ''}</li>`).join('')}</ul><button type="button" data-csv="logs">기여 기록 CSV</button>` : ''}`);
+      if ($('lgw')) $('lgw').onchange = () => { lw = +$('lgw').value; dirty.delete('lgw'); needLog(); drawLogs(); }; };
+    const drawSurvey = () => paint('psv', `${tog('survey', '받는 중 (누르면 마감)', '학생 화면에 열기')}<p class="note">4주차에 씁니다. 이름, 학번, 조, 시각을 저장하지 않아 누가 썼는지 교수도 알 수 없습니다. 그래서 한 사람이 두 번 내는 것을 완전히 막지는 못합니다. 결과는 마감한 뒤에 보입니다.</p>${flags.survey ? `<p><b>${survN}명</b>이 냈습니다.</p>` : `<button type="button" data-surv="show">결과 보기</button>${surv.length ? SURVEY.map(([q, o], i) => `<h3>${esc(q[1])}</h3>${o.map((t, j) => { const n = surv.filter(x => x.a?.[i] === j).length; return `<div class="res"><span>${esc(t[1])}</span><i style="width:${n / surv.length * 100}%"></i><b>${n}</b></div>`; }).join('')}`).join('') + `<h3>바꾸면 좋을 것</h3><ul class="list">${surv.filter(x => x.text).sort(by('id')).map(x => `<li dir="auto">${esc(x.text)}</li>`).join('') || '<li>없음</li>'}</ul><p class="tag">${surv.length}명</p>` : ''}`}`);
+    $('rw').onchange = () => { const w = +$('rw').value; if (w && ![8, 15].includes(w) && !COURSE.rota.some(x => x[0] === w)) { $('rw').value = revWeek; return say('No talks this week.', '이 주에는 평가할 발표가 없습니다.', 1); } run(null, () => F.setDoc(D('settings', 'class'), { reviewWeek: w }, { merge: true })); };
     $('nq').onsubmit = async e => { e.preventDefault(); const o = $('no').value.split('\n').map(x => x.trim()).filter(Boolean), a = +$('na').value;
       if (o.length < 2 || o.length > 6 || a < 1 || a > o.length) return say('Check the options and the answer number.', '보기는 2~6개, 정답 번호는 보기 안에서 골라 주세요.', 1);
-      const d = F.doc(C('quizzes')), b = F.writeBatch(db); b.set(d, { week: +$('nw').value, q: $('nt').value.trim(), options: o, open: false, at0: false, at: now() }); b.set(D('keys', d.id), { answer: a - 1 });
-      if (await run(e.submitter, () => b.commit())) { ['nt', 'no', 'na'].forEach(i => $(i).value = ''); clean('nt', 'no', 'na'); } };
+      qshow[+$('nw').value] = true; if (await run(e.submitter, () => F.setDoc(F.doc(C('keys')), { answer: a - 1, week: +$('nw').value, q: $('nt').value.trim(), options: o, at: now() }))) { ['nt', 'no', 'na'].forEach(i => $(i).value = ''); clean('nt', 'no', 'na'); } };
     // 학번이 TEST로 시작하는 연습 계정만 기록까지 한 번에 지울 수 있음
-    const wipe = async i => { const x = F.writeBatch(db); for (const c of ['answers', 'submissions', 'reviews', 'proposals', 'changes', 'attendance', 'questions']) (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); ['pulse', 'presence', 'members'].forEach(c => x.delete(D(c, i))); await x.commit(); };
-    const twice = (b, t) => { if (b.dataset.sure) return true; const o = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(() => { delete b.dataset.sure; b.textContent = o; }, 4000); return false; };
+    const wipe = async i => { const x = F.writeBatch(db); for (const c of ['answers', 'submissions', 'reviews', 'proposals', 'changes', 'attendance', 'questions']) (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); if (flags.logs) (await F.getDocs(F.query(C('logs'), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); ['pulse', 'presence', 'members'].forEach(c => x.delete(D(c, i))); await x.commit(); };
+    const twice = (b, t) => { if (b.dataset.sure) return true; const o = [...b.childNodes]; b.dataset.sure = '1'; b.replaceChildren(t); setTimeout(() => { delete b.dataset.sure; b.replaceChildren(...o); }, 4000); return false; };
     app.onchange = e => { const id = e.target.id, i = id.slice(2), v = e.target.value, m = S.members.find(x => x.id === i);
       if (id.startsWith('ml')) { const r = S.roster.find(x => x.id === v);
         if (m?.status === 'ok') { clean(id); run(null, () => commitTeams(r ? { [v]: { ...(r.sid || !m.sid ? {} : { sid: m.sid }), ...(r.team == null ? { team: m.team } : {}) } } : {}, { [i]: { rid: v } }), 'Saved.', '명단 연결을 바꿨습니다.'); }
@@ -623,7 +705,7 @@ function start() {
       if (d.team === 'show') { const on = !tpub?.on; run(b, () => F.setDoc(D('settings', 'teams'), on ? pubDoc(S.roster, S.members) : { on: false }), 'Done.', on ? '승인된 학생에게 조 편성을 공개했습니다.' : '학생 화면에서 조 편성을 숨겼습니다.'); }
       if (d.wipe && isTest(S.members.find(x => x.id === d.wipe)) && twice(b, '한 번 더 누르면 모두 삭제')) run(b, () => wipe(d.wipe), 'Deleted.', '연습 계정과 기록을 모두 지웠습니다.');
       if (d.kick && twice(b, '한 번 더 누르면 처리')) run(b, () => F.deleteDoc(D('members', d.kick)), 'Done.', '명단에서 뺐습니다. 제출 기록은 남아 있습니다.');
-      if (d.open) { const q = S.quizzes.find(x => x.id === d.open); if (!q.open && q.at0 && !twice(b, '정답이 이미 공개됨. 그래도 열기')) return; run(b, () => F.updateDoc(D('quizzes', d.open), { open: !q.open, at0: true }), 'Done.', q.open ? '마감했습니다.' : '열었습니다.'); }
+      if (d.open) { const q = allQ().find(x => x.id === d.open); if (!q) return; if (!q.at0) return run(b, () => openQs([q]), 'Done.', '열었습니다.'); if (!q.open && q.at0 && !twice(b, '정답이 이미 공개됨. 그래도 열기')) return; run(b, () => F.updateDoc(D('quizzes', d.open), { open: !q.open, at0: true }), 'Done.', q.open ? '마감했습니다.' : '열었습니다.'); }
       if (d.dq && twice(b, '한 번 더 누르면 삭제')) run(b, () => { const x = F.writeBatch(db); x.delete(D('quizzes', d.dq)); x.delete(D('keys', d.dq)); return x.commit(); }, 'Deleted.', '삭제했습니다.');
       if (d.re) { const v = $('a' + d.re).value.trim(); if (v && await run(b, () => F.updateDoc(D('questions', d.re), { reply: v }), 'Reply sent.', '답을 보냈습니다.')) clean('a' + d.re); }
       if (d.step) setNow(run1, d.step === 'start' ? { week: +$('rk').value, step: 0 } : d.step === 'end' ? { on: false } : { step: +d.step });
@@ -633,8 +715,11 @@ function start() {
       if (d.code === 'new') run(b, () => F.setDoc(D('secrets', 'att'), { code: newCode() }), 'Saved.', '새 번호를 만들었습니다.');
       if (d.cell) { const [w, ...r] = d.cell.split('_'); pick = { w: +w, r: r.join('_') }; drawAtt(); $('fx').scrollIntoView({ block: 'nearest' }); }
       if (d.fix) { const p = pick, id = `w${p.w}_${p.r}`; pick = null; drawAtt(); if (d.fix !== 'close') run(null, () => d.fix === 'auto' ? F.deleteDoc(D('attfix', id)) : F.setDoc(D('attfix', id), { week: p.w, rid: p.r, state: d.fix, at: now() }), 'Saved.', '출결을 고쳤습니다.'); }
-      if (d.csv) csv(d.csv); };
-    const csv = k => { const q = i => S.quizzes.find(x => x.id === i), day = x => x.at?.toDate?.().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }) ?? '';
+      if (d.tog) run(b, async () => { const v = !flags[d.tog]; if (v) try { await F.getDocs(F.query(C(d.tog), F.limit(1))); } catch (x) { console.error(x); setTimeout(() => say('Publish the new rules first.', '먼저 새 접근 규칙을 게시해 주세요. 지금은 켜지 않았습니다.', 1), 50); return; } await F.setDoc(D('settings', 'class'), { [d.tog]: v }, { merge: true }); }, 'Done.', '바꿨습니다.');
+      if (d.surv) run(b, async () => { surv = rows(await F.getDocs(C('survey'))); drawSurvey(); }, 'Done.', '불러왔습니다.');
+      if (d.qall) { const l = allQ().filter(q => q.week === +d.w && (d.qall === 'open' ? !q.open && !q.at0 && q.kind !== 'o' : q.open)); if (d.qall === 'open') run(b, () => openQs(l), 'Done.', `${l.length}문항을 열었습니다.`); else if (twice(b, '한 번 더 누르면 마감하고 정답 공개')) run(b, () => { const x = F.writeBatch(db); l.forEach(q => x.update(D('quizzes', q.id), { open: false })); return x.commit(); }, 'Done.', `${l.length}문항을 마감했습니다.`); }
+      if (d.csv) { if (BIG.includes(d.csv)) { b.disabled = true; try { const x = rows(await F.getDocs(C(d.csv))); csv(d.csv, x); } catch (x) { lost(x); } finally { b.disabled = false; } } else csv(d.csv); } };
+    const csv = (k, all) => { const q = i => S.quizzes.find(x => x.id === i), day = x => x.at?.toDate?.().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }) ?? '';
       const M = { teams: [['조', '조장', '번호', '학번', '이름', '이름(한글)', '국적', '비고'], r => [r.team || '', r.lead ? 'O' : '', r.no, r.sid, r.name, r.ko, r.nation, r.memo ?? '']], att: [['번호', '학번', '이름', '이름(한글)', '국적', ...weeks15.map(w => `${w}주`), '출석', '지각', '결석', '공결'], r => [r.no, r.sid, r.name, r.ko, r.nation, ...weeks15.map(w => ST[state(r, w)]?.[1] ?? ''), ...sum(r)]],
         members: [['이름', '학번', '조', '이메일', '상태'], m => [m.name, m.sid, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],
         answers: [['주차', '문제', '이름', '학번', '조', '답', '맞음', '시각'], a => [q(a.quiz)?.week, q(a.quiz)?.q, name(a.uid), sidOf(a.uid), teamOf(a.uid), a.choice + 1, S.keys.find(x => x.id === a.quiz)?.answer === a.choice ? 1 : 0, day(a)]],
@@ -642,10 +727,11 @@ function start() {
         reviews: [['주차', '발표 조', '평가자', '학번', '평가자 조', '이론 연결', '근거', '비판적 검토', '질의 대응', '합계', '이유', '시각'], r => [r.week, r.team, name(r.uid), sidOf(r.uid), teamOf(r.uid), ...r.s, r.s.reduce((a, b) => a + b), r.reason, day(r)]],
         questions: [['이름', '학번', '조', '질문', '답', '시각'], x => [name(x.uid), sidOf(x.uid), teamOf(x.uid), x.text, x.reply, day(x)]],
         proposals: [['주차', '조', '문제', '보기1', '보기2', '보기3', '보기4', '정답 번호', '근거', '쓴 사람', '학번', '시각'], p => [p.week, p.team, p.q, ...p.options, p.answer + 1, p.why, p.by, sidOf(p.uid), day(p)]],
+        logs: [['주차', '이름', '학번', '조', '한 일', '산출물', '다음 할 일', '시각'], x => [x.week, name(x.uid), sidOf(x.uid), teamOf(x.uid), x.did, x.out, x.next, day(x)]],
         changes: [['주차', '조', '고친 것', '이유', '쓴 사람', '학번', '시각'], c => [c.week, c.team, c.what, c.why, c.by, sidOf(c.uid), day(c)]] }[k];
       // 엑셀이 수식으로 읽지 않도록 = + - @ 로 시작하는 글 앞에 '를 붙임
       const cell = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...(k === 'att' ? roster() : k === 'teams' ? [...S.roster].sort(by('no')).sort((a, b) => (a.team || 99) - (b.team || 99)) : S[k]).map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...(k === 'att' ? roster() : k === 'teams' ? [...S.roster].sort(by('no')).sort((a, b) => (a.team || 99) - (b.team || 99)) : all ?? S[k]).map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
   }
 }
 }
