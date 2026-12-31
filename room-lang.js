@@ -16,6 +16,8 @@ Object.assign(TR, {
 "Teams and members": ["ٹیمیں اور ارکان", "Jamoalar va aʼzolar"],
 "Leader": ["ٹیم لیڈر", "Sardor"],
 "Teams are not announced yet.": ["ٹیموں کا اعلان ابھی نہیں ہوا۔", "Jamoalar hali eʼlon qilinmagan."],
+"Update this screen": ["یہ اسکرین تازہ کریں", "Ekranni yangilash"],
+"This screen is up to date.": ["یہ اسکرین تازہ ترین ہے۔", "Ekran yangilandi."],
 "Now": ["ابھی", "Hozir"],
 "Open": ["کھولیں", "Ochish"],
 "Show older quizzes": ["پرانے کوئز دیکھیں", "Eski testlarni koʻrsatish"],

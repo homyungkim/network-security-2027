@@ -121,6 +121,8 @@ function start() {
       watch(D('members', u.uid), s => {
         const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name + m.sid : 'new';
         if (k === state) return; state = k;
+        // 승인, 조 변경, 취소로 화면을 다시 그리기 전에 앞 화면의 알림과 타이머를 멈춤 (맨 앞 하나는 이 알림)
+        stops.splice(1).forEach(f => f()); ticks.forEach(clearInterval); ticks = [];
         !m ? join() : m.status === 'ok' ? student(m) : waiting(m);
       });
     } catch (e) { lost(e); }
@@ -162,7 +164,7 @@ function start() {
   /* ---------- 학생 ---------- */
   function student(m) {
     const cw = COURSE.currentWeek || 1;
-    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div></section>
+    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div><p><button type="button" id="resync">${T('Update this screen', '지금 단계로 맞추기')}</button></p></section>
     <section class="band" data-k="teams"><h2>${T('Teams and members', '조 편성')}</h2><div id="tms"></div></section>
     <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div><button type="button" id="older" hidden>${T('Show older quizzes', '지난 퀴즈 모두 보기')}</button></section>
     <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p>
@@ -185,8 +187,22 @@ function start() {
     let tr = null; const drawTr = () => { const u = trUrl(tr); $('trbar').hidden = !u; const a = $('trbar').querySelector('a'); if (!u) $('trbar').innerHTML = ''; else if (a?.href !== u) { $('trbar').innerHTML = `<a class="go" target="_blank" rel="noopener noreferrer">${T('Open the translator', '번역기 열기')}</a><span>${T('Keep the translator screen on during the lecture.', '강의 중에는 번역기 화면을 켜 두세요.')}</span>`; $('trbar').querySelector('a').href = u; } };
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
     attend();
-    watch(D('settings', 'now'), s => { const n = s.data({ serverTimestamps: 'estimate' }), p = n?.on && plan(n.week)[n.step]; $('now').hidden = !p;
-      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; });
+    let seen = ''; const keyOf = n => n?.on ? `${n.week}-${n.step}` : 'off';
+    const showNow = n => { const p = n?.on && plan(n.week)[n.step]; seen = keyOf(n); $('now').hidden = !p;
+      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; };
+    watch(D('settings', 'now'), s => showNow(s.data({ serverTimestamps: 'estimate' })));
+    // 실시간 알림이 끊겨도 뒤처지지 않게, 2분마다와 화면을 다시 볼 때 알림과 다른 길(REST)로 지금 단계를 확인해 맞춤
+    const rest = async k => { const r = await fetch(`${window.TEST ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/settings/${k}`, { headers: { Authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store' });
+      if (!r.ok) throw Error('sync ' + r.status); return Object.fromEntries(Object.entries((await r.json()).fields ?? {}).map(([a, v]) => [a, v.integerValue != null ? +v.integerValue : v.booleanValue ?? v.stringValue])); };
+    let syncing = false; const sync = async () => { if (syncing || document.visibilityState !== 'visible' || !navigator.onLine) return false; syncing = true;
+      try { const was = seen, n = await rest('now'); if (was !== seen || keyOf(n) === seen) return true;
+        await new Promise(r => setTimeout(r, 2500)); if (was !== seen) return true;
+        const l = await rest('live'); if (was !== seen) return true; showNow(n); live = l; drawLive(); console.warn('live update missed, resynced'); dispatchEvent(new Event('resync'));
+        await F.disableNetwork(db); await F.enableNetwork(db); return true;
+      } catch (e) { console.error(e); return false; } finally { syncing = false; } };
+    every(new URLSearchParams(location.search).has('practice') ? 10000 : 120000, sync);
+    document.addEventListener('visibilitychange', sync); addEventListener('online', sync); stops.push(() => { document.removeEventListener('visibilitychange', sync); removeEventListener('online', sync); });
+    $('resync').onclick = async e => { const b = e.currentTarget; b.disabled = true; await sync() ? say('This screen is up to date.', '지금 단계에 맞췄습니다.') : say('Could not load. Check your connection and reload the page.', '불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.', 1); b.disabled = false; };
     // 접속 표시: 화면을 보고 있을 때만 2분마다 한 번
     const here = () => { if (document.visibilityState === 'visible' && navigator.onLine) F.setDoc(D('presence', user.uid), { at: now() }).catch(console.error); };
     every(120000, here);
