@@ -6,7 +6,7 @@ const span = (l, t, own) => `<span data-l="${l}" lang="${own ? l : 'en'}"${own ?
 const two = p => LANGS.map((l, i) => { const t = p[i] ?? (i > 1 ? TR[p[0]]?.[i - 2] : null); return span(l, t ?? p[0], t != null); }).join('');
 const T = (en, ko) => two([en, ko]);
 const wk = n => two([`Week ${n}`, `${n}주차`, `ہفتہ ${n}`, `${n}-hafta`]);
-const tm = n => two([`Team ${n}`, `${n}조`, `ٹیم ${n}`, `${n}-jamoa`]);
+const tm = n => !n ? T('Team not set', '조 미정') : two([`Team ${n}`, `${n}조`, `ٹیم ${n}`, `${n}-jamoa`]);
 const root = document.documentElement;
 const get = (k, d) => { try { return localStorage.getItem('cns.' + k) ?? d; } catch { return d; } };
 const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; try { localStorage.setItem('cns.lang', root.lang); } catch {} };
@@ -35,6 +35,7 @@ const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
   start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
+  att: 'M5 4h14v16H5zM9 2v4M15 2v4M8 13l3 3 5-6',
   run: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', watch: 'M3 4h18v12H3zM7 12l3-4 3 3 4-5M8 20h8',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
@@ -118,20 +119,26 @@ function start() {
     } catch (e) { lost(e); }
   });
 
-  const privacy = `<p class="note">${T('We store your name, student number, email, team, what you send here and when this page was last open. Only you and the professor can see your student number, quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용, 이 화면을 마지막으로 연 시각을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
+  const privacy = `<p class="note">${T('We store your name, student number, email, team, what you send here, your attendance and when this page was last open. Only you and the professor can see your student number, quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용, 출석 기록, 이 화면을 마지막으로 연 시각을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
   // 수업 진행 단계: settings/now 에 주차, 단계, 시작 시각을 둠
-  const plan = w => PLAN.weeks[w] ?? PLAN.base;
+  const plan = w => PLAN[w] ?? [];
   const mmss = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s) % 60)).padStart(2, '0')}`;
   const leftOf = n => { const p = n?.on && plan(n.week)[n.step]; return p ? p.min * 60 - Math.max(0, Date.now() / 1000 - (n.at?.seconds ?? Date.now() / 1000)) : 0; };
   let ticks = []; const every = (ms, f) => { ticks.push(setInterval(f, ms)); f(); };
-  const setNow = (n, o) => run(null, () => F.setDoc(D('settings', 'now'), { on: true, week: n?.week ?? 1, step: n?.step ?? 0, at: now(), ...o }), 'Done.', '진행 단계를 바꿨습니다.');
+  // 단계를 바꾸면 요약 카드와 동료평가도 진행 순서에 맞춰 같이 열고 닫음
+  const setNow = (n, o) => run(null, () => { const x = { on: true, week: n?.week ?? 1, step: n?.step ?? 0, at: now(), ...o }, p = x.on ? plan(x.week)[x.step] : { act: 'stop' }, b = F.writeBatch(db);
+    b.set(D('settings', 'now'), x);
+    if (p?.card != null) b.set(D('settings', 'live'), { on: true, week: x.week, step: p.card, look: false, note: '' }); else if (p?.act === 'stop') b.set(D('settings', 'live'), { on: false }, { merge: true });
+    if (p?.act === 'openReviews') b.set(D('settings', 'class'), { reviewWeek: x.week }); if (p?.act === 'closeReviews') b.set(D('settings', 'class'), { reviewWeek: 0 });
+    return b.commit(); }, 'Done.', '진행 단계를 바꿨습니다.');
+  const stepInfo = p => `<p>${esc(p.note)}</p>${p.parts || p.slides ? `<p class="tag">${esc([p.parts, p.slides].filter(Boolean).join(' / '))}</p>` : ''}${p.q ? `<p class="tag">${two(p.q)}</p>` : ''}`;
   const stepBtns = n => { const l = plan(n.week); return `<div class="opts"><button type="button" data-step="${n.step - 1}" ${n.step ? '' : 'disabled'}>이전 단계</button><button type="button" class="go" data-step="${n.step + 1}" ${n.step < l.length - 1 ? '' : 'disabled'}>다음 단계</button><button type="button" data-step="end">수업 끝내기</button></div>`; };
   const nine = [1,2,3,4,5,6,7,8,9].map(n => [n, n]);
 
   function join(m) {
     gate(T('Join the class', '수업 등록'), `<form id="jf" class="form"><label for="jn">${T('Your name in English', '영문 이름')}<input id="jn" maxlength="60" required value="${esc(m?.name ?? user.displayName ?? '')}"></label>
       <label for="js">${T('Student number', '학번')}<input id="js" minlength="4" maxlength="20" pattern="[0-9A-Za-z\\-]+" autocomplete="off" dir="ltr" required value="${esc(m?.sid)}"></label>
-      <label for="jt">${T('My team', '우리 조')}${sel('jt', nine, m?.team ?? get('team', 1))}</label><button class="go">${T('Send request', '등록 요청')}</button></form>${privacy}
+      <label for="jt">${T('My team', '우리 조')}${sel('jt', [[0, '-'], ...nine], m?.team ?? get('team', 0))}</label><p class="note">${T('Choose - if you have no team yet.', '조가 아직 없으면 - 를 고릅니다.')}</p><button class="go">${T('Send request', '등록 요청')}</button></form>${privacy}
       <p class="note">${esc(user.email)}</p><p class="note" dir="ltr">ID ${esc(user.uid)}</p>`);
     $('jf').onsubmit = e => { e.preventDefault(); const n = $('jn').value.trim(); if (!n) return; state = null;
       run(e.submitter, () => F.setDoc(D('members', user.uid), { name: n, sid: $('js').value.trim(), team: +$('jt').value, email: user.email, status: 'wait', at: now() }), 'Request sent.', '요청을 보냈습니다.'); };
@@ -161,9 +168,10 @@ function start() {
     <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
-    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div>');
+    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="attbar" hidden></div>');
+    attend();
     watch(D('settings', 'now'), s => { const n = s.data({ serverTimestamps: 'estimate' }), p = n?.on && plan(n.week)[n.step]; $('now').hidden = !p;
-      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; });
+      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; });
     // 접속 표시: 화면을 보고 있을 때만 2분마다 한 번
     const here = () => { if (document.visibilityState === 'visible' && navigator.onLine) F.setDoc(D('presence', user.uid), { at: now() }).catch(console.error); };
     every(120000, here);
@@ -207,6 +215,7 @@ function start() {
       if (await run(e.submitter, () => F.setDoc(D('changes', `w${w}_t${m.team}`), { week: w, team: m.team, what: $('ca').value.trim(), why: $('cb').value.trim(), by: m.name, uid: user.uid, at: now() }))) { $('ca').value = $('cb').value = ''; clean('ca', 'cb'); } };
 
     recall();
+    if (!m.team) ['sf', 'pf', 'cf'].forEach(i => { $(i).insertAdjacentHTML('beforebegin', `<p><b>${T('You can use this after your team is set.', '조가 정해진 뒤에 쓸 수 있습니다.')}</b></p>`); $(i).hidden = true; });
 
     let week = 0, revs = {};
     const ITEMS = [['Link to theory', '이론 연결'], ['Evidence', '근거'], ['Critical review', '비판적 검토'], ['Answers', '질의 대응']];
@@ -227,12 +236,56 @@ function start() {
     $('qf').onsubmit = async e => { e.preventDefault(); const t = $('qt').value.trim(); if (t.length < 2) return; if (await run(e.submitter, () => F.addDoc(C('questions'), { uid: user.uid, text: t, at: now() }), 'Question sent.', '질문을 보냈습니다.')) { $('qt').value = ''; clean('qt'); } };
   }
 
+  // 출석: 교수가 정한 수업 시간 안에 들어오면 한 번 기록. 교실 번호를 켠 날은 번호를 넣어야 기록됨
+  function attend() {
+    let cfg = null, done = {}, busy = false, shown = '';
+    const bar = (k, h) => { if (k === shown) return; shown = k; $('attbar').hidden = !h; $('attbar').innerHTML = h; };
+    const mark = (w, code) => F.setDoc(D('attendance', `w${w}_${user.uid}`), { week: w, uid: user.uid, at: now(), ...(code ? { code } : {}) });
+    const check = async () => {
+      const t = Date.now(), e = Object.entries(cfg?.weeks ?? {}).find(([, x]) => x.open.toMillis() <= t && t <= x.close.toMillis());
+      if (!e) return bar('', ''); if (busy) return; busy = true; const w = +e[0];
+      try {
+        if (!done[w]) { const s = await F.getDoc(D('attendance', `w${w}_${user.uid}`)); if (s.exists()) done[w] = s.data(); }
+        if (!done[w] && !cfg.codeOn && document.visibilityState === 'visible') { await mark(w); done[w] = { at: F.Timestamp.now() }; }
+        if (done[w]) bar('ok' + w, `<b>${T('Attendance recorded', '출석이 기록되었습니다')}</b> ${wk(w)}, <span dir="ltr">${when(done[w].at)}</span>`);
+        else if (cfg.codeOn) { bar('code' + w, `<form id="af"><label for="ac"><b>${T('Attendance: type the number on the classroom screen', '출석: 교실 화면의 번호를 넣으세요')}</b><input id="ac" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" dir="ltr" required></label><button class="go">${T('Send', '보내기')}</button></form>`);
+          $('af').onsubmit = async ev => { ev.preventDefault(); const b = ev.submitter; b.disabled = true;
+            try { await mark(w, $('ac').value.trim()); done[w] = { at: F.Timestamp.now() }; check(); } catch (x) { console.error(x); x.code === 'permission-denied' ? say('The number is not right.', '번호가 맞지 않습니다.', 1) : say('Not saved. Check your connection and try again.', '저장하지 못했습니다. 연결을 확인하고 다시 해 주세요.', 1); } finally { b.disabled = false; } }; }
+      } catch (x) { console.error(x); } finally { busy = false; }
+    };
+    watch(D('settings', 'att'), s => { cfg = s.data(); shown = '-'; check(); });
+    every(30000, check); const seen = () => document.visibilityState === 'visible' && check(); document.addEventListener('visibilitychange', seen); stops.push(() => document.removeEventListener('visibilitychange', seen));
+  }
+
+  /* ---------- 수강생 명단 파일 읽기 (xlsx, csv) ---------- */
+  const readTable = async file => {
+    if (file.size > 3e6) throw Error('size');
+    const u = new Uint8Array(await file.arrayBuffer()), v = new DataView(u.buffer);
+    if (!(u[0] === 0x50 && u[1] === 0x4b)) { let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(u); } catch { t = new TextDecoder('euc-kr').decode(u); }
+      const sep = t.split('\n')[0].includes('\t') ? '\t' : ',', out = [[]]; let c = '', q = false; t = t.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n') + '\n';
+      for (let i = 0; i < t.length; i++) { const h = t[i]; if (q) { if (h === '"' && t[i + 1] === '"') { c += h; i++; } else if (h === '"') q = false; else c += h; } else if (h === '"') q = true; else if (h === sep) { out.at(-1).push(c); c = ''; } else if (h === '\n') { out.at(-1).push(c); c = ''; out.push([]); } else c += h; }
+      return out; }
+    let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw Error('zip');
+    const files = {}, td = new TextDecoder(); let p = v.getUint32(e + 16, true);
+    for (let i = v.getUint16(e + 10, true); i--;) { const n = v.getUint16(p + 28, true); files[td.decode(u.subarray(p + 46, p + 46 + n))] = [v.getUint16(p + 10, true), v.getUint32(p + 20, true), v.getUint32(p + 42, true)]; p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true); }
+    const xml = async n => { const f = files[n]; if (!f) return null; const s = f[2] + 30 + v.getUint16(f[2] + 26, true) + v.getUint16(f[2] + 28, true), d = u.subarray(s, s + f[1]);
+      const t = f[0] ? await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : td.decode(d); return new DOMParser().parseFromString(t, 'text/xml'); };
+    const all = (x, t) => [...x.getElementsByTagNameNS('*', t)], ss = await xml('xl/sharedStrings.xml'), str = ss ? all(ss, 'si').map(s => all(s, 't').map(t => t.textContent).join('')) : [];
+    const sh = await xml(Object.keys(files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a, b) => a.length - b.length || (a > b ? 1 : -1))[0]);
+    return all(sh, 'row').map(r => { const o = []; all(r, 'c').forEach(c => { const col = [...c.getAttribute('r').replace(/\d/g, '')].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1, t = c.getAttribute('t'), val = all(c, 'v')[0]?.textContent ?? ''; o[col] = t === 's' ? str[+val] : t === 'inlineStr' ? all(c, 't').map(x => x.textContent).join('') : val; }); return Array.from(o, x => x ?? ''); });
+  };
+  const toRoster = t => { const hi = t.findIndex(r => r.some(c => /이름|성명|name/i.test(c))); if (hi < 0) throw Error('head'); const h = t[hi].map(x => String(x).replace(/\s/g, '')), col = (...re) => { for (const x of re) { const i = h.findIndex(c => x.test(c)); if (i >= 0) return i; } return -1; };
+    const ko = col(/(이름|성명).*한글|한글.*(이름|성명)/), en = col(/(이름|성명).*영문|영문.*(이름|성명)|english/i, /^name$/i, /^(이름|성명)$/), sid = col(/학번|student(id|no|number)/i), nat = col(/국적|nation/i), g = (r, i) => i < 0 ? '' : String(r[i] ?? '').trim().slice(0, 80);
+    return t.slice(hi + 1).map(r => ({ sid: g(r, sid), name: g(r, en) || g(r, ko), ko: g(r, ko), nation: g(r, nat) })).filter(r => r.name).slice(0, 200).map((r, i) => ({ ...r, no: i + 1 })); };
+  const norm = s => String(s ?? '').normalize('NFKD').toUpperCase().replace(/[^A-Z가-힣 ]/g, '').split(/ +/).filter(Boolean).sort().join(' ');
+  const find1 = (l, f) => { const x = l.filter(f); return x.length === 1 ? x[0] : null; };
+
   /* ---------- 모니터링 창 (교수) ---------- */
   function monitor() {
     setLang('ko'); nav(null); document.body.classList.add('monitor'); $('nav').innerHTML = '<h1 lang="ko">모니터링</h1><button type="button" id="veil"></button>';
     app.innerHTML = '<div id="mo" lang="ko"></div>';
-    const S = { members: [], quizzes: [], questions: [], pulse: [], presence: [], answers: [], submissions: [], reviews: [] };
-    let n = null, live = null, set = {}, bare = false, week = 0, qkey = '', wstop = [], qstop = null;
+    const S = { members: [], quizzes: [], questions: [], pulse: [], presence: [], answers: [], submissions: [], reviews: [], roster: [], attendance: [] };
+    let n = null, live = null, set = {}, cfg = null, secret = '', bare = false, week = 0, qkey = '', wstop = [], qstop = null;
     const total = () => S.members.filter(m => m.status === 'ok').sort(by('name'));
     const isOn = id => { const p = S.presence.find(x => x.id === id); return p && Date.now() / 1000 - (p.at?.seconds ?? Date.now() / 1000) < 210; };
     const tile = (h, big, more = '', c = '') => `<article class="tile ${c}"><h2>${h}</h2><p class="big">${big}</p>${more}</article>`;
@@ -244,10 +297,12 @@ function start() {
       const talk = COURSE.rota.find(r => r[0] === week)?.[2].map(x => x[0]) ?? ([8, 15].includes(week) ? nine.map(x => x[0]) : []);
       const rev = set.reviewWeek ? COURSE.rota.find(r => r[0] === set.reviewWeek)?.[2].map(x => x[0]) ?? ([8, 15].includes(set.reviewWeek) ? nine.map(x => x[0]) : []) : [], need = all.reduce((s, m) => s + rev.filter(t => t !== m.team).length, 0);
       paint('mo', `<div class="tiles">
-        ${tile(`${week}주차 진행`, p ? two(p.t) : '시작 전', p ? `<p class="left"></p>${stepBtns(n)}` : `<button type="button" class="go" data-step="start">수업 시작</button>`, 'wide dark')}
+        ${tile(`${week}주차 진행`, p ? two(p.t) : '시작 전', p ? `<p class="left"></p>${bare ? stepInfo(p) : ''}${stepBtns(n)}` : `<button type="button" class="go" data-step="start">수업 시작</button>`, 'wide dark')}
+        ${cfg?.codeOn && secret ? tile('출석 번호', `<span class="code">${esc(secret)}</span>`, '<p>수업 참여 화면에 넣으세요.</p>') : ''}
+        ${tile('출석', `${S.attendance.length} / ${S.roster.length || all.length}명`, bar(S.attendance.length, S.roster.length || all.length) + (bare && S.roster.length ? `<p class="tag">아직 없음: ${S.roster.filter(r => !S.members.some(m => m.rid === r.id && S.attendance.some(a => a.uid === m.id))).map(r => esc(r.name)).join(', ') || '없음'}</p>` : ''))}
         ${tile('접속', `${on.length} / ${all.length}명`, bar(on.length, all.length))}
-        ${open.length ? open.map((q, i) => { const d = done(q), no = on.filter(m => !d.some(a => a.uid === m.id)); return tile(open.length > 1 ? `퀴즈 ${i + 1}` : '퀴즈', `${d.length} / ${all.length}명 응답`, bar(d.length, all.length) + (bare ? `<p>${esc(q.q)}</p><p class="tag">접속했지만 아직 답하지 않음: ${no.map(m => esc(m.name)).join(', ') || '없음'}</p>` : '')); }).join('') : tile('퀴즈', '닫힘')}
-        ${tile('이해도', live?.on ? `다시 설명 ${pu.filter(x => !x.ok).length}명` : '강의 전', live?.on ? `<p>이해했습니다 ${pu.filter(x => x.ok).length}명, ${live.step + 1}번째 카드</p>` : '', pu.filter(x => !x.ok).length >= 3 ? 'warn' : '')}
+        ${open.length ? open.map((q, i) => { const d = done(q), no = on.filter(m => !d.some(a => a.uid === m.id)); return tile(open.length > 1 ? `퀴즈 ${i + 1}` : '퀴즈', `${d.length} / ${all.length}명 응답`, bar(d.length, all.length) + (bare ? `<p>${esc(q.q)}</p>${q.options.map((o, j) => `<p class="tag">${j + 1}. ${esc(o)}: ${d.filter(a => a.choice === j).length}명</p>`).join('')}<p class="tag">접속했지만 아직 답하지 않음: ${no.map(m => esc(m.name)).join(', ') || '없음'}</p>` : '')); }).join('') : tile('퀴즈', '닫힘')}
+        ${tile('이해도', live?.on ? `다시 설명 ${pu.filter(x => !x.ok).length}명` : '강의 전', live?.on ? `<p>이해했습니다 ${pu.filter(x => x.ok).length}명, ${live.step + 1}번째 카드</p>` : '', pu.filter(x => !x.ok).length >= 6 ? 'warn' : '')}
         ${tile('답하지 않은 질문', `${wait.length}건`, bare ? `<ul class="list">${wait.slice(0, 5).map(q => `<li><b>${esc(who(q.uid))}</b> <span dir="auto">${esc(q.text)}</span></li>`).join('')}</ul>` : '', wait.length ? 'warn' : '')}
         ${tile('동료평가', set.reviewWeek ? `${S.reviews.length} / ${need}건` : '닫힘', set.reviewWeek ? bar(S.reviews.length, need) : '')}
       </div><h2>조별 상황</h2><p class="tag">접속 인원과 ${week}주차 자료 제출 여부입니다.</p><div class="teams">${nine.map(([t]) => { const l = all.filter(m => m.team === t), sub = S.submissions.some(x => x.team === t);
@@ -257,12 +312,13 @@ function start() {
     const tick = () => { const e = document.querySelector('#mo .left'); if (e) { const l = leftOf(n); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; e.classList.toggle('over', l < 0); } };
     const load = (c, q) => { S[c] = []; return F.onSnapshot(q, s => { S[c] = rows(s); draw(); }, lost); };
     // 읽기 횟수를 아끼려고 이번 주 것과 열린 퀴즈의 답만 읽음
-    const byWeek = () => { const w = n?.on ? n.week : COURSE.currentWeek || 1; if (w === week) return; week = w; wstop[0]?.(); wstop[0] = load('submissions', F.query(C('submissions'), F.where('week', '==', w))); };
+    const byWeek = () => { const w = n?.on ? n.week : COURSE.currentWeek || 1; if (w === week) return; week = w; wstop[2]?.(); wstop[2] = load('attendance', F.query(C('attendance'), F.where('week', '==', w))); wstop[0]?.(); wstop[0] = load('submissions', F.query(C('submissions'), F.where('week', '==', w))); };
     const byReview = () => { wstop[1]?.(); S.reviews = []; wstop[1] = set.reviewWeek ? load('reviews', F.query(C('reviews'), F.where('week', '==', set.reviewWeek))) : null; };
     const byQuiz = () => { const ids = S.quizzes.filter(q => q.open).map(q => q.id).sort().slice(0, 30), k = ids.join(); if (k === qkey) return; qkey = k; qstop?.(); S.answers = []; qstop = ids.length ? load('answers', F.query(C('answers'), F.where('quiz', 'in', ids))) : null; };
     stops.push(() => { wstop.forEach(f => f?.()); qstop?.(); });
     byWeek();
-    ['members', 'pulse', 'presence'].forEach(c => watch(C(c), s => { S[c] = rows(s); draw(); }));
+    watch(D('settings', 'att'), s => { cfg = s.data(); draw(); }); watch(D('secrets', 'att'), s => { secret = s.data()?.code ?? ''; draw(); });
+    ['members', 'pulse', 'presence', 'roster'].forEach(c => watch(C(c), s => { S[c] = rows(s); draw(); }));
     watch(F.query(C('quizzes'), F.where('open', '==', true)), s => { S.quizzes = rows(s); byQuiz(); draw(); });
     watch(F.query(C('questions'), F.orderBy('at', 'desc'), F.limit(40)), s => { S.questions = rows(s); draw(); });
     watch(D('settings', 'now'), s => { n = s.data({ serverTimestamps: 'estimate' }); byWeek(); draw(); });
@@ -276,10 +332,14 @@ function start() {
   /* ---------- 교수 (한국어 화면) ---------- */
   function professor() {
     setLang('ko');
-    const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [] };
+    const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [], roster: [], attendance: [], attfix: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
     app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
     <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button></div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
+    <section class="band" lang="ko" data-k="att"><h2>출석부</h2><div id="ab"></div>
+      <details id="ad"><summary>수업 일정</summary><form id="ap" class="form"><p class="note">수업 시작 15분 전부터 끝날 때까지 들어온 학생이 자동으로 출석 처리됩니다. 쉬는 주나 보강은 아래 날짜를 직접 고칩니다.</p><div class="scores"><label for="a0">1주차 날짜<input id="a0" type="date"></label><label for="a1">시작<input id="a1" type="time" required></label><label for="a2">끝<input id="a2" type="time" required></label><label for="a3">지각 기준(분)<input id="a3" type="number" min="0" max="180" value="10" required></label></div><button type="button" id="afill">15주 날짜 채우기</button><div class="dates">${COURSE.weeks.map((_, i) => `<label for="d${i + 1}">${i + 1}주차<input id="d${i + 1}" type="date"></label>`).join('')}</div><button class="go">일정 저장</button></form></details>
+      <details id="ar"><summary>수강생 명단 올리기</summary><div class="form"><label for="rf">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 학번, 이름(영문), 이름(한글), 국적이 있어야 합니다.<input id="rf" type="file" accept=".xlsx,.csv,.txt"></label><div id="rp"></div></div></details>
+      <div id="fx"></div><div id="ag"></div></section>
     <section class="band" lang="ko" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
     <section class="band" lang="ko" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
       <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><div id="pq"></div></section>
@@ -291,15 +351,45 @@ function start() {
     <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
     menu('<h1 lang="ko">교수 화면</h1>');
     let run1 = null;
-    const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; paint('pn', `<ol class="steps">${plan(w).map((p, i) => `<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
+    const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; paint('pn', `<ol class="steps">${plan(w).map((p, i) => `<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' + stepInfo(p) : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
     watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; drawRun(); });
     $('rk').onchange = () => { if (run1?.on) setNow(run1, { week: +$('rk').value, step: 0 }); else drawRun(); };
     every(1000, () => { const e = document.querySelector('#pn .left'); if (e) { const l = leftOf(run1); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; } });
     $('mon').onclick = () => { if (!open('class.html?view=monitor', 'monitor', 'width=1200,height=800')) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); };
+    const guess = m => { const free = S.roster.filter(r => !S.members.some(x => x.rid === r.id)); return (m.sid && find1(free, r => r.sid === m.sid)) || find1(free, r => !r.sid && norm(r.name) === norm(m.name)); };
+    // 출결: 교수가 고친 값이 먼저, 없으면 로그인 기록
+    let cfg = null, secret = '', pick = null; const ST = { o: ['○', '출석'], l: ['△', '지각'], x: ['×', '결석'], e: ['공', '공결'] };
+    const state = (r, w) => { const f = S.attfix.find(x => x.id === `w${w}_${r.id}`); if (f) return f.state; const c = cfg?.weeks?.[w], m = S.members.find(x => x.rid === r.id), a = m && S.attendance.find(x => x.id === `w${w}_${m.id}`); return a ? (c && a.at && a.at.toMillis() > c.late.toMillis() ? 'l' : 'o') : c && Date.now() > c.close.toMillis() ? 'x' : ''; };
+    const roster = () => S.roster.sort(by('no')), weeks15 = COURSE.weeks.map((_, i) => i + 1);
+    const sum = r => { const l = weeks15.map(w => state(r, w)); return ['o', 'l', 'x', 'e'].map(k => l.filter(x => x === k).length); };
+    const drawAtt = () => {
+      const t = Date.now(), on = Object.entries(cfg?.weeks ?? {}).find(([, x]) => x.open.toMillis() <= t && t <= x.close.toMillis());
+      paint('ab', `<p>${!cfg?.weeks || !Object.keys(cfg.weeks).length ? '수업 일정을 넣으면 그날 로그인한 학생이 자동으로 출석 처리됩니다.' : on ? `<b>${on[0]}주차 출석을 받는 중입니다.</b>` : '지금은 출석 시간이 아닙니다.'}</p><div class="opts"><button type="button" data-code="toggle" aria-pressed="${!!cfg?.codeOn}">교실 번호 확인 ${cfg?.codeOn ? '켜짐' : '꺼짐'}</button>${cfg?.codeOn ? '<button type="button" data-code="new">새 번호 만들기</button>' : ''}</div><p class="note">${cfg?.codeOn ? '화면에 띄운 번호를 넣은 학생만 출석이 됩니다. 수업마다 새 번호를 만드세요.' : '꺼져 있으면 교실 밖에서 로그인해도 출석이 됩니다.'}</p>${cfg?.codeOn && secret ? `<p class="code">${esc(secret)}</p>` : ''}`);
+      paint('ag', !S.roster.length ? '<p>수강생 명단을 올리면 출석부가 나옵니다.</p>' : `<p class="tag">○ 출석, △ 지각, × 결석, 공 공결. 칸을 누르면 고칠 수 있습니다. 직접 고친 칸에는 밑줄이 있습니다.</p><div class="scroll"><table class="att"><thead><tr><th>번호</th><th>학번</th><th>이름</th><th>국적</th>${weeks15.map(w => `<th>${w}</th>`).join('')}<th>출석</th><th>지각</th><th>결석</th></tr></thead><tbody>${roster().map(r => { const n = sum(r); return `<tr><td>${r.no}</td><td>${esc(r.sid || '없음')}</td><td>${esc(r.name)}${S.members.some(m => m.rid === r.id) ? '' : ' <small>등록 전</small>'}</td><td>${esc(r.nation)}</td>${weeks15.map(w => { const s = state(r, w); return `<td><button type="button" data-cell="${w}_${r.id}" class="${S.attfix.some(x => x.id === `w${w}_${r.id}`) ? 'fixed' : ''} ${s}" aria-label="${esc(r.name)} ${w}주차 ${ST[s]?.[1] ?? '기록 없음'}">${ST[s]?.[0] ?? '·'}</button></td>`; }).join('')}<td>${n[0]}</td><td>${n[1]}</td><td>${n[2]}</td></tr>`; }).join('')}</tbody></table></div><div class="opts"><button type="button" data-csv="att">출석부 CSV</button></div>`);
+      const r = pick && S.roster.find(x => x.id === pick.r); paint('fx', r ? `<div class="card"><p><b>${esc(r.name)}</b> ${pick.w}주차</p><div class="opts">${Object.entries(ST).map(([k, v]) => `<button type="button" data-fix="${k}">${v[1]}</button>`).join('')}<button type="button" data-fix="auto">자동 기록대로</button><button type="button" data-fix="close">닫기</button></div></div>` : '');
+    };
+    const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+    const setAtt = (o, en, ko) => run(null, () => F.setDoc(D('settings', 'att'), { codeOn: false, weeks: {}, ...cfg, ...o }), en, ko);
+    watch(D('settings', 'att'), s => { cfg = s.data(); if (cfg) { ['start', 'end', 'lateMin'].forEach((k, i) => { if (cfg[k] != null && !dirty.has('a' + (i + 1))) $('a' + (i + 1)).value = cfg[k]; }); weeks15.forEach(w => { if (!dirty.has('d' + w)) $('d' + w).value = cfg.weeks?.[w]?.d ?? ''; }); } drawAtt(); });
+    watch(D('secrets', 'att'), s => { secret = s.data()?.code ?? ''; drawAtt(); });
+    every(60000, drawAtt);
+    $('afill').onclick = () => { const v = $('a0').value; if (!v) return say('Choose a date.', '1주차 날짜를 먼저 고르세요.', 1); weeks15.forEach(w => { const d = new Date(v + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 7 * (w - 1)); $('d' + w).value = d.toISOString().slice(0, 10); dirty.add('d' + w); }); };
+    $('ap').onsubmit = async e => { e.preventDefault(); const s = $('a1').value, f = $('a2').value, l = +$('a3').value; if (f <= s) return say('Check the times.', '끝 시각이 시작보다 늦어야 합니다.', 1);
+      const W = {}; weeks15.forEach(w => { const d = $('d' + w).value; if (!d) return; const a = new Date(`${d}T${s}:00+09:00`).getTime(); W[w] = { d, open: new Date(a - 9e5), late: new Date(a + l * 6e4), close: new Date(`${d}T${f}:00+09:00`) }; });
+      const ds = Object.values(W).map(x => x.d); if (!ds.length) return say('Add dates.', '날짜를 하나 이상 넣어 주세요.', 1); if (new Set(ds).size < ds.length) return say('Dates repeat.', '같은 날짜가 두 번 들어 있습니다.', 1);
+      if (await setAtt({ start: s, end: f, lateMin: l, weeks: W }, 'Saved.', '수업 일정을 저장했습니다.')) clean('a1', 'a2', 'a3', ...weeks15.map(w => 'd' + w)); };
+    let next = null;
+    $('rf').onchange = async () => { const f = $('rf').files[0]; next = null; if (!f) return; try {
+      const list = toRoster(await readTable(f)); if (!list.length) throw Error('empty'); const used = new Set();
+      list.forEach(r => { const free = S.roster.filter(x => !used.has(x.id)), old = (r.sid && find1(free, x => x.sid === r.sid)) || find1(free, x => norm(x.name) === norm(r.name) && (!x.sid || !r.sid) && (!x.ko || !r.ko || x.ko === r.ko)); if (old) { used.add(old.id); r.id = old.id; r.sid ||= old.sid; } });
+      const gone = S.roster.filter(x => !used.has(x.id)), nat = {}; list.forEach(r => nat[r.nation || '국적 없음'] = (nat[r.nation || '국적 없음'] ?? 0) + 1); next = { list, gone };
+      $('rp').innerHTML = `<p><b>${list.length}명</b>을 읽었습니다. ${Object.entries(nat).map(([k, v]) => `${esc(k)} ${v}명`).join(', ')}</p><p>학번이 빈 학생 ${list.filter(r => !r.sid).length}명, 새로 들어오는 학생 ${list.filter(r => !r.id).length}명</p>${gone.length ? `<p><b>명단에서 빠지는 학생 ${gone.length}명:</b> ${gone.map(x => esc(x.name)).join(', ')}</p>` : ''}<button type="button" class="go" id="rgo">이 명단으로 바꾸기</button>`;
+      $('rgo').onclick = async ev => { const b = F.writeBatch(db); next.list.forEach(({ id, ...r }) => b.set(id ? D('roster', id) : F.doc(C('roster')), r)); next.gone.forEach(x => b.delete(D('roster', x.id))); if (await run(ev.target, () => b.commit(), 'Saved.', '명단을 저장했습니다.')) { $('rp').innerHTML = ''; $('rf').value = ''; $('ar').open = false; } };
+    } catch (x) { console.error(x); $('rp').innerHTML = '<p>파일을 읽지 못했습니다. 첫 줄에 "이름"과 "학번" 칸이 있는 xlsx나 CSV인지 확인해 주세요.</p>'; } };
     const draw = {
       members() { badge('members', S.members.filter(m => m.status !== 'ok').length); const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
-        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, nine, m.team)}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button></td></tr>`;
-        const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>학번</th><th>조</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
+        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, [[0, '미정'], ...nine], m.team)}</td><td>${sel('ml' + m.id, [['', '연결 안 됨'], ...S.roster.filter(r => r.id === m.rid || !S.members.some(x => x.rid === r.id)).sort(by('no')).map(r => [r.id, esc(`${r.no}. ${r.name}`)])], m.rid ?? (ok ? '' : guess(m)?.id ?? ''))}${(r => r?.sid && r.sid !== m.sid ? ' <mark>학번 다름</mark>' : '')(S.roster.find(r => r.id === m.rid))}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button></td></tr>`;
+        const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>학번</th><th>조</th><th>수강생 명단</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
         paint('pm', `<h3>승인 대기 ${w.length}명</h3>${w.length ? tab(w) : '<p>기다리는 학생이 없습니다.</p>'}<details><summary>등록한 학생 ${o.length}명</summary>${tab(o, 1)}</details>`); },
       quizzes() { paint('pq', S.quizzes.sort((a, b) => time(b) - time(a)).map(q => { const a = S.answers.filter(x => x.quiz === q.id), k = S.keys.find(x => x.id === q.id)?.answer;
         return `<article class="card"><p class="tag">${q.week}주차, ${q.open ? '응답 받는 중' : q.at0 ? '마감' : '열기 전'}, ${a.length}명 응답</p><h3>${esc(q.q)}</h3>${q.options.map((o, i) => { const n = a.filter(x => x.choice === i).length; return `<div class="res"><span>${i + 1}. ${esc(o)}${i === k ? ' <b>정답</b>' : ''}</span><i style="width:${a.length ? n / a.length * 100 : 0}%"></i><b>${n}</b></div>`; }).join('')}
@@ -318,13 +408,16 @@ function start() {
         <div class="opts"><button type="button" data-live="prev" ${live.step ? '' : 'disabled'}>이전</button><button type="button" class="go" data-live="next" ${live.step < c.length - 1 ? '' : 'disabled'}>다음</button><button type="button" data-live="look" aria-pressed="${!!live.look}">${live.look ? '카드 다시 보이기' : '앞을 보게 하기'}</button><button type="button" data-live="stop">끝내기</button></div>
         <form id="lf" class="form"><label for="ln">학생 화면에 한 줄 보내기 (영어 권장)<input id="ln" maxlength="300" value="${esc(live.note)}"></label><button>보내기</button></form>`);
       if ($('lf')) $('lf').onsubmit = e => { e.preventDefault(); setLive({ note: $('ln').value.trim() }).then(() => clean('ln')); }; };
+    // 학생 화면이 '아직 없는 문서'를 기다리지 않도록 첫 접속 때 꺼진 상태로 만들어 둠
+    ['live', 'now'].forEach(k => F.getDoc(D('settings', k)).then(x => x.exists() || F.setDoc(D('settings', k), { on: false })).catch(e => console.error(e)));
     const setLive = o => run(null, () => F.setDoc(D('settings', 'live'), { on: true, week: 1, step: 0, look: false, note: '', ...live, ...o }), 'Done.', '학생 화면에 반영했습니다.');
     watch(D('settings', 'live'), s => { live = s.data(); if (live?.on) $('lw').value = live.week; draw.pulse(); });
     $('lw').onchange = () => { if (live?.on) { clean('ln'); setLive({ week: +$('lw').value, step: 0, note: '', look: false }); } };
     draw.proposals = () => paint('pp', S.proposals.sort(by('team')).sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${p.week}주차 ${p.team}조, ${esc(who(p))}</p><h3>${esc(p.q)}</h3><ul>${p.options.map((o, i) => `<li>${esc(o)}${i === p.answer ? ' <b>(정답)</b>' : ''}</li>`).join('')}</ul><p>${esc(p.why)}</p><button type="button" data-use="${p.id}">퀴즈 칸으로 가져가기</button></article>`).join('') || '<p>아직 없습니다.</p>');
     draw.changes = () => paint('pc', S.changes.sort(by('team')).sort(by('week', -1)).map(c => `<article class="card"><p class="tag">${c.week}주차 ${c.team}조, ${esc(who(c))}</p><p>${esc(c.what)}</p><p class="reply">${esc(c.why)}</p></article>`).join('') || '<p>아직 없습니다.</p>');
+    draw.roster = () => { draw.members(); drawAtt(); }; draw.attendance = draw.attfix = drawAtt;
     draw.keys = draw.answers = draw.quizzes;
-    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); } }));
+    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); drawAtt(); } }));
     watch(D('settings', 'class'), s => { $('rw').value = s.data()?.reviewWeek || 0; });
     $('rw').onchange = () => run(null, () => F.setDoc(D('settings', 'class'), { reviewWeek: +$('rw').value }));
     $('nq').onsubmit = async e => { e.preventDefault(); const o = $('no').value.split('\n').map(x => x.trim()).filter(Boolean), a = +$('na').value;
@@ -332,9 +425,10 @@ function start() {
       const d = F.doc(C('quizzes')), b = F.writeBatch(db); b.set(d, { week: +$('nw').value, q: $('nt').value.trim(), options: o, open: false, at0: false, at: now() }); b.set(D('keys', d.id), { answer: a - 1 });
       if (await run(e.submitter, () => b.commit())) { ['nt', 'no', 'na'].forEach(i => $(i).value = ''); clean('nt', 'no', 'na'); } };
     const twice = (b, t) => { if (b.dataset.sure) return true; const o = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(() => { delete b.dataset.sure; b.textContent = o; }, 4000); return false; };
-    app.onchange = e => { if (e.target.id.startsWith('mt')) { const i = e.target.id.slice(2); clean(e.target.id); run(null, () => F.updateDoc(D('members', i), { team: +e.target.value }), 'Saved.', '조를 바꿨습니다.'); } };
+    app.onchange = e => { if (e.target.id.startsWith('ml')) { const i = e.target.id.slice(2), m = S.members.find(x => x.id === i); if (m?.status === 'ok') { clean(e.target.id); const v = e.target.value, r = S.roster.find(x => x.id === v); run(null, () => { const x = F.writeBatch(db); x.update(D('members', i), { rid: v }); if (r && !r.sid && m.sid) x.update(D('roster', v), { sid: m.sid }); return x.commit(); }, 'Saved.', '명단 연결을 바꿨습니다.'); } }
+      if (e.target.id.startsWith('mt') && S.members.find(x => x.id === e.target.id.slice(2))?.status === 'ok') { const i = e.target.id.slice(2); clean(e.target.id); run(null, () => F.updateDoc(D('members', i), { team: +e.target.value }), 'Saved.', '조를 바꿨습니다.'); } };
     app.onclick = async e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-      if (d.ok) run(b, () => F.updateDoc(D('members', d.ok), { status: 'ok' }), 'Approved.', '승인했습니다.');
+      if (d.ok) { const m = S.members.find(x => x.id === d.ok), rid = $('ml' + d.ok).value, r = S.roster.find(x => x.id === rid), t = +$('mt' + d.ok).value; clean('ml' + d.ok, 'mt' + d.ok); run(b, () => { const x = F.writeBatch(db); x.update(D('members', d.ok), { status: 'ok', team: t, rid }); if (r && !r.sid) x.update(D('roster', rid), { sid: m.sid }); return x.commit(); }, 'Approved.', rid ? '승인하고 출석부와 연결했습니다.' : '승인했습니다. 수강생 명단과는 연결되지 않았습니다.'); }
       if (d.kick && twice(b, '한 번 더 누르면 처리')) run(b, () => F.deleteDoc(D('members', d.kick)), 'Done.', '명단에서 뺐습니다. 제출 기록은 남아 있습니다.');
       if (d.open) { const q = S.quizzes.find(x => x.id === d.open); if (!q.open && q.at0 && !twice(b, '정답이 이미 공개됨. 그래도 열기')) return; run(b, () => F.updateDoc(D('quizzes', d.open), { open: !q.open, at0: true }), 'Done.', q.open ? '마감했습니다.' : '열었습니다.'); }
       if (d.dq && twice(b, '한 번 더 누르면 삭제')) run(b, () => { const x = F.writeBatch(db); x.delete(D('quizzes', d.dq)); x.delete(D('keys', d.dq)); return x.commit(); }, 'Deleted.', '삭제했습니다.');
@@ -342,9 +436,14 @@ function start() {
       if (d.step) setNow(run1, d.step === 'start' ? { week: +$('rk').value, step: 0 } : d.step === 'end' ? { on: false } : { step: +d.step });
       if (d.live) { clean('ln'); const g = { start: { on: true, week: +$('lw').value, step: 0 }, stop: { on: false }, prev: { step: live?.step - 1 }, next: { step: live?.step + 1 }, look: { look: !live?.look, note: live?.note ?? '' } }[d.live]; setLive({ look: false, note: '', ...g }); }
       if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
+      if (d.code === 'toggle') { const v = !cfg?.codeOn; if (v && !secret) await F.setDoc(D('secrets', 'att'), { code: newCode() }).catch(lost); setAtt({ codeOn: v }, 'Saved.', v ? '교실 번호 확인을 켰습니다.' : '교실 번호 확인을 껐습니다.'); }
+      if (d.code === 'new') run(b, () => F.setDoc(D('secrets', 'att'), { code: newCode() }), 'Saved.', '새 번호를 만들었습니다.');
+      if (d.cell) { const [w, ...r] = d.cell.split('_'); pick = { w: +w, r: r.join('_') }; drawAtt(); $('fx').scrollIntoView({ block: 'nearest' }); }
+      if (d.fix) { const p = pick, id = `w${p.w}_${p.r}`; pick = null; drawAtt(); if (d.fix !== 'close') run(null, () => d.fix === 'auto' ? F.deleteDoc(D('attfix', id)) : F.setDoc(D('attfix', id), { week: p.w, rid: p.r, state: d.fix, at: now() }), 'Saved.', '출결을 고쳤습니다.'); }
       if (d.csv) csv(d.csv); };
     const csv = k => { const q = i => S.quizzes.find(x => x.id === i), day = x => x.at?.toDate?.().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }) ?? '';
-      const M = { members: [['이름', '학번', '조', '이메일', '상태'], m => [m.name, m.sid, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],
+      const M = { att: [['번호', '학번', '이름', '이름(한글)', '국적', ...weeks15.map(w => `${w}주`), '출석', '지각', '결석', '공결'], r => [r.no, r.sid, r.name, r.ko, r.nation, ...weeks15.map(w => ST[state(r, w)]?.[1] ?? ''), ...sum(r)]],
+        members: [['이름', '학번', '조', '이메일', '상태'], m => [m.name, m.sid, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],
         answers: [['주차', '문제', '이름', '학번', '조', '답', '맞음', '시각'], a => [q(a.quiz)?.week, q(a.quiz)?.q, name(a.uid), sidOf(a.uid), teamOf(a.uid), a.choice + 1, S.keys.find(x => x.id === a.quiz)?.answer === a.choice ? 1 : 0, day(a)]],
         submissions: [['주차', '조', '링크', '메모', '낸 사람', '학번', '시각'], x => [x.week, x.team, x.url, x.note, x.by, sidOf(x.uid), day(x)]],
         reviews: [['주차', '발표 조', '평가자', '학번', '평가자 조', '이론 연결', '근거', '비판적 검토', '질의 대응', '합계', '이유', '시각'], r => [r.week, r.team, name(r.uid), sidOf(r.uid), teamOf(r.uid), ...r.s, r.s.reduce((a, b) => a + b), r.reason, day(r)]],
@@ -353,7 +452,7 @@ function start() {
         changes: [['주차', '조', '고친 것', '이유', '쓴 사람', '학번', '시각'], c => [c.week, c.team, c.what, c.why, c.by, sidOf(c.uid), day(c)]] }[k];
       // 엑셀이 수식으로 읽지 않도록 = + - @ 로 시작하는 글 앞에 '를 붙임
       const cell = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...S[k].map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...(k === 'att' ? roster() : S[k]).map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
   }
 }
 }

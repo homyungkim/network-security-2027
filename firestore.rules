@@ -23,7 +23,7 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(['name', 'sid', 'team', 'email', 'status', 'at']) && d.keys().hasAll(['name', 'sid', 'team', 'email', 'status', 'at'])
           && text(d.sid, 4, 20) && d.sid.matches('[0-9A-Za-z-]+')
-          && text(d.name, 1, 60) && team(d.team) && d.status == 'wait' && now(d.at)
+          && text(d.name, 1, 60) && (team(d.team) || d.team == 0) && d.status == 'wait' && now(d.at)
           && request.auth.token.email_verified == true && d.email == request.auth.token.email;
       }
       allow get: if signedIn() && (id == uid() || admin());
@@ -56,7 +56,7 @@ service cloud.firestore {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
         && request.resource.data.keys().hasOnly(['week', 'team', 'url', 'note', 'by', 'uid', 'at'])
-        && week(request.resource.data.week) && request.resource.data.team == me().team
+        && week(request.resource.data.week) && team(request.resource.data.team) && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.url, 12, 500) && request.resource.data.url.matches('https://[^\\s]+')
         && text(request.resource.data.note, 0, 1000)
@@ -96,12 +96,35 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // 수강생 명단(학번, 이름, 국적)과 교실 번호, 출결 수정: 교수만
+    match /roster/{id} { allow read, write: if admin(); }
+    match /secrets/{id} { allow read, write: if admin(); }
+    match /attfix/{id} { allow read, write: if admin(); }
+
+    // 출석: 교수가 정한 그 주의 수업 시간 안에, 본인 것만 한 번. 교실 번호를 켜면 번호가 맞아야 함
+    match /attendance/{id} {
+      function inClass(d) {
+        let a = get(path('settings', 'att')).data;
+        let w = a.weeks[string(d.week)];
+        return request.time >= w.open && request.time <= w.close
+          && (a.codeOn == false || d.code == get(path('secrets', 'att')).data.code);
+      }
+      allow get: if admin() || (signedIn() && id.matches('w[0-9]+_' + uid()));
+      allow list: if admin();
+      allow create: if student()
+        && request.resource.data.keys().hasOnly(['week', 'uid', 'code', 'at'])
+        && week(request.resource.data.week) && request.resource.data.uid == uid() && now(request.resource.data.at)
+        && id == 'w' + string(request.resource.data.week) + '_' + uid()
+        && inClass(request.resource.data);
+      allow delete: if admin();
+    }
+
     // 조별 출제 퀴즈: 같은 조와 교수만 읽음
     match /proposals/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
         && request.resource.data.keys().hasOnly(['week', 'team', 'q', 'options', 'answer', 'why', 'by', 'uid', 'at'])
-        && week(request.resource.data.week) && request.resource.data.team == me().team
+        && week(request.resource.data.week) && team(request.resource.data.team) && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.q, 5, 500) && text(request.resource.data.why, 10, 1000)
         && request.resource.data.options is list && request.resource.data.options.size() == 4
@@ -117,7 +140,7 @@ service cloud.firestore {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
         && request.resource.data.keys().hasOnly(['week', 'team', 'what', 'why', 'by', 'uid', 'at'])
-        && request.resource.data.week in [7, 13] && request.resource.data.team == me().team
+        && request.resource.data.week in [7, 13] && team(request.resource.data.team) && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.what, 5, 1000) && text(request.resource.data.why, 5, 1000)
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);

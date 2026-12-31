@@ -130,3 +130,9 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 .tile.wide{grid-column:1/-1;border:0}.big{font-size:28px;font-weight:800;line-height:1.2}.wide .big{font-size:36px}.wide .left{font-size:28px;font-weight:600}.over{color:light-dark(#ff8cc6,#b0005f)}
 .tile.warn{border:3px solid var(--route)}.meter{display:block;height:12px;background:var(--line)}.meter i{display:block;height:100%;background:var(--route)}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.yes{font-weight:600}.no{color:var(--soft)}.teams .list{margin:0}.teams .list li{padding:5px 0}
+/* 출석부 */
+#attbar{padding:10px clamp(16px,3vw,44px);background:var(--sea)}#af{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#af input{max-width:180px;font-size:22px;letter-spacing:.12em}
+.code{font-size:64px;font-weight:800;letter-spacing:.08em;line-height:1.1;font-variant-numeric:tabular-nums}.tile .code{font-size:52px}
+.dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.att{font-size:15px}.att th,.att td{padding:4px 5px;white-space:nowrap}.room .att button{min-height:34px;min-width:34px;padding:0;border:0;background:none;font-size:17px}.room .att button:hover{background:var(--sea)}.room .att .x{color:var(--route);font-weight:800}.room .att .fixed{text-decoration:underline;text-underline-offset:4px}
+.steps li p{margin:8px 0 0;font-weight:400}.steps [aria-current] .tag{color:inherit}
