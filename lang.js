@@ -1,6 +1,12 @@
 // 우르두어와 우즈베크어 번역. "영어 문장": ["우르두어", "우즈베크어"]
 // 영어 문장이 바뀌거나 여기에 없으면 그 자리에는 영어가 보입니다.
 const TR = {
+"Screen style": ["اسکرین کا انداز", "Ekran uslubi"],
+"Light": ["روشن", "Yorugʻ"],
+"Dark": ["گہرا", "Qorongʻi"],
+"Warm, easy on the eyes": ["گرم، آنکھوں کے لیے آرام دہ", "Iliq, koʻzga yumshoq"],
+"Calm blue": ["پرسکون نیلا", "Sokin koʻk"],
+"Large text, high contrast": ["بڑا متن، زیادہ واضح", "Katta matn, yuqori kontrast"],
 "Draft under review. Grading, team numbers and rules may still change.": ["یہ مسودہ زیرِ جائزہ ہے۔ نمبروں کی تقسیم، ٹیموں کی تعداد اور قواعد بدل سکتے ہیں۔", "Bu koʻrib chiqilayotgan qoralama. Baholash, jamoalar soni va qoidalar oʻzgarishi mumkin."],
 "Sign-in needed": ["سائن اِن ضروری", "Kirish kerak"],
 "Class room": ["کلاس روم", "Dars xonasi"],

@@ -25,7 +25,7 @@ function paint(id, html) {
   if (f && box.querySelector('#' + CSS.escape(f))) $(f).focus();
 }
 const clean = (...ids) => ids.forEach(i => { dirty.delete(i); });
-let sayT; const say = (en, ko, bad, hold) => { const s = $('say'); const p = profFind(ko); s.innerHTML = p ? two([p[0], ko, p[1], p[2]]) : T(en, ko); s.className = bad ? 'bad' : ''; s.hidden = false; clearTimeout(sayT); if (!hold) sayT = setTimeout(() => s.hidden = true, 6000); };
+let sayT; const say = (en, ko, bad, hold) => { const s = $('say'); const p = typeof profFind === 'undefined' ? null : profFind(ko); s.innerHTML = p ? two([p[0], ko, p[1], p[2]]) : T(en, ko); s.className = bad ? 'bad' : ''; s.hidden = false; clearTimeout(sayT); if (!hold) sayT = setTimeout(() => s.hidden = true, 6000); };
 const when = t => t?.toDate ? t.toDate().toLocaleString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' }) : '';
 const sel = (id, list, v) => `<select id="${id}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
 const body = (w, i) => `<p>${two([CARDS[w][i][0], CARDS[w][i][1], ...(CARD_TR[w]?.[i] ?? [])])}</p><p class="terms" dir="ltr" lang="en">${CARDS[w][i][2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p>`;
@@ -235,7 +235,7 @@ function start() {
     // 번역기 자막 패널. 링크에는 비밀번호가 들어 있으므로 승인된 학생에게만, 주소 글자 없이 보여 줌.
     // iframe은 한 번만 만들고 옮기지 않음(다시 불러오면 학생이 입장을 또 눌러야 함). 접을 때는 가리기만 함
     $('trbar').innerHTML = `<p id="trno" hidden>${T('The translator has stopped. Please use the summary card and the English slides.', '번역기가 멈췄습니다. 요약 카드와 영어 슬라이드를 보세요.')}</p><div id="trtop"><button type="button" class="go" id="tron">${T('Turn on captions', '자막 켜기')}</button><span id="trsz" hidden>${[['big', 'Large', '크게'], ['half', 'Half', '절반'], ['fold', 'Hide', '접기']].map(([k, en, ko]) => `<button type="button" data-sz="${k}">${T(en, ko)}</button>`).join('')}</span><a id="trnew" target="_blank" rel="noopener noreferrer">${T('New window', '새 창으로 열기')}</a></div><div id="trbox" hidden></div>`;
-    const wide = matchMedia('(min-width:1100px)'); let tr = null, trOn = false, frame = null, cur = '', step0 = null, openQ = false, hand = null, size = '';
+    const wide = matchMedia('(min-width:1100px),(min-width:640px) and (max-height:500px)'); let tr = null, trOn = false, frame = null, cur = '', step0 = null, openQ = false, hand = null, size = '';
     const typing = () => document.activeElement?.matches?.('#app input,#app textarea,#app select');
     // 학생이 고른 크기는 그 단계 동안 지키고, 아니면 단계와 열린 퀴즈에 맞춤
     const wantSize = () => { const k = keyOf(step0), p = step0?.on && plan(step0.week)[step0.step]; if (hand?.k === k) return hand.size; if (shown === 'tr') return 'big'; return openQ && !wide.matches || step0?.on && [8, 15].includes(step0.week) || ['submit', 'changes'].includes(p?.go) ? 'fold' : 'half'; };
@@ -263,6 +263,7 @@ function start() {
     watch(D('settings', 'now'), s => showNow(s.data({ serverTimestamps: 'estimate' })));
     // 실시간 알림이 끊겨도 뒤처지지 않게, 2분마다와 화면을 다시 볼 때 알림과 다른 길(REST)로 지금 단계를 확인해 맞춤
     const rest = async k => { const r = await fetch(`${window.TEST ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/settings/${k}`, { headers: { Authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store' });
+      if (r.status === 404) return {}; // 아직 한 번도 수업을 시작하지 않음
       if (!r.ok) throw Error('sync ' + r.status); return Object.fromEntries(Object.entries((await r.json()).fields ?? {}).map(([a, v]) => [a, v.integerValue != null ? +v.integerValue : v.booleanValue ?? v.stringValue])); };
     let syncing = false; const sync = async () => { if (syncing || document.visibilityState !== 'visible' || !navigator.onLine) return false; syncing = true;
       try { const was = seen, n = await rest('now'); if (was !== seen || keyOf(n) === seen) return true;
@@ -369,7 +370,7 @@ function start() {
       try {
         if (!done[w]) { const s = await F.getDoc(D('attendance', `w${w}_${user.uid}`)); if (s.exists()) done[w] = s.data(); }
         if (!done[w] && !cfg.codeOn && document.visibilityState === 'visible') { await mark(w); done[w] = { at: F.Timestamp.now() }; }
-        if (done[w]) bar('ok' + w, `<b>${T('Attendance recorded', '출석이 기록되었습니다')}</b> ${wk(w)}, <span dir="ltr">${when(done[w].at)}</span> ${T('For checking only. Official attendance is LMS Smart Attendance.', '확인용입니다. 공식 출석은 LMS 스마트출석입니다.')}`);
+        if (done[w]) bar('ok' + w, `<b>${T('Attendance recorded', '출석이 기록되었습니다')}</b> ${wk(w)}, <span dir="ltr">${when(done[w].at)}</span> <span class="more">${T('For checking only. Official attendance is LMS Smart Attendance.', '확인용입니다. 공식 출석은 LMS 스마트출석입니다.')}</span>`);
         else if (cfg.codeOn) { bar('code' + w, `<form id="af"><label for="ac"><b>${T('Attendance: type the number on the classroom screen', '출석: 교실 화면의 번호를 넣으세요')}</b><input id="ac" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" dir="ltr" required></label><button class="go">${T('Send', '보내기')}</button></form>`);
           $('af').onsubmit = async ev => { ev.preventDefault(); const b = ev.submitter; b.disabled = true;
             try { await mark(w, $('ac').value.trim()); done[w] = { at: F.Timestamp.now() }; check(); } catch (x) { console.error(x); x.code === 'permission-denied' ? say('The number is not right.', '번호가 맞지 않습니다.', 1) : say('Not saved. Check your connection and try again.', '저장하지 못했습니다. 연결을 확인하고 다시 해 주세요.', 1); } finally { b.disabled = false; } }; }
@@ -481,7 +482,9 @@ function start() {
   /* ---------- 교수 (한국어 화면) ---------- */
   // 강의실 화면 둘은 같은 창(nsScreen)을 써서 프로젝터 창을 바꾸지 않고 내용만 바꿈. noopener를 붙이면 새 창이 되므로 붙이지 않음
   // 교수 화면은 한국어로 적고, 다른 언어를 고르면 prof-lang.js로 바꿔 보임. 언어를 고른 적이 없으면 한국어
-  const profLang = () => { setLang(get('pick', 'ko')); profText(); stops.push(profText); };
+  const profLang = () => { setLang(get('pick', 'ko')); let on = true, ran = false; stops.push(() => { on = false; if (ran) profText(); }); const run = () => { if (on) { ran = true; profText(); } };
+    // 번역 사전은 교수만 씀. 학생 휴대전화는 받지 않음
+    if (typeof profText !== 'undefined') run(); else { const s = document.createElement('script'); s.src = 'prof-lang.js?v=' + VER; s.onload = run; document.body.append(s); } };
   const winBtns = '<button type="button" data-win="present">강의실 화면: 슬라이드와 자막</button><button type="button" data-win="screen">강의실 화면: 퀴즈와 요약</button>';
   const WIN = { teacher: ['http://localhost:3000/teacher', 'nsTeacher'], present: ['http://localhost:3000/present', 'nsScreen'], screen: ['./?view=screen', 'nsScreen'] };
   function professor() {
@@ -499,8 +502,8 @@ function start() {
       <details id="ar"><summary>수강생 명단 올리기</summary><div class="form"><label for="rf">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 학번, 이름(영문), 이름(한글), 국적이 있어야 합니다.<input id="rf" type="file" accept=".xlsx,.csv,.txt"></label><div id="rp"></div></div></details>
       <div id="fx"></div><div id="ag"></div></section>
     <section class="band" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
-    <section class="band" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
-      <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><details id="qup"><summary>퀴즈 파일 올리기</summary><div class="form"><label for="qfile">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 주차, 구분, 문제, 보기1~보기4, 정답 번호, 해설(영어), 해설(한국어), 근거 슬라이드가 있어야 합니다.<input id="qfile" type="file" accept=".xlsx,.csv,.txt"></label><div id="qp"></div></div></details><p class="note">저장한 문항은 열기 전까지 교수만 볼 수 있습니다.</p><div id="pq"></div></section>
+    <section class="band" data-k="quiz"><h2>퀴즈</h2><details id="nqd"><summary>문제 직접 넣기</summary><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
+      <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form></details><details id="qup"><summary>퀴즈 파일 올리기</summary><div class="form"><label for="qfile">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 주차, 구분, 문제, 보기1~보기4, 정답 번호, 해설(영어), 해설(한국어), 근거 슬라이드가 있어야 합니다.<input id="qfile" type="file" accept=".xlsx,.csv,.txt"></label><div id="qp"></div></div></details><p class="note">저장한 문항은 열기 전까지 교수만 볼 수 있습니다.</p><div id="pq"></div></section>
     <section class="band" data-k="ask"><h2>학생 질문</h2><div id="psum"></div><div id="pa"></div><button type="button" id="pam" hidden>지난 질문 모두 보기</button></section>
     <section class="band" data-k="submit"><h2>조별 제출</h2><form id="mf" class="form"><label for="cmail">과제를 받을 이메일. 승인된 학생에게만 보입니다. 비워 두면 나오지 않습니다.<input id="cmail" type="email" maxlength="120" autocomplete="off"></label><button class="go">이메일 저장</button></form><div id="ps"></div></section>
     <section class="band" data-k="review"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><label class="row" for="rvw">결과를 볼 주차 ${sel('rvw', [...new Set([...COURSE.rota.map(x => x[0]), 8, 15])].sort((a, b) => a - b).map(w => [w, `${w}주차`]), 3)}</label><div id="pr"></div></section>
@@ -710,7 +713,7 @@ function start() {
       if (d.re) { const v = $('a' + d.re).value.trim(); if (v && await run(b, () => F.updateDoc(D('questions', d.re), { reply: v }), 'Reply sent.', '답을 보냈습니다.')) clean('a' + d.re); }
       if (d.step) setNow(run1, d.step === 'start' ? { week: +$('rk').value, step: 0 } : d.step === 'end' ? { on: false } : { step: +d.step });
       if (d.live) { clean('ln'); const g = { start: { on: true, week: +$('lw').value, step: 0 }, stop: { on: false }, prev: { step: live?.step - 1 }, next: { step: live?.step + 1 }, look: { look: !live?.look, note: live?.note ?? '' } }[d.live]; setLive({ look: false, note: '', ...g }); }
-      if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
+      if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nqd').open = true; $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
       if (d.code === 'toggle') { const v = !cfg?.codeOn; if (v && !secret) await F.setDoc(D('secrets', 'att'), { code: newCode() }).catch(lost); setAtt({ codeOn: v }, 'Saved.', v ? '교실 번호 확인을 켰습니다.' : '교실 번호 확인을 껐습니다.'); }
       if (d.code === 'new') run(b, () => F.setDoc(D('secrets', 'att'), { code: newCode() }), 'Saved.', '새 번호를 만들었습니다.');
       if (d.cell) { const [w, ...r] = d.cell.split('_'); pick = { w: +w, r: r.join('_') }; drawAtt(); $('fx').scrollIntoView({ block: 'nearest' }); }

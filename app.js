@@ -12,6 +12,15 @@ const C = COURSE, root = document.documentElement;
 const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; };
 setLang(get('lang', 'en'));
 $('lang').onchange = () => { setLang($('lang').value); put('lang', root.lang); };
+// 화면 테마: 색과 분위기만 바뀌고 메뉴 자리와 기능은 같음. 이 기기에만 저장
+const LOOKS = [['light', ['Light', '밝은 기본']], ['dark', ['Dark', '어두운 화면']], ['warm', ['Warm, easy on the eyes', '눈이 편한 따뜻한 색']], ['blue', ['Calm blue', '차분한 파랑']], ['high', ['Large text, high contrast', '큰 글자와 높은 대비']]];
+const drawLooks = () => { $('looks').innerHTML = `<p>${two(['Screen style', '화면 테마'])}</p>` + LOOKS.map(([k, t]) => `<button type="button" data-look="${k}" aria-pressed="${root.dataset.theme === k}"><i data-theme="${k}"><b></b></i><span>${two(t)}</span></button>`).join('');
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--bg').trim(); };
+const looks = on => { if ($('looks').hidden !== on) return; $('looks').hidden = !on; $('look').setAttribute('aria-expanded', on); };
+$('look').onclick = () => looks($('looks').hidden);
+$('looks').onclick = e => { const b = e.target.closest('[data-look]'); if (!b) return; root.dataset.theme = b.dataset.look; put('theme', b.dataset.look); drawLooks(); looks(false); $('look').focus(); };
+addEventListener('click', e => { if (!e.target.closest('#look,#looks')) looks(false); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('looks').hidden) { looks(false); $('look').focus(); } });
+drawLooks();
 document.querySelectorAll('span[data-l=en]').forEach(e => { const n = e.nextElementSibling; n.outerHTML = two([e.textContent, n.textContent]); e.remove(); });
 $('draft').hidden = !C.draft;
 

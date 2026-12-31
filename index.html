@@ -6,23 +6,28 @@
 <meta name="claude:search" content="Course website for a graduate class in network security. Students pick a week on a 15-stop route map to see its topic, activity and hand-in, find their team's talks, read the grading and paper rules, and tick two self-check lists. Pale map colours with a magenta route. Works in English, Korean, Urdu and Uzbek. Also known as a syllabus or class homepage.">
 <meta name="description" content="Network Security, graduate course, spring 2027">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>const VER = "20270101a"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<meta name="theme-color" content="#ffffff">
+<script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
+(() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = /view=screen/.test(location.search) || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
+<script>const VER = "20270101c"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270101a">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=20270101c">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
 <header class="band"><nav aria-label="Language and account"><svg id="logo" viewBox="0 0 48 48" aria-hidden="true"><path class="l1" d="M24 3l18 6v14c0 11-7 18-18 22C13 41 6 34 6 23V9z"/><path class="l2" d="M14 17h16c6 0 6 11 0 11H18"/><circle cx="14" cy="17" r="3.500"/><circle cx="18" cy="28" r="3.500"/></svg><div class="scroll room" id="nav"></div>
+<button type="button" id="look" aria-haspopup="true" aria-expanded="false" aria-controls="looks" aria-label="Screen style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9c0 2-1.500 3-3 3h-2.500a1.800 1.800 0 0 0-1.300 3c.6.8.2 3-2.200 3z"/><path d="M7.500 12h.01M9.500 8h.01M14.500 8h.01M17 11.500h.01"/></svg></button><div id="looks" class="room" hidden></div>
 <select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="ko" lang="ko">한국어</option><option value="ur" lang="ur">اردو</option><option value="uz" lang="uz">Oʻzbekcha</option></select></nav></header>
 <nav id="top" class="room" aria-label="Course menu"></nav>
 <div id="frame"><nav id="side" class="room" aria-label="Menu"></nav><main>
 <dialog id="trask" class="room" lang="ko"></dialog>
 <div id="pub">
-<div class="title band" data-in="home"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 22C15 2 32 8 45 20S80 34 106 8"/><path d="M-5 36C15 16 33 22 46 33S80 48 106 22"/><path d="M-5 50C15 30 33 36 46 47S80 62 106 36"/><path d="M-5 64C15 44 33 50 46 61S80 76 106 50"/><path d="M-5 78C15 58 33 64 46 75S80 90 106 64"/></svg><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
+<div class="title band" data-in="home"><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
   <p><span data-l="en" lang="en">Graduate course, spring 2027. Department of AI Security, Kyungwoon University. Professor Homyung Kim. 3 credits.</span><span data-l="ko" lang="ko">2027학년도 1학기 대학원, 경운대학교 AI보안학과. 담당 김호명 교수, 3학점.</span></p>
   <p id="when"></p>
   <a id="newhere" href="#m-guide"><span data-l="en" lang="en">First time here? Start with this guide</span><span data-l="ko" lang="ko">처음 오셨나요? 이 안내부터 보세요</span></a></div>
@@ -31,7 +36,7 @@
   <div class="hero">
     <div id="map" role="group" aria-label="Weeks 1 to 15">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <g class="contour"><path d="M-5 22C15 2 32 8 45 20S80 34 106 8"/><path d="M-5 32C15 12 33 18 46 29S80 44 106 18"/><path d="M-5 92C18 70 40 98 60 82S88 62 106 78"/><path d="M-5 102C18 80 40 108 60 92S88 72 106 88"/><path d="M-5 62C20 44 38 66 58 54S86 42 106 52"/></g>
+        
         <path class="line" d="M10 18H90C102 18 102 50 90 50H10C-2 50 -2 82 10 82H90"/>
       </svg>
     </div>
@@ -107,18 +112,17 @@
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270101a"></script>
-<script src="course.js?v=20270101a"></script>
-<script src="guide.js?v=20270101a"></script>
-<script src="plan.js?v=20270101a"></script>
-<script src="study.js?v=20270101a"></script>
-<script src="app.js?v=20270101a"></script>
-<script src="prof-lang.js?v=20270101a"></script>
-<script src="room-lang.js?v=20270101a"></script>
-<script src="cards.js?v=20270101a"></script>
-<script src="firebase-config.js?v=20270101a"></script>
-<script src="vendor/firebase.js?v=20270101a"></script>
-<script src="room.js?v=20270101a"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101a' }));</script>
+<script src="lang.js?v=20270101c"></script>
+<script src="course.js?v=20270101c"></script>
+<script src="guide.js?v=20270101c"></script>
+<script src="plan.js?v=20270101c"></script>
+<script src="study.js?v=20270101c"></script>
+<script src="app.js?v=20270101c"></script>
+<script src="room-lang.js?v=20270101c"></script>
+<script src="cards.js?v=20270101c"></script>
+<script src="firebase-config.js?v=20270101c"></script>
+<script src="vendor/firebase.js?v=20270101c"></script>
+<script src="room.js?v=20270101c"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101c' }));</script>
 </body>
 </html>

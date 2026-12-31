@@ -470,6 +470,7 @@ const PTR = {
   "{}명 응답": ["{} answered", "{} جواب", "{} kishi javob berdi"],
   "(삭제된 학생) (학번 없음)": ["(deleted student)", "(حذف شدہ طالب علم)", "(oʻchirilgan talaba)"],
   "조 미정": ["No team", "ٹیم طے نہیں", "Jamoasiz"],
+  "문제 직접 넣기": ["Add a question by hand", "سوال خود لکھیں", "Savolni qoʻlda kiritish"],
   "아직 없음:": ["Not yet:", "ابھی باقی:", "Hali yoʻq:"],
   "접속했지만 아직 답하지 않음:": ["Online but not answered yet:", "آن لائن مگر ابھی جواب نہیں دیا:", "Onlayn, lekin hali javob bermagan:"],
   "주차": ["Week", "ہفتہ", "Hafta"],
