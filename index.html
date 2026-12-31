@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Security</title>
+<meta name="claude:search" content="Course website for a graduate class in network security. Students pick a week on a 15-stop route map to see its topic, activity and hand-in, find their team's talks, read the grading and paper rules, and tick two self-check lists. Pale map colours with a magenta route. Works in English and Korean. Also known as a syllabus or class homepage.">
+<meta name="description" content="Network Security, graduate course, spring 2027">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<p id="draft" class="band" hidden><span lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
+<header class="band">
+  <nav aria-label="Sections"><div class="scroll">
+    <a href="#route"><span lang="en">Weeks</span><span lang="ko">주차</span></a>
+    <a href="#class"><span lang="en">Class and grading</span><span lang="ko">수업과 평가</span></a>
+    <a href="#talks"><span lang="en">Talks</span><span lang="ko">발표</span></a>
+    <a href="#paper"><span lang="en">Team paper</span><span lang="ko">팀 논문</span></a>
+    <a href="#rules"><span lang="en">Rules</span><span lang="ko">규칙</span></a>
+    <a href="#check"><span lang="en">Self-check</span><span lang="ko">자가 점검</span></a></div>
+    <button id="lang" type="button"><span lang="en">한국어</span><span lang="ko">English</span></button>
+  </nav>
+</header>
+<main>
+<section id="route" class="band">
+  <div class="title"><h1><span lang="en">Network Security</span><span lang="ko">네트워크보안</span></h1>
+  <p><span lang="en">Graduate course, spring 2027. Department of AI Security, Kyungwoon University. Professor Homyung Kim. 3 credits.</span><span lang="ko">2027학년도 1학기 대학원, 경운대학교 AI보안학과. 담당 김호명 교수, 3학점.</span></p></div>
+  <div class="hero">
+    <div id="map" role="group" aria-label="Weeks 1 to 15">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <g class="contour"><path d="M-5 22C15 2 32 8 45 20S80 34 106 8"/><path d="M-5 32C15 12 33 18 46 29S80 44 106 18"/><path d="M-5 92C18 70 40 98 60 82S88 62 106 78"/><path d="M-5 102C18 80 40 108 60 92S88 72 106 88"/><path d="M-5 62C20 44 38 66 58 54S86 42 106 52"/></g>
+        <path class="line" d="M10 18H90C98 18 98 50 90 50H10C2 50 2 82 10 82H90"/>
+      </svg>
+    </div>
+    <article id="week" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="band links" aria-label="Links"><div id="links"></div>
+  <div class="news"><h2><span lang="en">Notices</span><span lang="ko">공지</span></h2><ul id="notices"></ul></div></section>
+
+<section class="band about"><h2><span lang="en">What you will learn</span><span lang="ko">교과목 개요</span></h2>
+<div><p><span lang="en">You will study the basic concepts and principles of network security, and learn the weaknesses and main attack techniques at each network layer. The course covers cryptography and PKI, security protocols such as IPsec and TLS, firewalls and intrusion detection and prevention systems, and the structure and working principles of zero trust. It also covers security for wireless and mobile, cloud and industrial control networks, and detection methods that use AI.</span><span lang="ko">본 과목은 네트워크 보안의 기본 개념과 원리를 학습하고, 네트워크 계층별 취약점과 주요 공격 기법을 이해한다. 암호 기술과 PKI, IPsec·TLS 등 보안 프로토콜, 방화벽과 침입 탐지·차단 시스템, 제로트러스트의 구조와 동작 원리를 다루며, 무선·이동통신, 클라우드, 산업제어망 등 다양한 네트워크 환경의 보안 기술과 AI를 활용한 탐지 기법을 학습한다.</span></p>
+<p><span lang="en">The goal is to build the theoretical foundation and research skills you need to analyse network threats and design suitable responses.</span><span lang="ko">이를 통해 네트워크 보안 위협을 분석하고 적절한 대응 방안을 설계할 수 있는 이론적 기반과 연구 역량 함양을 목표로 한다.</span></p></div></section>
+
+<section id="class" class="band">
+  <h2><span lang="en">One hour of theory, two hours of your research</span><span lang="ko">이론 1시간, 학생 연구 발표 2시간</span></h2>
+  <div class="bar time"><div style="flex:40"><b>40</b><span lang="en">Lecture, Korean to English live translation</span><span lang="ko">이론 강의, 한영 실시간 번역</span></div><div style="flex:20"><b>10</b><span lang="en">Quiz</span><span lang="ko">퀴즈</span></div><div style="flex:100"><b>100</b><span lang="en">Team talks. Each team: 10 min talk, 7 min challenge and questions, 3 min scoring</span><span lang="ko">팀 발표. 조마다 발표 10분, 반박과 질의 7분, 채점 3분</span></div></div>
+  <p class="note"><span lang="en">Numbers are minutes. Every talk needs at least one slide that links your research to this week's or last week's theory.</span><span lang="ko">숫자는 분입니다. 발표마다 그 주나 지난주 이론과 팀 연구를 잇는 슬라이드를 1장 이상 넣습니다.</span></p>
+  <h3><span lang="en">Where the 100 points come from</span><span lang="ko">100점의 구성</span></h3>
+  <div id="grades"></div>
+</section>
+
+<section id="talks" class="band">
+  <div class="split"><div><h2><span lang="en">When your team speaks</span><span lang="ko">우리 조 발표 순서</span></h2>
+  <p><span lang="en">Each team gives four regular talks. The challenging team asks the first questions.</span><span lang="ko">조마다 정규 발표를 네 번 합니다. 지정 토론 조가 먼저 질문합니다.</span></p></div>
+  <label for="team"><span lang="en">My team</span><span lang="ko">우리 조</span><select id="team"></select></label></div>
+  <p id="mine" aria-live="polite"></p>
+  <div class="scroll"><table><thead><tr><th class="name"><span lang="en">Week</span><span lang="ko">주차</span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody id="rota"></tbody></table></div>
+  <p class="note"><span lang="en">Large number: presenting team. Small number: challenging team.</span><span lang="ko">큰 숫자는 발표 조, 작은 숫자는 지정 토론 조입니다.</span></p>
+</section>
+
+<section id="paper" class="band">
+  <h2><span lang="en">One paper per team, ready for a journal</span><span lang="ko">팀당 논문 1편, 투고할 수 있는 수준으로</span></h2>
+  <p><span lang="en">Submitting to an SCIE or Scopus journal is a challenge goal. Your grade depends on the paper and on what you can explain, not on the journal's decision.</span><span lang="ko">SCIE·Scopus 투고는 도전 목표입니다. 성적은 저널의 심사 결과가 아니라 원고와 개인의 이해도로 매깁니다.</span></p>
+  <div class="cols">
+    <div><h3><span lang="en">Choose from three topic areas</span><span lang="ko">주제는 세 분야에서 고릅니다</span></h3>
+      <dl>
+      <dt><span lang="en">AI attack detection on public datasets</span><span lang="ko">공개 데이터셋 기반 AI 공격 탐지</span></dt><dd><span lang="en">Comparing accuracy is not enough. Ask about data errors, other datasets or explainability.</span><span lang="ko">정확도 비교만으로는 부족합니다. 데이터 오류, 다른 데이터셋에서의 성능, 설명 가능성을 묻습니다.</span></dd>
+      <dt><span lang="en">Systematic literature review</span><span lang="ko">체계적 문헌 고찰</span></dt><dd><span lang="en">Keep the scope narrow. Fix the search string and selection criteria in weeks 5 and 6.</span><span lang="ko">범위를 좁히고, 검색식과 선정 기준을 5~6주차에 확정합니다.</span></dd>
+      <dt><span lang="en">Benchmark of detection rules written by LLMs</span><span lang="ko">LLM이 만든 탐지 규칙의 벤치마크</span></dt><dd><span lang="en">Record the model version, prompts and number of runs.</span><span lang="ko">모델 버전, 프롬프트, 반복 횟수를 기록합니다.</span></dd></dl></div>
+    <div><h3><span lang="en">Get your journal approved by week 4</span><span lang="ko">저널은 4주차까지 승인받습니다</span></h3>
+      <p><span lang="en">Send screenshots that show:</span><span lang="ko">다음 네 가지를 화면 캡처로 냅니다.</span></p>
+      <ul><li><span lang="en">SCIE listing in the Web of Science Master Journal List</span><span lang="ko">Web of Science Master Journal List의 SCIE 등재 여부</span></li>
+      <li><span lang="en">Current Scopus listing, not discontinued</span><span lang="ko">Scopus의 현재 등재와 중단 여부</span></li>
+      <li><span lang="en">Author costs, and whether a no-fee subscription route exists</span><span lang="ko">저자 부담금과 구독형 선택 가능 여부</span></li>
+      <li><span lang="en">Scope and AI policy. MDPI and suspected predatory journals are not accepted</span><span lang="ko">투고 범위와 AI 규정. MDPI와 부실 의심 학술지는 제외</span></li></ul></div>
+  </div>
+</section>
+
+<section id="rules" class="band">
+  <h2><span lang="en">Rules that protect your work</span><span lang="ko">함께 지키는 규칙</span></h2>
+  <div class="cols three">
+    <div><h3><span lang="en">AI is allowed. Unchecked AI is not.</span><span lang="ko">AI는 써도 되지만 확인은 사람이 합니다</span></h3><p><span lang="en">Record how you used it. A team member must open and check every reference. If a reference does not exist, the paper goes back and all references are checked again.</span><span lang="ko">사용 내역을 적고, 모든 참고문헌을 조원이 직접 열어 확인합니다. 존재하지 않는 문헌이 나오면 원고를 돌려보내고 전체를 다시 확인합니다.</span></p></div>
+    <div><h3><span lang="en">Score the content, not the English</span><span lang="ko">영어 실력이 아니라 내용을 평가합니다</span></h3><p><span lang="en">Four items, 5 points each: link to theory, evidence, critical review, answers. You do not score your own team. Only the professor sees your name. A score without a reason is not counted.</span><span lang="ko">이론 연결, 근거, 비판적 검토, 질의 대응을 5점씩 평가합니다. 자기 조는 평가하지 않고, 평가자 이름은 교수만 봅니다. 근거 없는 점수는 집계에서 뺍니다.</span></p></div>
+    <div><h3><span lang="en">Every talk has a backup speaker</span><span lang="ko">발표마다 백업 발표자가 있습니다</span></h3><p><span lang="en">Tell the professor before an excused absence and you lose no points. Absent without notice: 0 for that talk. The backup speaker gets 1 extra point, up to 2 in the semester.</span><span lang="ko">미리 알린 공결은 감점이 없고, 무단 결석은 그 회차가 0점입니다. 대신 발표한 사람은 총점 1점을 더 받으며 학기에 2점까지입니다.</span></p></div>
+  </div>
+</section>
+
+<section id="check" class="band">
+  <h2><span lang="en">Check before you hand in</span><span lang="ko">제출 전 자가 점검</span></h2>
+  <p><span lang="en">Your ticks stay only in this browser. Nobody else can see them.</span><span lang="ko">체크 표시는 이 브라우저에만 저장되고 다른 사람은 볼 수 없습니다.</span></p>
+  <div class="cols"><fieldset id="mid"><legend><span lang="en">Week 8, midterm draft</span><span lang="ko">8주차 중간고사 초안</span></legend></fieldset><fieldset id="fin"><legend><span lang="en">Week 14, final manuscript</span><span lang="ko">14주차 최종 원고</span></legend></fieldset></div>
+</section>
+</main>
+<footer class="band"><p><span lang="en">Textbook: Network Security: From Principles to the Field (theory volume), Homyung Kim. Lab sections are not used.</span><span lang="ko">교재: 네트워크 보안: 원리에서 산업 현장까지(이론편), 김호명. 실습 절은 제외합니다.</span></p></footer>
+<script src="course.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
