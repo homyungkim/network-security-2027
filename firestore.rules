@@ -32,6 +32,8 @@ service cloud.firestore {
       allow update: if admin() || (signedIn() && id == uid() && resource.data.status == 'wait' && valid());
     }
 
+    // 누구나 보는 수업 날짜와 시각. 학생 정보는 넣지 않음
+    match /public/schedule { allow get: if true; allow write: if admin(); }
     match /settings/{id} { allow read: if student() || admin(); allow write: if admin(); }
 
     match /quizzes/{id} { allow read: if student() || admin(); allow write: if admin(); }

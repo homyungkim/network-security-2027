@@ -1,13 +1,15 @@
 // 교수님이 학기 중에 고치는 파일입니다. 따옴표 안의 글자만 바꾸면 됩니다.
 // [영어, 한국어] 순서로 적습니다.
 const COURSE = {
-  currentWeek: 0,          // 이번 주차. 개강 전은 0, 개강하면 1~15로 매주 바꿉니다. 첫 화면이 그 주로 열립니다.
+  // 수업 일정의 처음 값입니다. 교수 화면의 '수업 일정'에서 저장하면 그 값이 먼저 쓰입니다. temp 는 확정 전이라는 뜻입니다.
+  schedule: { first: "2027-03-02", start: "18:00", end: "21:00", temp: true },
+  currentWeek: 0,          // 0이면 일정의 날짜를 보고 이번 주차를 스스로 고릅니다. 직접 정하려면 1~15를 적습니다.
   draft: true,             // 내용이 확정되면 false 로 바꾸면 '초안' 띠가 사라집니다.
 
   // 공지: 맨 위가 가장 최근입니다.
   notices: [
-    ["Class day, time and room will be posted here once they are confirmed.",
-     "수업 요일, 시간, 강의실은 확정되면 여기에 올립니다."],
+    ["The classroom will be posted here once it is confirmed.",
+     "강의실은 확정되면 여기에 올립니다."],
   ],
 
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.

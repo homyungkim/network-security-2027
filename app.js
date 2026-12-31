@@ -22,19 +22,43 @@ C.weeks.forEach((w, i) => {
   b.type = 'button'; b.id = 'w' + (i + 1); b.style.gridArea = `${row + 1}/${col}`;
   if (w.exam) b.className = 'exam';
   b.innerHTML = `<b>${i + 1}</b><small>${two(w.t)}</small>`;
-  b.onclick = () => show(i + 1);
+  b.onclick = () => show(picked = i + 1);
   $('map').append(b);
 });
+// 수업 일정: 요일과 날짜를 네 언어로 보여 줌
+const LOC = { en: 'en-GB', ko: 'ko-KR', ur: 'ur-PK-u-nu-latn' }, DAY = 864e5;
+// 우즈베크어 날짜 이름은 브라우저에 없는 경우가 많아 직접 적음
+const UZ_D = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba'], UZ_M = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+const uz = (d, o) => { const x = new Date(d + 'T00:00:00Z'), day = UZ_D[x.getUTCDay()], m = `${x.getUTCDate()}-${UZ_M[x.getUTCMonth()]}`; return !o.month ? day : o.weekday ? `${m}, ${day}` : m; };
+const fmt = (d, o) => LANGS.map(l => l === 'uz' ? uz(d, o) : new Intl.DateTimeFormat(LOC[l], { timeZone: 'UTC', ...o }).format(new Date(d + 'T00:00:00Z')));
+const base = C.schedule, fixed = C.currentWeek; let sched, picked = 0;
+const plus = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+const setSchedule = s => {
+  const hm = /^\d\d:\d\d$/, weeks = {}; for (const w in s.weeks) if (+w >= 1 && +w <= 15 && /^\d{4}-\d\d-\d\d$/.test(s.weeks[w])) weeks[w] = s.weeks[w];
+  if (!hm.test(s.start) || !hm.test(s.end) || !Object.keys(weeks).length) return;
+  sched = { start: s.start, end: s.end, temp: !!s.temp, weeks };
+  // 오늘이 든 주(월~일)의 주차. 개강 전은 0
+  const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), mon = plus(today, -((new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7)), end = plus(mon, 6);
+  C.currentWeek = fixed || +(Object.keys(weeks).find(w => weeks[w] >= mon && weeks[w] <= end) ?? Object.keys(weeks).filter(w => weeks[w] < mon).pop() ?? 0);
+  const count = {}; Object.values(weeks).forEach(d => { const k = new Date(d + 'T00:00:00Z').getUTCDay(); (count[k] ??= []).push(d); }); const top = Object.values(count).sort((a, b) => b.length - a.length)[0][0], first = Object.values(weeks).sort()[0];
+  const a = fmt(top, { weekday: 'long' }), b = fmt(first, { month: 'long', day: 'numeric' }), t = `${s.start}\u2013${s.end}`;
+  $('when').innerHTML = `<b>${two(['Class time', '수업 시간'])}</b> ${two([`Every ${a[0]} ${t}, from ${b[0]}`, `매주 ${a[1]} ${t}, ${b[1]} 시작`, `ہر ${a[2]} \u2066${t}\u2069، ${b[2]} سے`, `Har ${a[3]} ${t}, ${b[3]}dan boshlab`])}${s.temp ? ` <mark>${two(['Not final', '확정 전'])}</mark>` : ''}`;
+  show(picked || C.currentWeek || 1);
+};
+globalThis.setSchedule = setSchedule;
 function show(n) {
   const w = C.weeks[n - 1];
   document.querySelectorAll('#map button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n));
+  const day = sched?.weeks[n], when = day ? `<p class="day">${two(fmt(day, { month: 'long', day: 'numeric', weekday: 'short' }))} <span dir="ltr">${sched.start}\u2013${sched.end}</span></p>` : `<p class="day">${two(['No class date yet', '수업 날짜 미정'])}</p>`;
   $('week').innerHTML = `<p>${two([`Week ${n}`, `${n}주차`, `ہفتہ ${n}`, `${n}-hafta`])}${n === C.currentWeek ? `<mark>${two(['This week', '이번 주'])}</mark>` : ''}</p>
-    <h2>${two(w.t)}</h2><ul>${w.c.map(x => `<li>${two(x)}</li>`).join('')}</ul>
+    <h2>${two(w.t)}</h2>${when}<ul>${w.c.map(x => `<li>${two(x)}</li>`).join('')}</ul>
     <dl><dt>${two(['In class', '학생 활동'])}</dt><dd>${two(w.s)}</dd><dt>${two(['Hand in', '제출물'])}</dt><dd>${two(w.d)}</dd>
     ${w.ch ? `<dt>${two(['Textbook', '교재'])}</dt><dd>${two([`Chapter ${w.ch.replace('A', 'Appendix A')}`, `${w.ch.replace(', A', '')}장${w.ch.includes('A') ? ', 부록 A' : ''}`,
       `باب ${w.ch.replace(', A', '').replace(', ', '، ')}${w.ch.includes('A') ? '، ضمیمہ A' : ''}`, `${w.ch.replace(', A', '')}-bob${w.ch.includes('A') ? ', A ilova' : ''}`])}</dd>` : ''}</dl>`;
 }
-show(C.currentWeek || 1);
+setSchedule({ ...base, weeks: Object.fromEntries(C.weeks.map((_, i) => [i + 1, plus(base.first, 7 * i)])) });
+// 교수 화면에서 저장한 일정이 있으면 그것으로 바꿈
+fetch('https://firestore.googleapis.com/v1/projects/network-security-2027/databases/(default)/documents/public/schedule').then(r => r.ok ? r.json() : null).then(d => { if (d && ['localhost', '127.0.0.1'].indexOf(location.hostname) < 0) setSchedule(JSON.parse(d.fields.json.stringValue)); }).catch(() => {});
 
 $('links').innerHTML = C.links.map(l => {
   const ok = /^(https:\/\/|#m-)/.test(l.url), body = `<b>${two(l.name)}</b><span>${two(l.note)}</span>`;
