@@ -14,11 +14,14 @@ const COURSE = {
 
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.
   links: [
-    { url: "", name: ["Lecture slides", "강의자료"],      note: ["English slides, 10 key terms and a one-page summary, 3 days before class", "수업 3일 전 영어 PPT, 핵심 용어 10개, 한 쪽 요약"] },
+    { url: "#m-route", name: ["Lecture slides", "강의자료"],      note: ["English slides on each week page. The same files are on LMS", "주차 화면에서 영어 PPT를 받습니다. 같은 파일을 LMS에도 올립니다"] },
     { url: "#m-quiz", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, right after the lecture", "강의 직후 10분, 4문항"] },
     { url: "#m-submit", name: ["Submit your work", "과제 제출"],   note: ["Slides and English notes, 24 hours before class", "발표자료와 영어 요약 노트, 수업 24시간 전"] },
     { url: "#m-review", name: ["Peer review", "동료평가"],         note: ["Score each talk and give one sentence of evidence", "발표마다 점수와 근거 한 문장"] },
   ],
+
+  // 주차별 공개용 영어 PPT: 주차: [[파일, 장], ...]. 비어 있으면 '아직 공개 전'으로 보입니다. 같은 파일을 LMS에도 올립니다.
+  slides: { 1: [["slides/Week01_Ch01_Changing-Landscape.pptx", 1]], 2: [["slides/Week02_Ch02_Protocol-Attacks.pptx", 2]], 3: [["slides/Week03_Ch03_Cryptography-and-PKI.pptx", 3]], 4: [["slides/Week04_Ch04_Security-Protocols.pptx", 4]], 5: [["slides/Week05_Ch05_Detection-and-Blocking.pptx", 5]], 6: [["slides/Week06_Ch10_AI-and-Network-Security.pptx", 10]], 7: [["slides/Week07_Ch07_Zero-Trust.pptx", 7]], 9: [["slides/Week09_Ch06_Wireless-and-Mobile.pptx", 6]], 10: [["slides/Week10_Ch08_Cloud-and-Container.pptx", 8]], 11: [["slides/Week11_Ch09_Edge-Device-and-APT.pptx", 9]], 12: [["slides/Week12_Ch11_OT-and-Robot.pptx", 11], ["slides/Week12_Ch12_Power-Medical-Building.pptx", 12]], 13: [["slides/Week13_Ch13_Aviation-Drone-Defense.pptx", 13], ["slides/Week13_Ch14_Vehicle-Rail-Ship.pptx", 14]], 14: [["slides/Week14_Ch15_Monitoring-and-Response.pptx", 15]] },
 
   // t 강의 주제, c 배울 내용, s 학생 활동, d 제출물
   weeks: [

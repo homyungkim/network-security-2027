@@ -30,6 +30,7 @@ C.weeks.forEach((w, i) => {
   const link = (u, t) => `<p><a class="gl" href="${esc(u)}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener noreferrer"'}>${two(t)}</a></p>`;
   const draw = x => x.when ? '<p class="whenhere"></p>' : x.p ? `<p>${two(x.p)}</p>` : x.ol ? `<ol>${x.ol.map(t => `<li>${two(t)}</li>`).join('')}</ol>` : x.ul ? `<ul>${x.ul.map(t => `<li>${two(t)}</li>`).join('')}</ul>`
     : x.a ? link(...x.a) : x.wait ? `<p class="wait"><mark>${two(['Not final', '확정 전'])}</mark> ${two(x.wait)}</p>`
+    : x.warn ? `<p class="warn"><b>${two(x.warn)}</b></p>`
     : x.src ? `<p class="note"><a href="${esc(x.src)}" target="_blank" rel="noopener noreferrer">${two(['Source: Kyungwoon University website, checked 31 December 2026', '출처: 경운대학교 공식 홈페이지, 2026년 12월 31일 확인', 'ماخذ: کیونگ وون یونیورسٹی کی ویب سائٹ، 31 دسمبر 2026 کو دیکھا گیا', 'Manba: Kyungwoon universiteti sayti, 2026-yil 31-dekabrda tekshirilgan'])}</a></p>`
     : x.grades ? `<ul class="gg">${C.grades.map(g => `<li><b>${g.p}</b> ${two(g.n)}</li>`).join('')}</ul>`
     : x.tel ? `<ul class="tel">${x.tel.map(([n, at, t]) => `<li><b>${two(n)}</b>${at ? `<span>${two(at)}</span>` : ''}<a dir="ltr" href="tel:+82${t.slice(1).replace(/-/g, '')}">${t}</a></li>`).join('')}</ul>`
@@ -67,6 +68,49 @@ const setSchedule = s => {
   show(picked || C.currentWeek || 1);
 };
 globalThis.setSchedule = setSchedule;
+// 혼자 따라오는 길잡이: 한 주를 할 일, 읽기, 용어, 확인 문제로 나눠 보여 줌
+const S4 = {
+  tabs: [['todo', ['To do', '할 일', 'کرنے کے کام', 'Vazifalar']], ['read', ['Read', '읽기', 'پڑھیں', 'Oʻqish']], ['terms', ['Words', '용어', 'الفاظ', 'Atamalar']], ['check', ['Check yourself', '확인 문제', 'خود کو جانچیں', 'Oʻzingizni tekshiring']]],
+  soon: ['This part is being written.', '이 부분은 준비하고 있습니다.', 'یہ حصہ لکھا جا رہا ہے۔', 'Bu qism yozilmoqda.'],
+  before: [[['Read the summary cards in your language', '요약 카드를 자기 언어로 읽기', 'خلاصہ کارڈ اپنی زبان میں پڑھیں', 'Xulosa kartalarini oʻz tilingizda oʻqing'], '#m-recall']],
+  first: [['Sign in to this website', '이 홈페이지에 로그인하기', 'اس ویب سائٹ میں سائن ان کریں', 'Shu saytga kiring'], '#m-live'],
+  lms: [['Do Smart Attendance in LMS. This is the official attendance', 'LMS에서 스마트출석 하기. 이것이 공식 출석입니다', 'LMS میں Smart Attendance لگائیں۔ یہی سرکاری حاضری ہے', 'LMS da Smart Attendance dan oʻting. Bu rasmiy davomat'], 'https://lms.ikw.ac.kr/ilos/main/main_form.acl'],
+  cap: [['Turn on captions', '번역 자막 켜기', 'ترجمہ چلائیں', 'Subtitrni yoqing'], '#m-guide.captions'],
+  sig: [['Listen to the lecture and send a signal when you are lost', '강의를 듣고 이해가 안 되면 신호 보내기', 'لیکچر سنیں اور سمجھ نہ آئے تو اشارہ بھیجیں', 'Maʼruzani tinglang va tushunmasangiz signal yuboring'], '#m-live'],
+  quiz: [['Take the quiz', '퀴즈 풀기', 'کوئز حل کریں', 'Viktorinani yeching'], '#m-quiz'],
+  talk: [['Score each talk and write one sentence of evidence', '발표마다 점수와 근거 한 문장 쓰기', 'ہر پیشکش کو نمبر دیں اور ثبوت کا ایک جملہ لکھیں', 'Har bir taqdimotni baholang va bitta dalil jumla yozing'], '#m-review'],
+  after: [[['Say this week\u2019s ideas without notes, then open the cards', '이번 주 내용을 보지 않고 말해 본 뒤 카드 열기', 'اس ہفتے کی باتیں نوٹس کے بغیر دہرائیں، پھر کارڈ کھولیں', 'Hafta mavzularini qaramasdan aytib bering, keyin kartalarni oching'], '#m-recall']],
+  missed: [
+    [['Tell the professor why you were absent and give the documents', '교수에게 결석한 이유를 알리고 서류 내기', 'پروفیسر کو غیر حاضری کی وجہ بتائیں اور کاغذات دیں', 'Professorga nega kelmaganingizni ayting va hujjatlarni bering'], '#m-ask'],
+    [['Read the Read tab from top to bottom', '읽기 탭을 처음부터 끝까지 읽기', 'پڑھیں والا حصہ شروع سے آخر تک پڑھیں', 'Oʻqish boʻlimini boshidan oxirigacha oʻqing'], '@read'],
+    [['Answer the questions in Check yourself', '확인 문제 풀기', 'خود کو جانچیں والے سوالوں کے جواب دیں', 'Oʻzingizni tekshiring savollariga javob bering'], '@check'],
+    [['Ask your team what they decided and what to hand in', '조원에게 정한 일과 낼 것 물어보기', 'اپنی ٹیم سے پوچھیں کہ کیا طے ہوا اور کیا جمع کرانا ہے', 'Jamoangizdan nima qaror qilingani va nima topshirishni soʻrang'], '#m-teams'],
+    [['Send what you still do not understand, in your language', '그래도 모르는 것을 자기 언어로 질문하기', 'جو اب بھی سمجھ نہ آئے وہ اپنی زبان میں پوچھیں', 'Hali ham tushunmaganingizni oʻz tilingizda soʻrang'], '#m-ask']] };
+let tab = get('st', 'todo');
+function study(n) {
+  const el = $('study'), w = C.weeks[n - 1], s = STUDY[n], plan = PLAN[n] || [], has = go => plan.some(p => p.go === go), soon = `<p class="note">${two(S4.soon)}</p>`;
+  const during = [S4.lms, S4.first, ...(has('live') || n === 1 ? [S4.cap] : []), ...(plan.some(p => p.card !== undefined || p.go === 'live') ? [S4.sig] : []), ...(has('quiz') ? [S4.quiz] : []), ...(has('review') ? [S4.talk] : [])];
+  const it = x => Array.isArray(x) ? x : [x.t, '', x.m];
+  const list = (k, h, a) => `<h4>${two(h)}</h4><ul class="todo">${a.map(it).map(([t, go, m]) => { const id = `s${n}.${k}.${t[0].length}${t[0].replace(/\W/g, '').slice(0, 24)}`; return `<li><label><input type="checkbox" data-s="${esc(id)}"${get(id, '') ? ' checked' : ''}><span>${two(t)}${m ? ` <small>${two([`${m} min`, `${m}분`, `${m} منٹ`, `${m} daqiqa`])}</small>` : ''}</span></label>${go ? `<a ${go[0] === '@' ? `href="#" data-t="${go.slice(1)}"` : `href="${go}"${go[0] === '#' ? '' : ' target="_blank" rel="noopener noreferrer"'}`}>${two(['Open', '열기', 'کھولیں', 'Ochish'])}</a>` : ''}</li>`; }).join('')}</ul>`;
+  const file = (C.slides || {})[n] || [];
+  const body = {
+    todo: () => list('b', ['Before class', '수업 전', 'کلاس سے پہلے', 'Darsdan oldin'], s ? s.before : S4.before) + list('d', ['In class', '수업 중', 'کلاس کے دوران', 'Dars paytida'], during)
+      + list('a', ['After class', '수업 뒤', 'کلاس کے بعد', 'Darsdan keyin'], s ? s.after : S4.after) + `<p><b>${two(['Hand in', '제출물'])}</b> ${two(w.d)}</p>`
+      + `<details class="miss"><summary>${two(['Did you miss this class? Catch up in this order', '결석했나요? 이 순서로 따라잡으세요', 'کیا یہ کلاس رہ گئی؟ اس ترتیب سے پوری کریں', 'Darsni qoldirdingizmi? Shu tartibda yetib oling'])}</summary>${list('m', ['Catch up', '따라잡기', 'پیچھے رہ گیا کام', 'Yetib olish'], [...S4.missed.slice(0, 3), ...(s ? s.missed : []), ...S4.missed.slice(3)])}</details>`,
+    read: () => `<p class="files">${file.length ? file.map(([u, ch]) => `<a class="gl" href="${esc(u)}" download>${two([`English slides, chapter ${ch}`, `영어 PPT ${ch}장`, `انگریزی سلائیڈیں، باب ${ch}`, `Inglizcha slaydlar, ${ch}-bob`])}</a>`).join(' ') : `<span>${two(['Slides are not released yet.', 'PPT는 아직 공개 전입니다.', 'سلائیڈیں ابھی جاری نہیں ہوئیں۔', 'Slaydlar hali chiqarilmagan.'])}</span>`} <a class="gl" href="https://lms.ikw.ac.kr/ilos/main/main_form.acl" target="_blank" rel="noopener noreferrer">${two(['The same material on LMS', '같은 자료를 LMS에서 보기', 'یہی مواد LMS پر', 'Shu material LMS da'])}</a></p>`
+      + (s ? s.explain.map((e, i) => `<details${i ? '' : ' open'}><summary>${two(e.h)}</summary>${e.p.map(p => `<p>${two(p)}</p>`).join('')}</details>`).join('')
+      + s.read.map(r => `<p class="note">${two([`Textbook: chapter ${r.ch}${r.s.length ? `, sections ${r.s.join(', ')}` : ''}${r.n.length ? `. Slides ${r.n.join(', ')}` : ''}`, `교재 ${r.ch}장${r.s.length ? ` ${r.s.join(', ')}절` : ''}${r.n.length ? `, 슬라이드 ${r.n.join(', ')}` : ''}`, `کتاب: باب ${r.ch}${r.s.length ? `، حصے ${r.s.join('، ')}` : ''}${r.n.length ? `۔ سلائیڈیں ${r.n.join('، ')}` : ''}`, `Darslik: ${r.ch}-bob${r.s.length ? `, ${r.s.join(', ')}-boʻlimlar` : ''}${r.n.length ? `. Slaydlar ${r.n.join(', ')}` : ''}`])}${r.note ? ` ${two(r.note)}` : ''}</p>`).join('') : soon),
+    terms: () => s ? `<dl class="terms">${s.terms.map(([d, en, ko]) => `<dt><b lang="en" dir="ltr">${esc(en)}</b> <span lang="ko">${esc(ko)}</span></dt><dd>${two(d)}</dd>`).join('')}</dl>` : soon,
+    check: () => s ? `<p>${two(['Answer in your own words first. Then open the answer. This is not graded.', '먼저 자기 말로 답한 뒤 답을 열어 보세요. 채점하지 않습니다.', 'پہلے اپنے الفاظ میں جواب دیں، پھر جواب کھولیں۔ اس کے نمبر نہیں ہیں۔', 'Avval oʻz soʻzingiz bilan javob bering, keyin javobni oching. Bu baholanmaydi.'])}</p>` + s.checks.map(([q, a]) => `<details><summary>${two(q)}</summary><p>${two(a)}</p></details>`).join('') : soon };
+  el.innerHTML = `<h3>${two([`Study week ${n} on your own`, `${n}주차 혼자 공부하기`, `ہفتہ ${n} خود پڑھیں`, `${n}-haftani mustaqil oʻrganing`])}</h3>`
+    + (s ? `<p>${two([`About ${s.min} minutes. After this week you can:`, `약 ${s.min}분. 이번 주를 마치면 할 수 있는 것:`, `تقریباً ${s.min} منٹ۔ اس ہفتے کے بعد آپ یہ کر سکیں گے:`, `Taxminan ${s.min} daqiqa. Shu haftadan keyin siz:`])}</p><ul class="goals">${s.goals.map(g => `<li>${two(g)}</li>`).join('')}</ul>` : '')
+    + `<div class="stabs" role="group">${S4.tabs.map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === tab}">${two(t)}</button>`).join('')}</div><div class="sbody">${(body[tab] || body.todo)()}</div>` + (s?.next ? `<p class="note">${two(s.next)}</p>` : '');
+  el.onclick = e => { const b = e.target.closest('[data-t]'); if (b) { e.preventDefault(); put('st', tab = b.dataset.t); study(n); } };
+  el.onchange = e => { if (e.target.dataset.s) put(e.target.dataset.s, e.target.checked ? '1' : ''); };
+}
+// 주소 #m-route.3 처럼 주차를 적으면 그 주차를 보여 줌
+const weekAt = () => { const m = location.hash.match(/^#m-route\.(\d+)$/); if (m && C.weeks[m[1] - 1]) { show(picked = +m[1]); setTimeout(() => $('study').scrollIntoView({ block: 'start' }), 80); } };
+addEventListener('hashchange', weekAt);
 function show(n) {
   const w = C.weeks[n - 1];
   document.querySelectorAll('#map button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === n));
@@ -75,15 +119,17 @@ function show(n) {
     <h2>${two(w.t)}</h2>${when}<ul>${w.c.map(x => `<li>${two(x)}</li>`).join('')}</ul>
     <dl><dt>${two(['In class', '학생 활동'])}</dt><dd>${two(w.s)}</dd><dt>${two(['Hand in', '제출물'])}</dt><dd>${two(w.d)}</dd>
     ${w.ch ? `<dt>${two(['Textbook', '교재'])}</dt><dd>${two([`Chapter ${w.ch.replace('A', 'Appendix A')}`, `${w.ch.replace(', A', '')}장${w.ch.includes('A') ? ', 부록 A' : ''}`,
-      `باب ${w.ch.replace(', A', '').replace(', ', '، ')}${w.ch.includes('A') ? '، ضمیمہ A' : ''}`, `${w.ch.replace(', A', '')}-bob${w.ch.includes('A') ? ', A ilova' : ''}`])}</dd>` : ''}</dl>`;
+      `باب ${w.ch.replace(', A', '').replace(', ', '، ')}${w.ch.includes('A') ? '، ضمیمہ A' : ''}`, `${w.ch.replace(', A', '')}-bob${w.ch.includes('A') ? ', A ilova' : ''}`])}</dd>` : ''}</dl><a class="gl own" href="#m-route.${n}">${two(['Study this week on your own', '이 주차 혼자 공부하기', 'یہ ہفتہ خود پڑھیں', 'Shu haftani mustaqil oʻrganing'])}</a>`;
+  study(n);
 }
 setSchedule({ ...base, weeks: Object.fromEntries(C.weeks.map((_, i) => [i + 1, plus(base.first, 7 * i)])) });
 // 교수 화면에서 저장한 일정이 있으면 그것으로 바꿈
+weekAt();
 fetch('https://firestore.googleapis.com/v1/projects/network-security-2027/databases/(default)/documents/public/schedule').then(r => r.ok ? r.json() : null).then(d => { if (d && ['localhost', '127.0.0.1'].indexOf(location.hostname) < 0) setSchedule(JSON.parse(d.fields.json.stringValue)); }).catch(() => {});
 
 $('links').innerHTML = C.links.map(l => {
   const ok = /^(https:\/\/|#m-)/.test(l.url), body = `<b>${two(l.name)}</b><span>${two(l.note)}</span>`;
-  return ok ? `<a href="${esc(l.url)}">${body}<i>${two(['Open', '열기'])}${l.url.startsWith('#m-') ? ` (${two(['Sign-in needed', '로그인 필요'])})` : ''}</i></a>` : `<div>${body}<i>${two(['Not open yet', '아직 열리지 않음'])}</i></div>`;
+  return ok ? `<a href="${esc(l.url)}">${body}<i>${two(['Open', '열기'])}${l.url.startsWith('#m-') && l.url !== '#m-route' ? ` (${two(['Sign-in needed', '로그인 필요'])})` : ''}</i></a>` : `<div>${body}<i>${two(['Not open yet', '아직 열리지 않음'])}</i></div>`;
 }).join('');
 $('notices').innerHTML = C.notices.map(n => `<li>${two(n)}</li>`).join('');
 $('grades').innerHTML = C.grades.map(g => `<div><b>${g.p}</b><div><strong>${two(g.n)}</strong><span>${two(g.d)}</span><i style="width:${g.p / 40 * 100}%"></i></div></div>`).join('');

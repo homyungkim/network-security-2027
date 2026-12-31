@@ -4,10 +4,10 @@
 const PLAN = {
 1: [
   {"min":10,"go":"guide.course","t":["Welcome and course guide","환영과 과목 소개","خوش آمدید اور کورس کا تعارف","Xush kelibsiz va kurs bilan tanishuv"],"note":"번역기 QR을 화면에 띄워 입장시킨다. 이 수업에서 배우는 것과 오늘 할 일을 소개한다."},
-  {"min":15,"go":"guide.account","t":["School account and LMS","학교 계정과 LMS 접속","یونیورسٹی اکاؤنٹ اور LMS","Universitet hisobi va LMS"],"note":"LMS 접속 순서를 한 단계씩 보여 주고 함께 로그인한다. 접속하지 못한 학생의 이름과 이유를 적어 수업 뒤 처리한다."},
+  {"min":15,"go":"guide.account","t":["School account and LMS","학교 계정과 LMS 접속","یونیورسٹی اکاؤنٹ اور LMS","Universitet hisobi va LMS"],"note":"LMS(https://lms.ikw.ac.kr/ilos/main/main_form.acl)를 열고 접속 순서를 한 단계씩 함께 한다. 로그인한 학생은 LMS 스마트 출석까지 해 본다. 접속하지 못한 학생의 이름과 이유를 적어 수업 뒤 처리한다."},
   {"min":15,"go":"","t":["Join the class page","홈페이지 로그인과 등록","کلاس کے صفحے میں شامل ہوں","Dars sahifasiga qoʻshilish"],"note":"QR로 주소를 보여 주고 등록 요청을 승인한다. 조는 2주차에 바로잡는다."},
   {"min":10,"go":"guide.captions","t":["Turn on live captions","번역 자막 켜기","براہ راست ترجمہ چلائیں","Jonli subtitrni yoqish"],"note":"학생을 홈페이지의 번역 패널로 옮기고 29명이 모두 접속했는지 확인한다."},
-  {"min":10,"go":"guide.class","t":["How a class works, and attendance","수업 한 회의 진행과 출석","کلاس کیسے چلتی ہے، اور حاضری","Dars qanday oʻtadi va davomat"],"note":"3시간이 어떤 순서로 진행되는지와 출석 방법을 보여 준다."},
+  {"min":10,"go":"guide.class","t":["How a class works, and attendance","수업 한 회의 진행과 출석","کلاس کیسے چلتی ہے، اور حاضری","Dars qanday oʻtadi va davomat"],"note":"먼저 \"6주 이상 결석하면 성적과 관계없이 F\"를 화면에 크게 띄우고, 학교 규정임을 영어로 두 번 말한다. 3시간이 어떤 순서로 진행되는지 보여 준다. 공식 출석은 LMS 스마트 출석이고 홈페이지 출석은 확인용임을 알린다. 과제는 홈페이지나 교수 이메일로 내고, 공결 출석 인정 서류는 교수에게 직접 낸다고 안내한다."},
   {"min":10,"go":"quiz","t":["Practice","화면 연습","مشق","Mashq"],"note":"연습 문항 1개를 열고 강의 따라가기를 한 번 넘겨 본다. 점수에 넣지 않는다."},
   {"min":10,"go":"guide.grading","t":["Grading and stand-in rules","평가와 대리 발표 규칙","نمبر اور متبادل مقرر کے قواعد","Baholash va oʻrnini bosuvchi notiq qoidalari"],"note":"평가 비율은 초안임을 밝히고, 점수가 매겨지는 활동과 대리 발표 규칙을 설명한다."},
   {"min":10,"go":"guide.team","t":["Teamwork and the paper","조 활동과 논문","ٹیم کا کام اور مقالہ","Jamoa ishi va maqola"],"note":"조마다 논문 1편을 쓰는 과정과 역할 세 가지를 보여 준다. 조는 2주차에 발표한다."},
@@ -18,7 +18,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"2주차까지 할 일 두 가지(1장 읽기, 접속이 안 된 계정 해결)를 알린다."}
 ],
 2: [
-  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"1장 읽기 자료(네트워크 계층과 신뢰 경계)에서 1문항을 연다. 읽어 오지 않은 학생이 많으면 요약 카드로 2분 안에 정리한다."},
+  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 1장 읽기 자료(네트워크 계층과 신뢰 경계)에서 1문항을 연다. 읽어 오지 않은 학생이 많으면 요약 카드로 2분 안에 정리한다."},
   {"min":11,"go":"live","t":["ARP, VLAN and DHCP attacks, IPv6 RA spoofing, TCP session attacks","ARP·VLAN·DHCP 공격, IPv6 RA 스푸핑, TCP 세션 공격","ARP، VLAN اور DHCP حملے، IPv6 RA اسپوفنگ، TCP سیشن پر حملے","ARP, VLAN va DHCP hujumlari, IPv6 RA spufing, TCP seans hujumlari"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"2장 PPT 3, 6, 8, 15, 22"},
   {"min":11,"go":"live","t":["DNS attacks and DDoS","DNS 공격과 DDoS","DNS حملے اور DDoS","DNS hujumlari va DDoS"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"2장 PPT 36, 38, 44, 47"},
   {"min":11,"go":"live","t":["BGP hijacking and RPKI","BGP 하이재킹과 RPKI","BGP ہائی جیکنگ اور RPKI","BGP marshrutini egallab olish va RPKI"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"2장 PPT 61, 63, 64, 70"},
@@ -34,7 +34,7 @@ const PLAN = {
   {"min":6,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"A그룹 첫 발표 순서와 24시간 전 제출을 알린다."}
 ],
 3: [
-  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"교수가 준비한 1문항을 연다. 지난주 핵심을 묻는다."},
+  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 교수가 준비한 1문항을 연다. 지난주 핵심을 묻는다."},
   {"min":11,"go":"live","t":["Symmetric and authenticated encryption, hashes and MACs","대칭 암호와 인증 암호, 해시와 MAC","سمیٹرک اور تصدیق شدہ انکرپشن، ہیش اور MAC","Simmetrik va autentifikatsiyali shifrlash, xesh va MAC"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"3장 PPT 8, 10, 11, 17"},
   {"min":11,"go":"live","t":["Public-key cryptography and key exchange","공개키 암호와 키 교환","پبلک کی کرپٹوگرافی اور کلید کا تبادلہ","Ochiq kalitli kriptografiya va kalit almashish"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"3장 PPT 24, 28, 30, 32, 33"},
   {"min":11,"go":"live","t":["PKI, certificate lifetimes, post-quantum cryptography","PKI와 인증서 수명 관리, 포스트양자 암호","PKI، سرٹیفکیٹ کی میعاد، پوسٹ کوانٹم کرپٹوگرافی","PKI, sertifikat amal qilish muddati, postkvant kriptografiya"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"3장 PPT 38, 40, 49, 50"},
@@ -50,7 +50,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 4: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"3주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":3},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 3주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":3},
   {"min":11,"go":"live","t":["IPsec, IKEv2, WireGuard","IPsec, IKEv2, WireGuard","IPsec، IKEv2، WireGuard","IPsec, IKEv2, WireGuard"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"4장 PPT 4, 7, 10, 13"},
   {"min":11,"go":"live","t":["TLS 1.3 handshake, QUIC and HTTP/3","TLS 1.3 핸드셰이크, QUIC과 HTTP/3","TLS 1.3 ہینڈ شیک، QUIC اور HTTP/3","TLS 1.3 qoʻl siqishuvi (handshake), QUIC va HTTP/3"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"4장 PPT 19, 20, 21, 25, 33"},
   {"min":11,"go":"live","t":["DNS security and email security","DNS 보안과 이메일 보안","DNS سیکیورٹی اور ای میل سیکیورٹی","DNS xavfsizligi va elektron pochta xavfsizligi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"4장 PPT 40, 43, 45, 50, 58"},
@@ -65,7 +65,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 5: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"4주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":4},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 4주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":4},
   {"min":11,"go":"live","t":["From firewalls to next-generation firewalls","방화벽의 진화와 차세대 방화벽","فائر وال سے نیکسٹ جنریشن فائر وال تک","Fayrvoldan yangi avlod fayrvoligacha"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"5장 PPT 4, 5, 10, 18"},
   {"min":11,"go":"live","t":["Signature-based and behaviour-based detection","시그니처 기반 탐지와 행위 기반 탐지","سگنیچر اور رویے کی بنیاد پر پتا لگانا","Signatura va xatti-harakat asosida aniqlash"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"5장 PPT 23, 31, 34"},
   {"min":11,"go":"live","t":["Encrypted traffic analysis, false positives and false negatives","암호화 트래픽 분석, 오탐과 미탐","انکرپٹڈ ٹریفک کا تجزیہ، فالس پازیٹو اور فالس نیگیٹو","Shifrlangan trafik tahlili, soxta ijobiy va soxta salbiy natijalar"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"5장 PPT 39, 40, 47, 57, 63"},
@@ -81,7 +81,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 6: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"5주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":5},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 5주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":5},
   {"min":11,"go":"live","t":["How attackers and defenders use AI","공격자와 방어자의 AI 활용","حملہ آور اور دفاع کرنے والے AI کیسے استعمال کرتے ہیں","Hujumchilar va himoyachilar AI-dan qanday foydalanadi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"10장 PPT 5, 10, 18, 22"},
   {"min":11,"go":"live","t":["Limits of ML detection: data bias, concept drift, adversarial evasion","ML 탐지 모델의 한계: 데이터 편향, 개념 드리프트, 적대적 우회","ML ڈیٹیکشن کی حدود: ڈیٹا کا تعصب، کانسیپٹ ڈرفٹ، مخالفانہ چکما (adversarial evasion)","ML aniqlash chegaralari: ma’lumotlar ogʻishi, concept drift, adversarial chetlab oʻtish"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"10장 PPT 23, 24, 26, 35, 37, 39"},
   {"min":11,"go":"live","t":["LLM and AI-agent traffic and its control","LLM·AI 에이전트 트래픽과 통제","LLM اور AI ایجنٹ کی ٹریفک اور اس کا کنٹرول","LLM va AI-agent trafigi hamda uni nazorat qilish"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"10장 PPT 31, 48, 54, 59"},
@@ -96,7 +96,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 7: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"6주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":6},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 6주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":6},
   {"min":11,"go":"live","t":["Limits of perimeter security; components in NIST SP 800-207","경계 보안의 한계와 NIST SP 800-207 구성 요소","حدود پر مبنی سیکیورٹی کی کمزوریاں، NIST SP 800-207 کے اجزا","Perimetr xavfsizligining chegaralari; NIST SP 800-207 tarkibiy qismlari"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"7장 PPT 5, 7, 10, 12"},
   {"min":11,"go":"live","t":["Identity: SSO, RBAC and ABAC, phishing-resistant MFA","신원과 인증: SSO, RBAC·ABAC, 피싱 저항 MFA","شناخت: SSO، RBAC اور ABAC، فشنگ سے محفوظ MFA","Identifikatsiya: SSO, RBAC va ABAC, fishingga chidamli MFA"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"7장 PPT 25, 30, 33, 35"},
   {"min":11,"go":"live","t":["ZTNA, microsegmentation, SASE","ZTNA, 마이크로세그먼테이션, SASE","ZTNA، مائیکرو سیگمنٹیشن، SASE","ZTNA, mikrosegmentatsiya, SASE"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다. 마지막에 10장 62번(AI 에이전트의 권한 경계)을 한 장 보여 준다.","card":2,"slides":"7장 PPT 40, 42, 46, 51, 64"},
@@ -109,7 +109,7 @@ const PLAN = {
   {"min":5,"go":"changes","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"다음 주 중간고사 순서와 구술 질문 목록을 알린다."}
 ],
 8: [
-  {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"발표 순서와 구술 방법을 알린다."},
+  {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"LMS 스마트 출석을 연다. 발표 순서와 구술 방법을 알린다."},
   {"min":15,"go":"","t":["Team 1: talk and oral","1조 발표와 구술","ٹیم 1: پیشکش اور زبانی امتحان","1-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":1,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":15,"go":"","t":["Team 2: talk and oral","2조 발표와 구술","ٹیم 2: پیشکش اور زبانی امتحان","2-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":2,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":15,"go":"","t":["Team 3: talk and oral","3조 발표와 구술","ٹیم 3: پیشکش اور زبانی امتحان","3-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":3,"parts":"발표 6분, 구술 6분, 채점 3분"},
@@ -123,7 +123,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리","اختتام","Yakun"],"note":"공통으로 나온 문제를 알린다."}
 ],
 9: [
-  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"교수가 준비한 1문항을 연다. 중간고사 초안에서 많이 나온 실수를 묻는다."},
+  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 교수가 준비한 1문항을 연다. 중간고사 초안에서 많이 나온 실수를 묻는다."},
   {"min":11,"go":"live","t":["Wi-Fi security from WPA2 weaknesses to WPA3","Wi-Fi 보안: WPA2 취약점에서 WPA3까지","Wi-Fi سیکیورٹی: WPA2 کی کمزوریوں سے WPA3 تک","Wi-Fi xavfsizligi: WPA2 zaifliklaridan WPA3 gacha"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"6장 PPT 4, 7, 10, 11"},
   {"min":11,"go":"live","t":["Enterprise wireless and 802.1X","기업 무선망과 802.1X","ادارہ جاتی وائرلیس اور 802.1X","Korporativ simsiz tarmoq va 802.1X"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"6장 PPT 16, 17, 18, 20"},
   {"min":11,"go":"live","t":["5G core structure and signalling attacks","5G 코어 구조와 시그널링 공격","5G کور کی ساخت اور سگنلنگ حملے","5G yadrosi tuzilishi va signalizatsiya hujumlari"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"6장 PPT 26, 30, 39, 43, 45"},
@@ -139,7 +139,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 10: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"9주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":9},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 9주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":9},
   {"min":11,"go":"live","t":["Cloud network structure and common misconfigurations","클라우드 네트워크 구조와 자주 보는 오설정","کلاؤڈ نیٹ ورک کی ساخت اور عام غلط ترتیبات","Bulut tarmogʻi tuzilishi va keng tarqalgan sozlash xatolari"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"8장 PPT 7, 10, 17, 22, 59"},
   {"min":11,"go":"live","t":["Kubernetes NetworkPolicy, service mesh and mTLS","쿠버네티스 NetworkPolicy, 서비스 메시와 mTLS","Kubernetes NetworkPolicy، سروس میش اور mTLS","Kubernetes NetworkPolicy, service mesh va mTLS"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"8장 PPT 30, 31, 32, 33, 41"},
   {"min":11,"go":"live","t":["eBPF-based security; the idea of SDN","eBPF 기반 네트워크 보안, SDN 개념","eBPF پر مبنی سیکیورٹی، SDN کا تصور","eBPF asosidagi xavfsizlik; SDN tushunchasi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"8장 PPT 45, 46, 49, 53"},
@@ -154,7 +154,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 11: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"10주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":10},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 10주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":10},
   {"min":11,"go":"live","t":["Why VPNs and firewalls become the way in","VPN·방화벽이 침투 경로가 되는 이유","VPN اور فائر وال حملے کا راستہ کیوں بنتے ہیں","Nega VPN va fayrvollar kirish yoʻliga aylanadi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"9장 PPT 4, 6, 10, 14"},
   {"min":11,"go":"live","t":["Lateral movement and hidden C2 traffic","내부 확산과 C2 통신 은닉","نیٹ ورک کے اندر پھیلاؤ اور چھپی ہوئی C2 ٹریفک","Tarmoq ichida tarqalish va yashirin C2 trafigi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"9장 PPT 17, 19, 21, 23, 36"},
   {"min":11,"go":"live","t":["Supply-chain intrusion and threat intelligence","공급망 침투와 위협 인텔리전스","سپلائی چین میں دراندازی اور تھریٹ انٹیلیجنس","Ta’minot zanjiri orqali bosqin va tahdid razvedkasi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"9장 PPT 48, 52, 53, 61, 65"},
@@ -170,7 +170,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 12: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"11주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":11},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 11주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":11},
   {"min":11,"go":"live","t":["IT versus OT, the Purdue model, IEC 62443","IT와 OT의 차이, Purdue 모델과 IEC 62443","IT اور OT کا فرق، Purdue ماڈل، IEC 62443","IT va OT farqi, Purdue modeli, IEC 62443"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"11장 PPT 4, 5, 11, 13, 23"},
   {"min":11,"go":"live","t":["Weak points of industrial protocols; robot networks","산업 프로토콜의 약점과 로봇 네트워크","صنعتی پروٹوکول کی کمزوریاں، روبوٹ نیٹ ورک","Sanoat protokollarining zaif tomonlari; robot tarmoqlari"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"11장 PPT 26, 29, 50, 65, 67"},
   {"min":11,"go":"live","t":["Shared security design for power, medical and building networks","전력·의료·빌딩망의 공통 보안 설계","بجلی، طبی اور عمارتی نیٹ ورکس کے لیے مشترکہ سیکیورٹی ڈیزائن","Energetika, tibbiyot va bino tarmoqlari uchun umumiy xavfsizlik dizayni"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"12장 PPT 14, 35, 51, 59, 61"},
@@ -185,7 +185,7 @@ const PLAN = {
   {"min":5,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"동료평가를 닫는다. 다음 주 할 일 한 가지를 화면에 띄운다.","act":"closeReviews"}
 ],
 13: [
-  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"12주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":12},
+  {"min":5,"go":"quiz","t":["Opening question","지난주 문항으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 12주차 발표 조가 낸 퀴즈 가운데 고른 1문항을 연다. 2분 받고 마감한 뒤 왜 틀리는지 설명한다.","from":12},
   {"min":16,"go":"live","t":["ADS-B, GNSS spoofing, drone links","ADS-B, GNSS 스푸핑, 드론 통신 보안","ADS-B، GNSS اسپوفنگ، ڈرون کا رابطہ","ADS-B, GNSS spufing, dron aloqasi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"13장 PPT 5, 9, 10, 13, 18, 25, 29"},
   {"min":17,"go":"live","t":["In-vehicle networks and V2X, ship and rail communication","차량 내부망과 V2X, 선박·철도 통신","گاڑی کے اندرونی نیٹ ورک اور V2X، بحری جہاز اور ریل کا مواصلاتی نظام","Avtomobil ichki tarmoqlari va V2X, kema va temir yoʻl aloqasi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"14장 PPT 4, 8, 20, 21, 43, 45, 65"},
   {"min":2,"go":"live","t":["One-minute explain-back","1분 다시 설명하기","ایک منٹ میں دوبارہ سمجھائیں","Bir daqiqada qayta tushuntirish"],"note":"학생 1명을 지목한다. 통역 오류가 드러나면 바로잡는다.","q":["Aircraft, ships and cars send unsigned messages. How can a receiver check them?","항공기, 선박, 자동차가 서명 없는 메시지를 보낸다. 받는 쪽은 무엇으로 확인할 수 있나?","ہوائی جہاز، بحری جہاز اور گاڑیاں بغیر دستخط کے پیغام بھیجتی ہیں۔ وصول کنندہ انہیں کیسے جانچے؟","Samolyot, kema va avtomobillar imzosiz xabar yuboradi. Qabul qiluvchi ularni qanday tekshiradi?"],"act":"stop"},
@@ -197,7 +197,7 @@ const PLAN = {
   {"min":5,"go":"changes","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"다음 주 투고 준비 기준과 개인 구술 질문 목록을 알린다."}
 ],
 14: [
-  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"교수가 준비한 1문항을 연다. 13주차 핵심을 묻는다."},
+  {"min":5,"go":"quiz","t":["Opening question","지난 내용으로 열기","ابتدائی سوال","Boshlangʻich savol"],"note":"LMS 스마트 출석을 연다. 교수가 준비한 1문항을 연다. 13주차 핵심을 묻는다."},
   {"min":11,"go":"live","t":["SOC structure, SIEM and SOAR, network forensics","SOC 구조와 SIEM·SOAR, 네트워크 포렌식","SOC کی ساخت، SIEM اور SOAR، نیٹ ورک فرانزکس","SOC tuzilishi, SIEM va SOAR, tarmoq kriminalistikasi"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":0,"slides":"15장 PPT 5, 10, 13, 15, 18"},
   {"min":11,"go":"live","t":["Incident response steps and governance","침해 대응 절차와 거버넌스","واقعے پر ردِعمل کے مراحل اور گورننس","Hodisalarga javob berish bosqichlari va boshqaruv"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":1,"slides":"15장 PPT 28, 31, 33, 42, 51"},
   {"min":11,"go":"live","t":["Review of all theory","전체 이론 정리","تمام نظریے کا اعادہ","Barcha nazariyani takrorlash"],"note":"영어 PPT의 고른 장만 설명한다. 끝나기 1분 전에 이해도 신호를 확인하고, '다시 설명'이 6명 이상이면 비유나 그림으로 한 번 더 설명한다.","card":2,"slides":"15장 PPT 60, 67, 70"},
@@ -209,7 +209,7 @@ const PLAN = {
   {"min":10,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"15주차 발표 순서와 구술 방법을 알린다."}
 ],
 15: [
-  {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"발표 순서와 구술 방법을 알린다."},
+  {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"LMS 스마트 출석을 연다. 발표 순서와 구술 방법을 알린다."},
   {"min":15,"go":"","t":["Team 1: talk and oral","1조 발표와 구술","ٹیم 1: پیشکش اور زبانی امتحان","1-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":1,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":15,"go":"","t":["Team 2: talk and oral","2조 발표와 구술","ٹیم 2: پیشکش اور زبانی امتحان","2-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":2,"parts":"발표 6분, 구술 6분, 채점 3분"},
   {"min":15,"go":"","t":["Team 3: talk and oral","3조 발표와 구술","ٹیم 3: پیشکش اور زبانی امتحان","3-jamoa: taqdimot va ogʻzaki imtihon"],"note":"발표 6분, 개인 구술 6분, 채점·교대 3분. 구술은 미리 알린 질문 목록에서 영어로 띄워 한 사람에 1문항을 묻는다.","team":3,"parts":"발표 6분, 구술 6분, 채점 3분"},

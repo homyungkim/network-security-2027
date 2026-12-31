@@ -121,10 +121,10 @@ function start() {
       if (u !== user) return;
       watch(D('members', u.uid), s => {
         const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name + m.sid : 'new';
-        if (k === state) return; state = k;
+        if (k === state) return absent(m); state = k;
         // 승인, 조 변경, 취소로 화면을 다시 그리기 전에 앞 화면의 알림과 타이머를 멈춤 (맨 앞 하나는 이 알림)
         stops.splice(1).forEach(f => f()); ticks.forEach(clearInterval); ticks = [];
-        !m ? join() : m.status === 'ok' ? student(m) : waiting(m);
+        !m ? join() : m.status === 'ok' ? (student(m), absent(m)) : waiting(m);
       });
     } catch (e) { lost(e); }
   });
@@ -164,13 +164,22 @@ function start() {
     $('again').onclick = () => join(m);
   }
 
+  // 결석 경고: 교수 화면이 열릴 때 센 결석 주 수(members.absent)를 본인에게만 보여 줌. 6주부터 F(대학원 학칙: 3분의 1 초과 결석)
+  function absent(m) {
+    if (!$('absline')) return; const n = m?.absent || 0;
+    const w = n >= 6 ? two([`You have missed ${n} weeks. 6 or more means an F, whatever your scores. Talk to the professor now.`, `${n}주 결석했습니다. 6주부터는 성적과 상관없이 F입니다. 지금 교수에게 연락하세요.`, `آپ ${n} ہفتے غیر حاضر رہے ہیں۔ 6 یا زیادہ کا مطلب F ہے، چاہے نمبر کچھ بھی ہوں۔ ابھی پروفیسر سے بات کریں۔`, `Siz ${n} hafta qoldirdingiz. 6 yoki undan koʻp boʻlsa, ballaringizdan qatʼi nazar F qoʻyiladi. Hozir professor bilan gaplashing.`])
+      : n === 5 ? two(['Last warning: you have missed 5 weeks. One more absence means an F, whatever your scores.', '마지막 경고: 5주 결석했습니다. 한 번 더 빠지면 성적과 상관없이 F입니다.', 'آخری تنبیہ: آپ 5 ہفتے غیر حاضر رہے ہیں۔ ایک اور غیر حاضری کا مطلب F ہے، چاہے نمبر کچھ بھی ہوں۔', 'Oxirgi ogohlantirish: siz 5 hafta qoldirdingiz. Yana bitta qoldirsangiz, ballaringizdan qatʼi nazar F qoʻyiladi.'])
+      : two([`Weeks missed: ${n}. Missing 6 or more weeks means an F, whatever your scores.`, `결석 ${n}주. 6주 이상 결석하면 성적과 상관없이 F입니다.`, `غیر حاضر ہفتے: ${n}۔ 6 یا زیادہ ہفتے غیر حاضری کا مطلب F ہے، چاہے نمبر کچھ بھی ہوں۔`, `Qoldirilgan haftalar: ${n}. 6 yoki undan koʻp hafta qoldirilsa, ballardan qatʼi nazar F qoʻyiladi.`]);
+    const h = `<b>${w}</b> ${T('This count is from this website and is for checking only. The official record is in LMS.', '이 숫자는 이 홈페이지의 확인용 기록입니다. 공식 기록은 LMS에 있습니다.')}`;
+    $('absline').innerHTML = n < 3 ? h : ''; $('absbar').hidden = n < 3; $('absbar').className = n >= 5 ? 'last' : ''; $('absbar').innerHTML = n < 3 ? '' : h;
+  }
   /* ---------- 학생 ---------- */
   function student(m) {
     const cw = COURSE.currentWeek || 1;
-    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div><p><button type="button" id="resync">${T('Update this screen', '지금 단계로 맞추기')}</button></p></section>
+    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><p id="absline"></p><div id="live" aria-live="polite"></div><p><button type="button" id="resync">${T('Update this screen', '지금 단계로 맞추기')}</button></p></section>
     <section class="band" data-k="teams"><h2>${T('Teams and members', '조 편성')}</h2><div id="tms"></div></section>
     <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div><button type="button" id="older" hidden>${T('Show older quizzes', '지난 퀴즈 모두 보기')}</button></section>
-    <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p>
+    <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p><p id="mailto" hidden></p>
       <form id="sf" class="form"><label for="sw">${T('Week', '주차')}${sel('sw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), cw)}</label><label for="su">${T('Link (https)', '링크 (https)')}<input id="su" type="url" pattern="https://.+" maxlength="500" required dir="ltr"></label>
       <label for="sn">${T('Note (optional)', '메모 (선택)')}<input id="sn" maxlength="1000"></label><button class="go">${T('Hand in', '제출')}</button></form><div id="subs"></div></section>
     <section class="band" data-k="review"><h2>${T('Peer review', '동료평가')}</h2><div id="rev"></div></section>
@@ -185,7 +194,7 @@ function start() {
     <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
-    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="attbar" hidden></div><div id="trbar" hidden></div>');
+    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="absbar" role="status" hidden></div><div id="attbar" hidden></div><div id="trbar" hidden></div>');
     const keyOf = n => n?.on ? `${n.week}-${n.step}` : 'off';
     // 번역기 자막 패널. 링크에는 비밀번호가 들어 있으므로 승인된 학생에게만, 주소 글자 없이 보여 줌.
     // iframe은 한 번만 만들고 옮기지 않음(다시 불러오면 학생이 입장을 또 눌러야 함). 접을 때는 가리기만 함
@@ -206,6 +215,7 @@ function start() {
     $('trsz').onclick = e => { const b = e.target.closest('[data-sz]'); if (b) { hand = { k: keyOf(step0), size: b.dataset.sz }; drawTr(true); } };
     const blur = () => setTimeout(() => { if ($('trbar')) drawTr(); }, 300); document.addEventListener('focusout', blur); stops.push(() => document.removeEventListener('focusout', blur));
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
+    F.getDoc(D('settings', 'contact')).then(s => { const m = s.data()?.mail; if (m) { $('mailto').innerHTML = `${T('You can also send your work to the professor by e-mail:', '교수 이메일로 내도 됩니다:')} <a dir="ltr" href="mailto:${esc(m)}">${esc(m)}</a>`; $('mailto').hidden = false; } }).catch(console.error);
     attend();
     let seen = '';
     const showNow = n => { const p = n?.on && plan(n.week)[n.step]; seen = keyOf(n); step0 = n; drawTr(); $('now').hidden = !p;
@@ -300,7 +310,7 @@ function start() {
       try {
         if (!done[w]) { const s = await F.getDoc(D('attendance', `w${w}_${user.uid}`)); if (s.exists()) done[w] = s.data(); }
         if (!done[w] && !cfg.codeOn && document.visibilityState === 'visible') { await mark(w); done[w] = { at: F.Timestamp.now() }; }
-        if (done[w]) bar('ok' + w, `<b>${T('Attendance recorded', '출석이 기록되었습니다')}</b> ${wk(w)}, <span dir="ltr">${when(done[w].at)}</span>`);
+        if (done[w]) bar('ok' + w, `<b>${T('Attendance recorded', '출석이 기록되었습니다')}</b> ${wk(w)}, <span dir="ltr">${when(done[w].at)}</span> ${T('For checking only. Official attendance is LMS Smart Attendance.', '확인용입니다. 공식 출석은 LMS 스마트출석입니다.')}`);
         else if (cfg.codeOn) { bar('code' + w, `<form id="af"><label for="ac"><b>${T('Attendance: type the number on the classroom screen', '출석: 교실 화면의 번호를 넣으세요')}</b><input id="ac" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" dir="ltr" required></label><button class="go">${T('Send', '보내기')}</button></form>`);
           $('af').onsubmit = async ev => { ev.preventDefault(); const b = ev.submitter; b.disabled = true;
             try { await mark(w, $('ac').value.trim()); done[w] = { at: F.Timestamp.now() }; check(); } catch (x) { console.error(x); x.code === 'permission-denied' ? say('The number is not right.', '번호가 맞지 않습니다.', 1) : say('Not saved. Check your connection and try again.', '저장하지 못했습니다. 연결을 확인하고 다시 해 주세요.', 1); } finally { b.disabled = false; } }; }
@@ -391,14 +401,14 @@ function start() {
     <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button></div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다.</p><form id="tf" class="form"><label for="tu">오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note" id="ts"></p><p class="note">번역기가 끊기면 1분까지 기다리고, 돌아오지 않으면 요약 카드와 영어 PPT로 계속하세요. 쉬는 시간에 다시 켜서 새 링크를 넣으면 학생 화면의 자막이 새 주소로 바뀝니다.</p><div class="opts"><button>학생 화면에 자막 넣기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
     <section class="band" lang="ko" data-k="sched"><h2>수업 일정</h2><div id="st"></div><form id="ap" class="form"><div class="scores"><label for="a0">첫 수업일<input id="a0" type="date" required></label><label for="a4">요일${sel('a4', ['일', '월', '화', '수', '목', '금', '토'].map((n, i) => [i, n + '요일']), 2)}</label><label for="a1">시작<input id="a1" type="time" required></label><label for="a2">끝<input id="a2" type="time" required></label></div><label for="a5">강의실<input id="a5" maxlength="60" placeholder="제2호관 322"></label><label for="a3">지각 기준: 시작하고 몇 분 뒤부터<input id="a3" type="number" min="0" max="180" value="10" required></label>
       <h3>주차별 날짜</h3><p class="note">첫 수업일이나 요일을 바꾸면 15주가 모두 다시 채워집니다. 휴강이나 보강이 있는 주는 그 뒤에 날짜만 따로 고치세요. 비우면 그 주는 출석을 받지 않습니다.</p><div class="dates">${COURSE.weeks.map((_, i) => `<label for="d${i + 1}"><span>${i + 1}주차 <small id="dw${i + 1}"></small></span><input id="d${i + 1}" type="date"></label>`).join('')}</div><button class="go">일정 저장</button></form><p class="note">수업 시작 15분 전부터 끝날 때까지 들어온 학생이 자동으로 출석 처리됩니다. 일정을 고쳐도 이미 기록된 출석과 지각은 바뀌지 않습니다.</p></section>
-    <section class="band" lang="ko" data-k="att"><h2>출석부</h2><div id="ab"></div>
+    <section class="band" lang="ko" data-k="att"><h2>출석부</h2><p>확인용 기록입니다. 공식 출석은 LMS 스마트출석입니다.</p><div id="ab"></div>
       <details id="ar"><summary>수강생 명단 올리기</summary><div class="form"><label for="rf">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 학번, 이름(영문), 이름(한글), 국적이 있어야 합니다.<input id="rf" type="file" accept=".xlsx,.csv,.txt"></label><div id="rp"></div></div></details>
       <div id="fx"></div><div id="ag"></div></section>
     <section class="band" lang="ko" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
     <section class="band" lang="ko" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
       <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><div id="pq"></div></section>
     <section class="band" lang="ko" data-k="ask"><h2>학생 질문</h2><div id="pa"></div></section>
-    <section class="band" lang="ko" data-k="submit"><h2>조별 제출</h2><div id="ps"></div></section>
+    <section class="band" lang="ko" data-k="submit"><h2>조별 제출</h2><form id="mf" class="form"><label for="cmail">과제를 받을 이메일. 승인된 학생에게만 보입니다. 비워 두면 나오지 않습니다.<input id="cmail" type="email" maxlength="120" autocomplete="off"></label><button class="go">이메일 저장</button></form><div id="ps"></div></section>
     <section class="band" lang="ko" data-k="review"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><div id="pr"></div></section>
     <section class="band" lang="ko" data-k="propose"><h2>조가 낸 퀴즈</h2><div id="pp"></div></section>
     <section class="band" lang="ko" data-k="changes"><h2>고친 이유 기록</h2><div id="pc"></div></section>
@@ -409,6 +419,9 @@ function start() {
     let run1 = null;
     let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('ts').textContent = u ? `학생 화면에 자막 켜기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 자막 켜기 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
+    // 제출용 이메일은 공개 파일에 적지 않고 DB에만 둠. 승인된 학생만 읽음
+    watch(D('settings', 'contact'), s => { if (document.activeElement !== $('cmail')) $('cmail').value = s.data()?.mail || ''; });
+    $('mf').onsubmit = e => { e.preventDefault(); run(e.submitter, () => F.setDoc(D('settings', 'contact'), { mail: $('cmail').value.trim(), at: now() }), 'Saved.', '저장했습니다. 승인된 학생에게만 보입니다.'); };
     $('tf').onsubmit = async e => { e.preventDefault(); const u = httpsUrl($('tu').value.trim()); if (!u) return say('Use an https address.', 'https로 시작하는 주소를 넣어 주세요.', 1);
       if (await run(e.submitter, () => F.setDoc(D('settings', 'translator'), { url: u, at: now() }), 'Saved.', '학생 화면에 자막 켜기 버튼을 띄웠습니다.')) { $('tu').value = ''; clean('tu'); } };
     $('tx').onclick = e => run(e.target, () => F.setDoc(D('settings', 'translator'), { url: '', at: now() }), 'Removed.', '번역기 링크를 지웠습니다. 수업 중이면 학생 화면에 번역기가 멈췄다는 안내가 나옵니다.');
@@ -423,10 +436,17 @@ function start() {
     const state = (r, w) => { const f = S.attfix.find(x => x.id === `w${w}_${r.id}`); if (f) return f.state; const c = cfg?.weeks?.[w], m = S.members.find(x => x.rid === r.id), a = m && S.attendance.find(x => x.id === `w${w}_${m.id}`); return a ? (c && a.at && a.at.toMillis() > c.late.toMillis() ? 'l' : 'o') : c && Date.now() > c.close.toMillis() ? 'x' : ''; };
     const roster = () => S.roster.sort(by('no')), weeks15 = COURSE.weeks.map((_, i) => i + 1);
     const sum = r => { const l = weeks15.map(w => state(r, w)); return ['o', 'l', 'x', 'e'].map(k => l.filter(x => x === k).length); };
+    // 결석 주 수를 학생 본인 문서에 적어 둠. 필요한 자료를 서버에서 모두 받은 뒤에만, 달라졌을 때만 씀
+    const got = new Set(), sent = {}; let absT;
+    const pushAbs = () => { clearTimeout(absT); absT = setTimeout(() => { if (!cfg?.weeks || !['roster', 'members', 'attendance', 'attfix'].every(c => got.has(c))) return;
+      S.members.forEach(m => { const r = m.status === 'ok' && S.roster.find(x => x.id === m.rid); if (!r) return; const n = sum(r)[2]; if (n !== (m.absent || 0) && sent[m.id] !== n) { sent[m.id] = n; F.updateDoc(D('members', m.id), { absent: n }).catch(e => { delete sent[m.id]; console.error(e); }); } }); }, 1500); };
     const drawAtt = () => {
+      pushAbs();
       const t = Date.now(), on = Object.entries(cfg?.weeks ?? {}).find(([, x]) => x.open.toMillis() <= t && t <= x.close.toMillis());
       paint('ab', `<p>${!cfg?.weeks || !Object.keys(cfg.weeks).length ? '수업 일정 메뉴에 날짜를 넣으면 그날 로그인한 학생이 자동으로 출석 처리됩니다.' : on ? `<b>${on[0]}주차 출석을 받는 중입니다.</b>` : '지금은 출석 시간이 아닙니다.'}</p><div class="opts"><button type="button" data-code="toggle" aria-pressed="${!!cfg?.codeOn}">교실 번호 확인 ${cfg?.codeOn ? '켜짐' : '꺼짐'}</button>${cfg?.codeOn ? '<button type="button" data-code="new">새 번호 만들기</button>' : ''}</div><p class="note">${cfg?.codeOn ? '화면에 띄운 번호를 넣은 학생만 출석이 됩니다. 수업마다 새 번호를 만드세요.' : '꺼져 있으면 교실 밖에서 로그인해도 출석이 됩니다.'}</p>${cfg?.codeOn && secret ? `<p class="code">${esc(secret)}</p>` : ''}`);
-      paint('ag', !S.roster.length ? '<p>수강생 명단을 올리면 출석부가 나옵니다.</p>' : `<p class="tag">○ 출석, △ 지각, × 결석, 공 공결. 칸을 누르면 고칠 수 있습니다. 직접 고친 칸에는 밑줄이 있습니다.</p><div class="scroll"><table class="att"><thead><tr><th>번호</th><th>학번</th><th>이름</th><th>국적</th>${weeks15.map(w => `<th>${w}</th>`).join('')}<th>출석</th><th>지각</th><th>결석</th></tr></thead><tbody>${roster().map(r => { const n = sum(r); return `<tr><td>${r.no}</td><td>${esc(r.sid || '없음')}</td><td>${esc(r.name)}${S.members.some(m => m.rid === r.id) ? '' : ' <small>등록 전</small>'}</td><td>${esc(r.nation)}</td>${weeks15.map(w => { const s = state(r, w); return `<td><button type="button" data-cell="${w}_${r.id}" class="${S.attfix.some(x => x.id === `w${w}_${r.id}` && !x.auto) ? 'fixed' : ''} ${s}" aria-label="${esc(r.name)} ${w}주차 ${ST[s]?.[1] ?? '기록 없음'}">${ST[s]?.[0] ?? '·'}</button></td>`; }).join('')}<td>${n[0]}</td><td>${n[1]}</td><td>${n[2]}</td></tr>`; }).join('')}</tbody></table></div><div class="opts"><button type="button" data-csv="att">출석부 CSV</button></div>`);
+      const many = S.roster.map(r => [r, sum(r)[2]]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]);
+      const warn = `<p><b>6주 이상 결석하면 성적과 상관없이 F입니다.</b> 공결은 세지 않습니다. LMS 공식 기록과 다르면 칸을 눌러 고쳐 주세요.</p>${many.length ? `<p class="wait">${many.map(([r, n]) => `${esc(r.name)} ${n}주${n >= 6 ? ' (F)' : n === 5 ? ' (한 번 더 빠지면 F)' : ''}`).join(', ')}</p>` : ''}`;
+      paint('ag', !S.roster.length ? '<p>수강생 명단을 올리면 출석부가 나옵니다.</p>' : `${warn}<p class="tag">○ 출석, △ 지각, × 결석, 공 공결. 칸을 누르면 고칠 수 있습니다. 직접 고친 칸에는 밑줄이 있습니다.</p><div class="scroll"><table class="att"><thead><tr><th>번호</th><th>학번</th><th>이름</th><th>국적</th>${weeks15.map(w => `<th>${w}</th>`).join('')}<th>출석</th><th>지각</th><th>결석</th></tr></thead><tbody>${roster().map(r => { const n = sum(r); return `<tr><td>${r.no}</td><td>${esc(r.sid || '없음')}</td><td>${esc(r.name)}${S.members.some(m => m.rid === r.id) ? '' : ' <small>등록 전</small>'}</td><td>${esc(r.nation)}</td>${weeks15.map(w => { const s = state(r, w); return `<td><button type="button" data-cell="${w}_${r.id}" class="${S.attfix.some(x => x.id === `w${w}_${r.id}` && !x.auto) ? 'fixed' : ''} ${s}" aria-label="${esc(r.name)} ${w}주차 ${ST[s]?.[1] ?? '기록 없음'}">${ST[s]?.[0] ?? '·'}</button></td>`; }).join('')}<td>${n[0]}</td><td>${n[1]}</td><td>${n[2] >= 6 ? `<mark>${n[2]} F</mark>` : n[2] === 5 ? `<mark>${n[2]} 마지막 경고</mark>` : n[2] >= 3 ? `${n[2]} 주의` : n[2]}</td></tr>`; }).join('')}</tbody></table></div><div class="opts"><button type="button" data-csv="att">출석부 CSV</button></div>`);
       const r = pick && S.roster.find(x => x.id === pick.r); paint('fx', r ? `<div class="card"><p><b>${esc(r.name)}</b> ${pick.w}주차</p><div class="opts">${Object.entries(ST).map(([k, v]) => `<button type="button" data-fix="${k}">${v[1]}</button>`).join('')}<button type="button" data-fix="auto">자동 기록대로</button><button type="button" data-fix="close">닫기</button></div></div>` : '');
     };
     // 조 편성: 교수가 명단(roster)에 정한 조가 기준이고, 연결된 학생의 조도 같이 바뀜. 학생에게는 이름과 조장만 공개
@@ -520,7 +540,7 @@ function start() {
     draw.changes = () => paint('pc', S.changes.sort(by('team')).sort(by('week', -1)).map(c => `<article class="card"><p class="tag">${c.week}주차 ${c.team}조, ${esc(who(c))}</p><p>${esc(c.what)}</p><p class="reply">${esc(c.why)}</p></article>`).join('') || '<p>아직 없습니다.</p>');
     draw.roster = () => { draw.members(); drawAtt(); drawTeams(); }; draw.attendance = draw.attfix = drawAtt;
     draw.keys = draw.answers = draw.quizzes;
-    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); drawAtt(); } }));
+    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); if (!s.metadata.fromCache) got.add(c); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); drawAtt(); } }));
     watch(D('settings', 'class'), s => { $('rw').value = s.data()?.reviewWeek || 0; });
     $('rw').onchange = () => run(null, () => F.setDoc(D('settings', 'class'), { reviewWeek: +$('rw').value }));
     $('nq').onsubmit = async e => { e.preventDefault(); const o = $('no').value.split('\n').map(x => x.trim()).filter(Boolean), a = +$('na').value;

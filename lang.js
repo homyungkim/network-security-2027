@@ -67,6 +67,7 @@ const TR = {
 "Choose your team to see your weeks.": ["اپنے ہفتے دیکھنے کے لیے اپنی ٹیم چنیں۔", "Haftalaringizni koʻrish uchun jamoangizni tanlang."],
 
 "Lecture slides": ["لیکچر کی سلائیڈیں", "Ma’ruza slaydlari"],
+"English slides on each week page. The same files are on LMS": ["ہر ہفتے کے صفحے پر انگریزی سلائیڈیں۔ یہی فائلیں LMS پر بھی ہیں", "Har bir hafta sahifasida inglizcha slaydlar. Shu fayllar LMS da ham bor"],
 "English slides, 10 key terms and a one-page summary, 3 days before class": ["انگریزی سلائیڈیں، 10 اہم اصطلاحات اور ایک صفحے کا خلاصہ، کلاس سے 3 دن پہلے", "Inglizcha slaydlar, 10 ta asosiy atama va bir sahifalik xulosa, darsdan 3 kun oldin"],
 "Weekly quiz": ["ہفتہ وار کوئز", "Haftalik test"],
 "4 questions, 10 minutes, right after the lecture": ["4 سوال، 10 منٹ، لیکچر کے فوراً بعد", "4 ta savol, 10 daqiqa, ma’ruzadan soʻng darhol"],
