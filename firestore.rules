@@ -1,0 +1,127 @@
+rules_version = '2';
+// 네트워크보안 강의 홈페이지 접근 권한
+// 교수: admins 컬렉션에 본인 uid 문서가 있는 사람 (콘솔에서만 만들 수 있음)
+// 학생: Google 로그인 후 교수가 승인(status == 'ok')한 사람
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function path(c, id) { return /databases/$(db)/documents/$(c)/$(id); }
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function admin() { return signedIn() && exists(path('admins', uid())); }
+    function me() { return get(path('members', uid())).data; }
+    function student() { return signedIn() && exists(path('members', uid())) && me().status == 'ok'; }
+    function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function team(v) { return v is int && v >= 1 && v <= 9; }
+    function week(v) { return v is int && v >= 1 && v <= 15; }
+    function score(v) { return v is int && v >= 0 && v <= 5; }
+    function now(v) { return v == request.time; }
+
+    match /admins/{id} { allow get: if signedIn() && id == uid(); }
+
+    match /members/{id} {
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'team', 'email', 'status', 'at']) && d.keys().hasAll(['name', 'team', 'email', 'status', 'at'])
+          && text(d.name, 1, 60) && team(d.team) && d.status == 'wait' && now(d.at)
+          && request.auth.token.email_verified == true && d.email == request.auth.token.email;
+      }
+      allow get: if signedIn() && (id == uid() || admin());
+      allow list, delete: if admin();
+      allow create: if signedIn() && id == uid() && valid();
+      allow update: if admin() || (signedIn() && id == uid() && resource.data.status == 'wait' && valid());
+    }
+
+    match /settings/{id} { allow read: if student() || admin(); allow write: if admin(); }
+
+    match /quizzes/{id} { allow read: if student() || admin(); allow write: if admin(); }
+    // 정답은 문항을 닫은 뒤에만 학생이 볼 수 있음
+    match /keys/{id} {
+      allow get: if admin() || (student() && get(path('quizzes', id)).data.open == false);
+      allow list, write: if admin();
+    }
+    match /answers/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == uid());
+      allow create: if student() && id == request.resource.data.quiz + '_' + uid()
+        && request.resource.data.keys().hasOnly(['quiz', 'uid', 'choice', 'at'])
+        && request.resource.data.uid == uid() && now(request.resource.data.at)
+        && request.resource.data.choice is int && request.resource.data.choice >= 0
+        && request.resource.data.choice < get(path('quizzes', request.resource.data.quiz)).data.options.size()
+        && get(path('quizzes', request.resource.data.quiz)).data.open == true;
+      allow delete: if admin();
+    }
+
+    // 조별 제출: 같은 조와 교수만 읽음
+    match /submissions/{id} {
+      allow read: if admin() || (student() && resource.data.team == me().team);
+      allow create, update: if student()
+        && request.resource.data.keys().hasOnly(['week', 'team', 'url', 'note', 'by', 'at'])
+        && week(request.resource.data.week) && request.resource.data.team == me().team
+        && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
+        && text(request.resource.data.url, 12, 500) && request.resource.data.url.matches('https://[^\\s]+')
+        && text(request.resource.data.note, 0, 1000)
+        && request.resource.data.by == me().name && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // 동료평가: 평가자 본인과 교수만 읽음. 교수가 연 주차에만, 자기 조는 제외
+    match /reviews/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == uid());
+      allow create, update: if student()
+        && request.resource.data.keys().hasOnly(['week', 'team', 'uid', 's', 'reason', 'at'])
+        && request.resource.data.uid == uid()
+        && team(request.resource.data.team) && request.resource.data.team != me().team
+        && request.resource.data.week == get(path('settings', 'class')).data.reviewWeek && week(request.resource.data.week)
+        && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team) + '_' + uid()
+        && request.resource.data.s is list && request.resource.data.s.size() == 4
+        && score(request.resource.data.s[0]) && score(request.resource.data.s[1]) && score(request.resource.data.s[2]) && score(request.resource.data.s[3])
+        && text(request.resource.data.reason, 10, 1000) && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // 이해도 신호: 학생마다 한 칸만 쓰고 덮어씀
+    match /pulse/{id} {
+      allow read: if admin() || (signedIn() && id == uid());
+      allow create, update: if student() && id == uid()
+        && request.resource.data.keys().hasOnly(['key', 'ok', 'at'])
+        && text(request.resource.data.key, 3, 5) && request.resource.data.ok is bool && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // 조별 출제 퀴즈: 같은 조와 교수만 읽음
+    match /proposals/{id} {
+      allow read: if admin() || (student() && resource.data.team == me().team);
+      allow create, update: if student()
+        && request.resource.data.keys().hasOnly(['week', 'team', 'q', 'options', 'answer', 'why', 'by', 'at'])
+        && week(request.resource.data.week) && request.resource.data.team == me().team
+        && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
+        && text(request.resource.data.q, 5, 500) && text(request.resource.data.why, 10, 1000)
+        && request.resource.data.options is list && request.resource.data.options.size() == 4
+        && text(request.resource.data.options[0], 1, 300) && text(request.resource.data.options[1], 1, 300)
+        && text(request.resource.data.options[2], 1, 300) && text(request.resource.data.options[3], 1, 300)
+        && request.resource.data.answer is int && request.resource.data.answer >= 0 && request.resource.data.answer < 4
+        && request.resource.data.by == me().name && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // 고친 이유 기록 (7, 13주차): 같은 조와 교수만 읽음
+    match /changes/{id} {
+      allow read: if admin() || (student() && resource.data.team == me().team);
+      allow create, update: if student()
+        && request.resource.data.keys().hasOnly(['week', 'team', 'what', 'why', 'by', 'at'])
+        && request.resource.data.week in [7, 13] && request.resource.data.team == me().team
+        && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
+        && text(request.resource.data.what, 5, 1000) && text(request.resource.data.why, 5, 1000)
+        && request.resource.data.by == me().name && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
+    // 교수에게 질문: 본인과 교수만 읽음, 답은 교수만 씀
+    match /questions/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == uid());
+      allow create: if student()
+        && request.resource.data.keys().hasOnly(['uid', 'text', 'at'])
+        && request.resource.data.uid == uid() && text(request.resource.data.text, 2, 1000) && now(request.resource.data.at);
+      allow update, delete: if admin();
+    }
+  }
+}
