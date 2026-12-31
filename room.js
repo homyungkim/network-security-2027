@@ -124,6 +124,9 @@ function start() {
   const plan = w => PLAN[w] ?? [];
   const mmss = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s) % 60)).padStart(2, '0')}`;
   const leftOf = n => { const p = n?.on && plan(n.week)[n.step]; return p ? p.min * 60 - Math.max(0, Date.now() / 1000 - (n.at?.seconds ?? Date.now() / 1000)) : 0; };
+  // 링크는 번역기를 켤 때마다 바뀌므로 12시간이 지나면 보이지 않음
+  const httpsUrl = v => { try { const u = new URL(v); return u.protocol === 'https:' && !u.username ? u.href : ''; } catch { return ''; } };
+  const trUrl = t => t?.url && t.at && Date.now() - t.at.toMillis() < 432e5 ? httpsUrl(t.url) : '';
   let ticks = []; const every = (ms, f) => { ticks.push(setInterval(f, ms)); f(); };
   // 단계를 바꾸면 요약 카드와 동료평가도 진행 순서에 맞춰 같이 열고 닫음
   const setNow = (n, o) => run(null, () => { const x = { on: true, week: n?.week ?? 1, step: n?.step ?? 0, at: now(), ...o }, p = x.on ? plan(x.week)[x.step] : { act: 'stop' }, b = F.writeBatch(db);
@@ -168,7 +171,10 @@ function start() {
     <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
-    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="attbar" hidden></div>');
+    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="attbar" hidden></div><div id="trbar" hidden></div>');
+    // 번역기 링크에는 비밀번호가 들어 있으므로 승인된 학생에게만, 주소 글자 없이 버튼으로 보여 줌
+    let tr = null; const drawTr = () => { const u = trUrl(tr); $('trbar').hidden = !u; const a = $('trbar').querySelector('a'); if (!u) $('trbar').innerHTML = ''; else if (a?.href !== u) { $('trbar').innerHTML = `<a class="go" target="_blank" rel="noopener noreferrer">${T('Open the translator', '번역기 열기')}</a><span>${T('Keep the translator screen on during the lecture.', '강의 중에는 번역기 화면을 켜 두세요.')}</span>`; $('trbar').querySelector('a').href = u; } };
+    watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
     attend();
     watch(D('settings', 'now'), s => { const n = s.data({ serverTimestamps: 'estimate' }), p = n?.on && plan(n.week)[n.step]; $('now').hidden = !p;
       if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; });
@@ -335,7 +341,7 @@ function start() {
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [], roster: [], attendance: [], attfix: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
     app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
-    <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button></div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
+    <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button></div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다.</p><form id="tf" class="form"><label for="tu">오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note" id="ts"></p><div class="opts"><button>학생에게 버튼 보이기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
     <section class="band" lang="ko" data-k="att"><h2>출석부</h2><div id="ab"></div>
       <details id="ad"><summary>수업 일정</summary><form id="ap" class="form"><p class="note">수업 시작 15분 전부터 끝날 때까지 들어온 학생이 자동으로 출석 처리됩니다. 쉬는 주나 보강은 아래 날짜를 직접 고칩니다.</p><div class="scores"><label for="a0">1주차 날짜<input id="a0" type="date"></label><label for="a1">시작<input id="a1" type="time" required></label><label for="a2">끝<input id="a2" type="time" required></label><label for="a3">지각 기준(분)<input id="a3" type="number" min="0" max="180" value="10" required></label></div><button type="button" id="afill">15주 날짜 채우기</button><div class="dates">${COURSE.weeks.map((_, i) => `<label for="d${i + 1}">${i + 1}주차<input id="d${i + 1}" type="date"></label>`).join('')}</div><button class="go">일정 저장</button></form></details>
       <details id="ar"><summary>수강생 명단 올리기</summary><div class="form"><label for="rf">엑셀(xlsx) 또는 CSV 파일. 첫 줄에 학번, 이름(영문), 이름(한글), 국적이 있어야 합니다.<input id="rf" type="file" accept=".xlsx,.csv,.txt"></label><div id="rp"></div></div></details>
@@ -351,6 +357,11 @@ function start() {
     <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
     menu('<h1 lang="ko">교수 화면</h1>');
     let run1 = null;
+    let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('ts').textContent = u ? `학생 화면에 번역기 열기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
+    watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
+    $('tf').onsubmit = async e => { e.preventDefault(); const u = httpsUrl($('tu').value.trim()); if (!u) return say('Use an https address.', 'https로 시작하는 주소를 넣어 주세요.', 1);
+      if (await run(e.submitter, () => F.setDoc(D('settings', 'translator'), { url: u, at: now() }), 'Saved.', '학생 화면에 번역기 버튼을 띄웠습니다.')) { $('tu').value = ''; clean('tu'); } };
+    $('tx').onclick = e => run(e.target, () => F.deleteDoc(D('settings', 'translator')), 'Removed.', '번역기 링크를 지웠습니다.');
     const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; paint('pn', `<ol class="steps">${plan(w).map((p, i) => `<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' + stepInfo(p) : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
     watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; drawRun(); });
     $('rk').onchange = () => { if (run1?.on) setNow(run1, { week: +$('rk').value, step: 0 }); else drawRun(); };

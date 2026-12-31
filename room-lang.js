@@ -11,6 +11,8 @@ Object.assign(TR, {
 "Attendance: type the number on the classroom screen": ["حاضری: کلاس کی اسکرین پر لکھا نمبر درج کریں", "Davomat: sinf ekranidagi raqamni kiriting"],
 "The number is not right.": ["نمبر درست نہیں ہے۔", "Raqam notoʻgʻri."],
 "You can use this after your team is set.": ["ٹیم طے ہونے کے بعد آپ اسے استعمال کر سکتے ہیں۔", "Bundan jamoangiz belgilangandan keyin foydalanasiz."],
+"Open the translator": ["مترجم کھولیں", "Tarjimonni ochish"],
+"Keep the translator screen on during the lecture.": ["لیکچر کے دوران مترجم کی اسکرین کھلی رکھیں۔", "Maʼruza paytida tarjimon ekranini ochiq qoldiring."],
 "Now": ["ابھی", "Hozir"],
 "Open": ["کھولیں", "Ochish"],
 "Show older quizzes": ["پرانے کوئز دیکھیں", "Eski testlarni koʻrsatish"],

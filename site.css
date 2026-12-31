@@ -136,3 +136,6 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 .dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .att{font-size:15px}.att th,.att td{padding:4px 5px;white-space:nowrap}.room .att button{min-height:34px;min-width:34px;padding:0;border:0;background:none;font-size:17px}.room .att button:hover{background:var(--sea)}.room .att .x{color:var(--route);font-weight:800}.room .att .fixed{text-decoration:underline;text-underline-offset:4px}
 .steps li p{margin:8px 0 0;font-weight:400}.steps [aria-current] .tag{color:inherit}
+#trbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px clamp(16px,3vw,44px);background:var(--sea)}
+[hidden]{display:none!important}
+#trbar .go{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:6px;background:var(--route);color:var(--on);font-weight:700;text-decoration:none}
