@@ -11,6 +11,8 @@ const root = document.documentElement;
 const get = (k, d) => { try { return localStorage.getItem('cns.' + k) ?? d; } catch { return d; } };
 const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; try { localStorage.setItem('cns.lang', root.lang); } catch {} };
 setLang(get('lang', 'en')); $('lang').onchange = () => setLang($('lang').value);
+// 접힌 메뉴의 아이콘에 지금 언어로 이름을 띄움
+document.addEventListener('pointerover', e => { const a = e.target.closest?.('#side a, #side button'); if (a) a.title = [...a.querySelectorAll(`span[data-l=${root.lang}]`)].map(x => x.textContent).join('') || a.querySelector('span')?.textContent || ''; });
 
 // 저장된 값이 새로 와도 쓰던 글이 지워지지 않게, 고친 입력칸은 값을 지킴
 const dirty = new Set();
@@ -28,6 +30,12 @@ const when = t => t?.toDate ? t.toDate().toLocaleString('en-GB', { month: 'short
 const sel = (id, list, v) => `<select id="${id}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
 const body = (w, i) => `<p>${two([CARDS[w][i][0], CARDS[w][i][1], ...(CARD_TR[w]?.[i] ?? [])])}</p><p class="terms" dir="ltr" lang="en">${CARDS[w][i][2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p>`;
 const card = (w, i) => `<article class="card"><h3>${two(COURSE.weeks[w - 1].c[i])}</h3>${body(w, i)}</article>`;
+const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12V10', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+  members: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.500 2.500 3.500 5.500', live: 'M3 5h18v11H3zM12 16v4M8 20h8M10 8l4 2.500-4 2.500z',
+  quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
+  review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
+  recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const app = $('app'), home = `<a href="./">${T('Course home', '강의 홈')}</a>`;
 const page = (h, body) => { app.innerHTML = `<section class="band"><h1>${h}</h1>${body}</section>`; };
 $('nav').innerHTML = home;
@@ -56,9 +64,26 @@ function start() {
     try { await F.signInWithPopup(auth, new F.GoogleAuthProvider()); }
     catch (e) { console.error(e); if (!/closed-by-user|cancelled/.test(e.code)) say('Sign-in did not work. Allow pop-ups and try again.', '로그인하지 못했습니다. 팝업을 허용하고 다시 해 주세요.', 1); }
   };
-  const nav = who => { $('nav').innerHTML = home + (who ? `<button type="button" id="out" class="flat">${T('Sign out', '로그아웃')}</button>` : ''); if (who) $('out').onclick = () => F.signOut(auth); };
+  const nav = who => { document.body.classList.remove('shell'); $('side').innerHTML = ''; $('nav').innerHTML = home + (who ? `<button type="button" id="out" class="flat">${T('Sign out', '로그아웃')}</button>` : ''); if (who) $('out').onclick = () => F.signOut(auth); };
 
-  const menu = () => { nav(user); [...app.querySelectorAll('section')].slice(1).forEach((s, i) => { s.id = 's' + i; $('out').insertAdjacentHTML('beforebegin', `<a href="#s${i}">${s.querySelector('h2').innerHTML}</a>`); }); };
+  // 왼쪽 메뉴: 고른 항목만 본문에 보임. 접으면 아이콘만 남음
+  const small = matchMedia('(max-width:860px)');
+  const fold = shut => { document.body.classList.toggle('shut', shut); const b = $('fold'); b.setAttribute('aria-expanded', !shut); b.innerHTML = icon('menu') + `<span>${shut ? T('Open menu', '메뉴 펼치기') : T('Fold menu', '메뉴 접기')}</span>`; };
+  const badge = (k, n) => { const b = document.querySelector(`#side [data-k="${k}"] .n`); if (b) { b.textContent = n || ''; b.hidden = !n; } };
+  const secs = () => [...app.querySelectorAll('section[data-k]')];
+  const show = () => { const l = secs(); if (!l.length) return; const now = l.find(s => '#m-' + s.dataset.k === location.hash) ?? l[0];
+    l.forEach(s => { s.hidden = s !== now; }); document.querySelectorAll('#side a[data-k]').forEach(a => a.dataset.k === now.dataset.k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
+  const go = k => { history.pushState(null, '', '#m-' + k); show(); };
+  addEventListener('hashchange', show); addEventListener('popstate', show);
+  const menu = title => {
+    $('nav').innerHTML = title;
+    $('side').innerHTML = `<button type="button" id="fold"></button>` + secs().map(s => `<a href="#m-${s.dataset.k}" data-k="${s.dataset.k}">${icon(s.dataset.k)}<span>${s.querySelector('h2').innerHTML}</span><b class="n" hidden></b></a>`).join('')
+      + `<hr><a href="./">${icon('home')}<span>${T('Course home', '강의 홈')}</span></a><button type="button" id="out">${icon('out')}<span>${T('Sign out', '로그아웃')}</span></button>`;
+    document.body.classList.add('shell'); fold(small.matches || get('fold', '') === '1'); show();
+    $('fold').onclick = () => { const shut = !document.body.classList.contains('shut'); fold(shut); if (!small.matches) try { localStorage.setItem('cns.fold', shut ? '1' : ''); } catch {} };
+    $('side').onclick = e => { const a = e.target.closest('a[data-k]'); if (a) { e.preventDefault(); go(a.dataset.k); if (small.matches) fold(true); } };
+    $('out').onclick = () => F.signOut(auth);
+  };
   F.onAuthStateChanged(auth, async u => {
     off(); user = u; state = null; dirty.clear(); nav(u);
     if (!u) {
@@ -97,31 +122,30 @@ function start() {
   /* ---------- 학생 ---------- */
   function student(m) {
     const cw = COURSE.currentWeek || 1;
-    app.innerHTML = `<section class="band"><h1>${T('Class room', '수업 참여')}</h1><p><b>${esc(m.name)}</b>, ${tm(m.team)}</p></section>
-    <section class="band dark"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div></section>
-    <section class="band sea"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div></section>
-    <section class="band"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p>
+    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div></section>
+    <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div></section>
+    <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p>
       <form id="sf" class="form"><label for="sw">${T('Week', '주차')}${sel('sw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), cw)}</label><label for="su">${T('Link (https)', '링크 (https)')}<input id="su" type="url" pattern="https://.+" maxlength="500" required dir="ltr"></label>
       <label for="sn">${T('Note (optional)', '메모 (선택)')}<input id="sn" maxlength="1000"></label><button class="go">${T('Hand in', '제출')}</button></form><div id="subs"></div></section>
-    <section class="band sea"><h2>${T('Peer review', '동료평가')}</h2><div id="rev"></div></section>
-    <section class="band"><h2>${T('Write a quiz question', '우리 조가 내는 퀴즈')}</h2><p>${T('After your talk, write one question. Use mistakes that people really make as the wrong options. The professor may open the next class with it.', '발표한 뒤 한 문항을 냅니다. 오답 보기에는 사람들이 실제로 하는 착각을 씁니다. 교수가 고른 문항으로 다음 수업을 엽니다.')}</p>
+    <section class="band" data-k="review"><h2>${T('Peer review', '동료평가')}</h2><div id="rev"></div></section>
+    <section class="band" data-k="propose"><h2>${T('Write a quiz question', '우리 조가 내는 퀴즈')}</h2><p>${T('After your talk, write one question. Use mistakes that people really make as the wrong options. The professor may open the next class with it.', '발표한 뒤 한 문항을 냅니다. 오답 보기에는 사람들이 실제로 하는 착각을 씁니다. 교수가 고른 문항으로 다음 수업을 엽니다.')}</p>
       <form id="pf" class="form"><label for="pw">${T('Week', '주차')}${sel('pw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), cw)}</label><label for="pq">${T('Question', '문제')}<textarea id="pq" rows="2" minlength="5" maxlength="500" required></textarea></label>
       ${[0,1,2,3].map(i => `<label for="po${i}">${i ? T('Wrong option: a real mistake', '오답: 실제로 하는 착각') : T('Correct answer', '정답')}<input id="po${i}" maxlength="300" required></label>`).join('')}
       <label for="pe">${T('Why is it correct? Name the slide or page.', '정답인 이유와 근거가 있는 쪽수')}<textarea id="pe" rows="2" minlength="10" maxlength="1000" required></textarea></label><button class="go">${T('Send question', '문제 보내기')}</button></form><div id="props"></div></section>
-    <section class="band sea"><h2>${T('What we changed and why', '무엇을 왜 고쳤나')}</h2><p>${T('After the reviews in weeks 7 and 13, write one change to your paper and the reason. The oral exam may ask about it.', '7주차와 13주차 리뷰 뒤에 원고에서 고친 것 하나와 그 이유를 적습니다. 구술 때 물어볼 수 있습니다.')}</p>
+    <section class="band" data-k="changes"><h2>${T('What we changed and why', '무엇을 왜 고쳤나')}</h2><p>${T('After the reviews in weeks 7 and 13, write one change to your paper and the reason. The oral exam may ask about it.', '7주차와 13주차 리뷰 뒤에 원고에서 고친 것 하나와 그 이유를 적습니다. 구술 때 물어볼 수 있습니다.')}</p>
       <form id="cf" class="form"><label for="cwk">${T('Week', '주차')}${sel('cwk', [[7, 7], [13, 13]], cw > 8 ? 13 : 7)}</label><label for="ca">${T('What did you change?', '무엇을 고쳤나요?')}<textarea id="ca" rows="2" minlength="5" maxlength="1000" required></textarea></label>
       <label for="cb">${T('Why?', '왜 고쳤나요?')}<textarea id="cb" rows="2" minlength="5" maxlength="1000" required></textarea></label><button class="go">${T('Save', '저장')}</button></form><div id="chg"></div></section>
-    <section class="band"><h2>${T('Remember without notes', '보지 않고 떠올리기')}</h2><p>${T('Say each idea in your own words first. Then open the card and compare.', '먼저 자기 말로 설명해 본 뒤 카드를 열어 비교합니다.')}</p><label class="row" for="kw">${T('Week', '주차')}${sel('kw', Object.keys(CARDS).map(k => [k, k]), CARDS[cw - 1] ? cw - 1 : CARDS[cw] ? cw : 1)}</label><div id="recall"></div></section>
-    <section class="band sea"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
+    <section class="band" data-k="recall"><h2>${T('Remember without notes', '보지 않고 떠올리기')}</h2><p>${T('Say each idea in your own words first. Then open the card and compare.', '먼저 자기 말로 설명해 본 뒤 카드를 열어 비교합니다.')}</p><label class="row" for="kw">${T('Week', '주차')}${sel('kw', Object.keys(CARDS).map(k => [k, k]), CARDS[cw - 1] ? cw - 1 : CARDS[cw] ? cw : 1)}</label><div id="recall"></div></section>
+    <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
-    menu();
+    menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
     let quizzes = [], mine = {}, keys = {};
-    const quiz = () => paint('quiz', quizzes.map(q => {
+    const quiz = () => { badge('quiz', quizzes.filter(q => q.open && mine[q.id] == null).length); paint('quiz', quizzes.map(q => {
       const a = mine[q.id], k = keys[q.id];
       if (!q.open && k == null) return '';
       return `<article class="card"><p class="tag">${wk(q.week)}${q.open ? '' : ` ${T('Closed', '마감')}`}</p><h3 dir="auto">${esc(q.q)}</h3><div class="opts">${q.options.map((o, i) =>
         `<button type="button" dir="auto" data-q="${q.id}" data-i="${i}" ${a != null || !q.open ? 'disabled' : ''} class="${a === i ? 'picked' : ''}${k === i ? ' right' : ''}">${esc(o)}${k === i ? ` <b>${T('Answer', '정답')}</b>` : ''}${a === i ? ` <b>${T('Your choice', '내 답')}</b>` : ''}</button>`).join('')}</div></article>`;
-    }).join('') || `<p>${T('No quiz is open now.', '지금 열린 퀴즈가 없습니다.')}</p>`);
+    }).join('') || `<p>${T('No quiz is open now.', '지금 열린 퀴즈가 없습니다.')}</p>`); };
     $('quiz').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b) return;
       if (b.dataset.sure !== '1') { b.closest('.opts').querySelectorAll('button').forEach(x => { x.dataset.sure = ''; x.querySelector('.sure')?.remove(); }); b.dataset.sure = '1'; b.insertAdjacentHTML('beforeend', ` <b class="sure">${T('Press again to send', '한 번 더 누르면 제출')}</b>`); return; }
       run(b, () => F.setDoc(D('answers', b.dataset.q + '_' + user.uid), { quiz: b.dataset.q, uid: user.uid, choice: +b.dataset.i, at: now() }), 'Answer sent.', '답을 보냈습니다.'); };
@@ -135,7 +159,7 @@ function start() {
       if (await run(e.submitter, () => F.setDoc(D('submissions', `w${w}_t${m.team}`), { week: w, team: m.team, url: $('su').value.trim(), note: $('sn').value.trim(), by: m.name, at: now() }), 'Handed in.', '제출했습니다.')) { $('su').value = $('sn').value = ''; clean('su', 'sn'); } };
 
     let live = null, pulse = null;
-    const drawLive = () => { const c = live?.on && CARDS[live.week]?.[live.step], key = c ? `${live.week}-${live.step}` : '';
+    const drawLive = () => { const c = live?.on && CARDS[live.week]?.[live.step], key = c ? `${live.week}-${live.step}` : ''; badge('live', c ? '●' : '');
       paint('live', !c ? `<p>${T('When the lecture starts, the summary of each part appears here by itself.', '강의가 시작되면 지금 배우는 부분의 요약이 저절로 나옵니다.')}</p>` : live.look ? `<p class="look">${T('Please look at the front.', '앞을 봐 주세요.')}</p>` :
         `<p>${wk(live.week)}, ${live.step + 1} / ${CARDS[live.week].length}</p>${card(live.week, live.step)}${live.note ? `<p class="reply" dir="auto">${esc(live.note)}</p>` : ''}
         <div class="opts"><button type="button" data-p="1" aria-pressed="${pulse?.key === key && pulse.ok}">${T('I understand', '이해했습니다')}</button><button type="button" data-p="0" aria-pressed="${pulse?.key === key && !pulse.ok}">${T('Please explain again', '다시 설명해 주세요')}</button></div><p class="tag">${T('The professor’s screen shows only the numbers, not names.', '교수 화면에는 인원수만 나오고 이름은 나오지 않습니다.')}</p>`); };
@@ -159,6 +183,7 @@ function start() {
     const ITEMS = [['Link to theory', '이론 연결'], ['Evidence', '근거'], ['Critical review', '비판적 검토'], ['Answers', '질의 대응']];
     const review = () => {
       const r = COURSE.rota.find(x => x[0] === week), teams = (r ? r[2].map(p => p[0]).sort() : [8, 15].includes(week) ? nine.map(x => x[0]) : []).filter(t => t !== m.team);
+      badge('review', teams.filter(t => !revs[`w${week}_t${t}`]).length);
       paint('rev', !teams.length ? `<p>${T('No review is open now.', '지금 열린 평가가 없습니다.')}</p>` : `<p>${wk(week)}. ${T('0 to 5 points for each item. Give one sentence of evidence.', '항목마다 0~5점입니다. 근거를 한 문장 씁니다.')}</p>` + teams.map(t => { const v = revs[`w${week}_t${t}`];
         return `<form class="card" data-t="${t}"><h3>${tm(t)} ${v ? `<small class="done">${T('Sent. You can still change it.', '제출함. 아직 고칠 수 있습니다.')}</small>` : ''}</h3><div class="scores">${ITEMS.map((n, i) => `<label for="r${week}_${t}_${i}">${two(n)}${sel(`r${week}_${t}_${i}`, [['', '-'], ...[0,1,2,3,4,5].map(x => [x, x])], v?.s[i] ?? '').replace('<select', '<select required')}</label>`).join('')}</div>
         <label for="r${week}_${t}_r">${T('Reason (10 letters or more)', '근거 (10자 이상)')}<textarea id="r${week}_${t}_r" rows="2" minlength="10" maxlength="1000" required>${esc(v?.reason)}</textarea></label><button class="go">${T('Send review', '평가 보내기')}</button></form>`; }).join(''));
@@ -178,26 +203,26 @@ function start() {
     setLang('ko');
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
-    app.innerHTML = `<section class="band" lang="ko"><h1>교수 화면</h1><div id="pm"></div></section>
-    <section class="band dark" lang="ko"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
-    <section class="band sea" lang="ko"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
+    app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
+    <section class="band" lang="ko" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
+    <section class="band" lang="ko" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
       <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><div id="pq"></div></section>
-    <section class="band" lang="ko"><h2>학생 질문</h2><div id="pa"></div></section>
-    <section class="band sea" lang="ko"><h2>조별 제출</h2><div id="ps"></div></section>
-    <section class="band" lang="ko"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><div id="pr"></div></section>
-    <section class="band sea" lang="ko"><h2>조가 낸 퀴즈</h2><div id="pp"></div></section>
-    <section class="band" lang="ko"><h2>고친 이유 기록</h2><div id="pc"></div></section>
-    <section class="band sea" lang="ko"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
-    menu();
+    <section class="band" lang="ko" data-k="ask"><h2>학생 질문</h2><div id="pa"></div></section>
+    <section class="band" lang="ko" data-k="submit"><h2>조별 제출</h2><div id="ps"></div></section>
+    <section class="band" lang="ko" data-k="review"><h2>동료평가</h2><label class="row" for="rw">평가를 열 주차 ${sel('rw', [[0, '닫음'], ...COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`])], 0)}</label><div id="pr"></div></section>
+    <section class="band" lang="ko" data-k="propose"><h2>조가 낸 퀴즈</h2><div id="pp"></div></section>
+    <section class="band" lang="ko" data-k="changes"><h2>고친 이유 기록</h2><div id="pc"></div></section>
+    <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
+    menu('<h1 lang="ko">교수 화면</h1>');
     const draw = {
-      members() { const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
+      members() { badge('members', S.members.filter(m => m.status !== 'ok').length); const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
         const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${sel('mt' + m.id, nine, m.team)}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button></td></tr>`;
         const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>조</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
-        paint('pm', `<h2>승인 대기 ${w.length}명</h2>${w.length ? tab(w) : '<p>기다리는 학생이 없습니다.</p>'}<details><summary>등록한 학생 ${o.length}명</summary>${tab(o, 1)}</details>`); },
+        paint('pm', `<h3>승인 대기 ${w.length}명</h3>${w.length ? tab(w) : '<p>기다리는 학생이 없습니다.</p>'}<details><summary>등록한 학생 ${o.length}명</summary>${tab(o, 1)}</details>`); },
       quizzes() { paint('pq', S.quizzes.sort((a, b) => time(b) - time(a)).map(q => { const a = S.answers.filter(x => x.quiz === q.id), k = S.keys.find(x => x.id === q.id)?.answer;
         return `<article class="card"><p class="tag">${q.week}주차, ${q.open ? '응답 받는 중' : q.at0 ? '마감' : '열기 전'}, ${a.length}명 응답</p><h3>${esc(q.q)}</h3>${q.options.map((o, i) => { const n = a.filter(x => x.choice === i).length; return `<div class="res"><span>${i + 1}. ${esc(o)}${i === k ? ' <b>정답</b>' : ''}</span><i style="width:${a.length ? n / a.length * 100 : 0}%"></i><b>${n}</b></div>`; }).join('')}
         <div class="opts"><button type="button" class="${q.open ? '' : 'go'}" data-open="${q.id}">${q.open ? '마감하고 정답 공개' : q.at0 ? '다시 열기' : '학생에게 열기'}</button>${a.length ? '' : `<button type="button" data-dq="${q.id}">삭제</button>`}</div></article>`; }).join('')); },
-      questions() { paint('pa', S.questions.sort((a, b) => !!a.reply - !!b.reply || time(b) - time(a)).map(q => `<article class="card"><p class="tag">${esc(name(q.uid))}, ${teamOf(q.uid)}조, ${when(q.at)}</p><p dir="auto">${esc(q.text)}</p><label for="a${q.id}">답<textarea id="a${q.id}" rows="2" maxlength="2000">${esc(q.reply)}</textarea></label><button type="button" class="go" data-re="${q.id}">${q.reply ? '답 고치기' : '답 보내기'}</button></article>`).join('') || '<p>아직 질문이 없습니다.</p>'); },
+      questions() { badge('ask', S.questions.filter(q => !q.reply).length); paint('pa', S.questions.sort((a, b) => !!a.reply - !!b.reply || time(b) - time(a)).map(q => `<article class="card"><p class="tag">${esc(name(q.uid))}, ${teamOf(q.uid)}조, ${when(q.at)}</p><p dir="auto">${esc(q.text)}</p><label for="a${q.id}">답<textarea id="a${q.id}" rows="2" maxlength="2000">${esc(q.reply)}</textarea></label><button type="button" class="go" data-re="${q.id}">${q.reply ? '답 고치기' : '답 보내기'}</button></article>`).join('') || '<p>아직 질문이 없습니다.</p>'); },
       submissions() { const w = [...new Set(S.submissions.map(x => x.week))].sort((a, b) => b - a);
         paint('ps', w.map(n => `<h3>${n}주차</h3><ul class="list">${nine.map(([t]) => { const x = S.submissions.find(y => y.week === n && y.team === t); return `<li><b>${t}조</b> ${x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a> ${esc(x.note)} <small>${esc(x.by)}, ${when(x.at)}</small>` : '<small>아직 없음</small>'}</li>`; }).join('')}</ul>`).join('') || '<p>아직 제출이 없습니다.</p>'); },
       reviews() { const g = {}; S.reviews.forEach(r => (g[r.week * 100 + r.team] ??= []).push(r));
@@ -233,7 +258,7 @@ function start() {
       if (d.dq && twice(b, '한 번 더 누르면 삭제')) run(b, () => { const x = F.writeBatch(db); x.delete(D('quizzes', d.dq)); x.delete(D('keys', d.dq)); return x.commit(); }, 'Deleted.', '삭제했습니다.');
       if (d.re) { const v = $('a' + d.re).value.trim(); if (v && await run(b, () => F.updateDoc(D('questions', d.re), { reply: v }), 'Reply sent.', '답을 보냈습니다.')) clean('a' + d.re); }
       if (d.live) { clean('ln'); const g = { start: { on: true, week: +$('lw').value, step: 0 }, stop: { on: false }, prev: { step: live?.step - 1 }, next: { step: live?.step + 1 }, look: { look: !live?.look, note: live?.note ?? '' } }[d.live]; setLive({ look: false, note: '', ...g }); }
-      if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); $('nq').scrollIntoView(); $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
+      if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
       if (d.csv) csv(d.csv); };
     const csv = k => { const q = i => S.quizzes.find(x => x.id === i), day = x => x.at?.toDate?.().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }) ?? '';
       const M = { members: [['이름', '조', '이메일', '상태'], m => [m.name, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],

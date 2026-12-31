@@ -1,5 +1,7 @@
 // 수업 참여 화면의 우르두어와 우즈베크어 번역. "영어 문장": ["우르두어", "우즈베크어"]
 Object.assign(TR, {
+"Open menu": ["مینو کھولیں", "Menyuni ochish"],
+"Fold menu": ["مینو سمیٹیں", "Menyuni yigʻish"],
 "Course home": ["کورس کا مرکزی صفحہ", "Kurs bosh sahifasi"],
 "This page is not open yet.": ["یہ صفحہ ابھی نہیں کھلا۔", "Bu sahifa hali ochilmagan."],
 "Sign out": ["سائن آؤٹ", "Chiqish"],

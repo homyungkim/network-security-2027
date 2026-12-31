@@ -98,3 +98,22 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 .terms{display:flex;flex-wrap:wrap;gap:6px 18px}.look{font-size:34px;font-weight:800;padding:40px 0}
 .room button[aria-pressed=true]{background:var(--route);border-color:var(--route);color:var(--on)}.card ul{margin:0}
 #live,#pl{display:grid;gap:14px}#live .card,#pl .card{margin:0}
+/* 수업 참여 화면의 왼쪽 메뉴. 우르두어에서는 오른쪽으로 감 */
+#side{display:none}
+.shell header.band{padding-inline:16px}.shell #nav h1,.shell #nav p{margin:0;font-size:20px;line-height:44px;white-space:nowrap}.shell #nav p{font-size:17px}
+.shell #frame{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start}
+.shell.shut #frame{grid-template-columns:60px minmax(0,1fr)}
+.shell #side{position:sticky;top:56px;height:calc(100dvh - 56px);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px;background:var(--sea);z-index:2;justify-content:flex-start}
+#side a,.room #side button{position:relative;flex:none;display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border:0;border-radius:6px;background:none;color:inherit;text-decoration:none;text-align:start;font-weight:600;line-height:1.3;justify-self:stretch}
+#side a:hover,.room #side button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#side a[aria-current]{background:var(--ink);color:var(--bg)}
+#side svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] #side #out svg{transform:scaleX(-1)}
+#side hr{width:100%;margin:8px 0;border:0;border-top:1px solid var(--line)}
+#side .n{margin-inline-start:auto;min-width:22px;padding:0 6px;border-radius:11px;background:var(--route);color:var(--on);font-size:14px;line-height:22px;text-align:center}
+.shut #side a>span,.shut #side button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.shut #side .n{position:absolute;top:0;inset-inline-end:0;min-width:18px;padding:0 4px;font-size:12px;line-height:18px}
+.shell #app>.band{padding:28px clamp(16px,3vw,44px) 60px}
+.shell #app .card{border:1px solid var(--line)}
+@media(max-width:860px){.shell #frame,.shell.shut #frame{grid-template-columns:52px minmax(0,1fr)}.shell #side{padding:4px;grid-area:1/1}.shell #app{grid-area:1/2}
+.shell:not(.shut) #side{width:min(280px,82vw);box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}}
