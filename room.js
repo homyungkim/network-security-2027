@@ -73,7 +73,7 @@ function start() {
   const badge = (k, n) => { const b = document.querySelector(`#side [data-k="${k}"] .n`); if (b) { b.textContent = n || ''; b.hidden = !n; } };
   const secs = () => [...app.querySelectorAll('section[data-k]')];
   // 공개 항목(#pub)과 로그인 항목(#app)을 한 화면에 두고 고른 것만 보임. 그래서 메뉴와 로그인 상태가 그대로 남음
-  const PUB = [['home', 'Course home', '강의 홈'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '팀 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
+  const PUB = [['home', 'Course home', '강의 홈'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '조별 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
   let shown = '';
   const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '') || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
     $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });

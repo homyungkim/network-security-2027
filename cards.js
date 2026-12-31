@@ -51,5 +51,5 @@ const CARDS = {
 14: [
  ["A SOC watches, investigates and responds. SIEM collects and connects logs. SOAR runs agreed response steps automatically. Network forensics needs packets or flow records saved before the incident.", "SOC는 감시하고 조사하고 대응합니다. SIEM은 로그를 모아 연결하고, SOAR는 정해 둔 대응 절차를 자동으로 실행합니다. 네트워크 포렌식에는 사고 전에 저장해 둔 패킷이나 흐름 기록이 필요합니다.", "SIEM, SOAR, flow record"],
  ["Prepare, detect, contain, remove, recover and learn. Contain before you clean, and save evidence first. Governance decides who may stop a service and who must be told.", "준비, 탐지, 격리, 제거, 복구, 교훈의 순서입니다. 청소보다 격리가 먼저이고 증거를 먼저 저장합니다. 누가 서비스를 멈출 수 있고 누구에게 알려야 하는지는 거버넌스로 정합니다.", "containment, evidence, playbook"],
- ["One question joins the whole course: what is trusted here, why, and what happens if that trust is wrong? Use it to explain the theory behind your paper.", "과목 전체를 잇는 질문은 하나입니다. 여기서 무엇을 왜 믿으며, 그 믿음이 틀리면 무슨 일이 생기는가? 팀 논문의 이론을 설명할 때 이 질문을 쓰세요.", "trust, verification, defence in depth"]],
+ ["One question joins the whole course: what is trusted here, why, and what happens if that trust is wrong? Use it to explain the theory behind your paper.", "과목 전체를 잇는 질문은 하나입니다. 여기서 무엇을 왜 믿으며, 그 믿음이 틀리면 무슨 일이 생기는가? 조별 논문의 이론을 설명할 때 이 질문을 쓰세요.", "trust, verification, defence in depth"]],
 };

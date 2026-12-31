@@ -25,7 +25,7 @@ const COURSE = {
       s:["Survey of your skills and topic wishes; research ethics and AI rules","역량·희망 주제 설문, 연구윤리와 AI 사용 규칙"], d:["Skills and topic survey","역량·희망 주제 설문"] },
     { t:["How protocol attacks work","프로토콜 공격의 원리"], ch:"2",
       c:[["ARP, VLAN and DHCP attacks, IPv6 RA spoofing, TCP session attacks","ARP·VLAN·DHCP 공격, IPv6 RA 스푸핑, TCP 세션 공격"],["DNS attacks and DDoS","DNS 공격과 DDoS"],["BGP hijacking and RPKI","BGP 하이재킹과 RPKI"]],
-      s:["Teams announced; model talk by the professor and scoring practice","팀 편성 안내, 교수 시범 발표와 채점 연습"], d:["Topic candidates and role table","팀별 주제 후보와 역할 분담표"] },
+      s:["Teams announced; model talk by the professor and scoring practice","조 편성 안내, 교수 시범 발표와 채점 연습"], d:["Topic candidates and role table","조별 주제 후보와 역할 분담표"] },
     { t:["Cryptography and PKI","암호와 PKI"], ch:"3",
       c:[["Symmetric and authenticated encryption, hashes and MACs","대칭 암호와 인증 암호, 해시와 MAC"],["Public-key cryptography and key exchange","공개키 암호와 키 교환"],["PKI, certificate lifetimes, post-quantum cryptography","PKI와 인증서 수명 관리, 포스트양자 암호"]],
       s:["Group A, talk 1: topic, research question, candidate journal","A그룹 1차 발표: 주제, 연구 질문, 후보 저널"], d:["Group A slides","A그룹 발표자료"] },
@@ -42,7 +42,7 @@ const COURSE = {
       c:[["Limits of perimeter security; components in NIST SP 800-207","경계 보안의 한계와 NIST SP 800-207 구성 요소"],["Identity: SSO, RBAC and ABAC, phishing-resistant MFA","신원과 인증: SSO, RBAC·ABAC, 피싱 저항 MFA"],["ZTNA, microsegmentation, SASE","ZTNA, 마이크로세그먼테이션, SASE"]],
       s:["Anonymous review of another team's draft; meeting with the professor","논문 초안 익명 상호 리뷰와 교수 상담"], d:["First full draft, anonymous review","논문 초안 1차본, 익명 리뷰서"] },
     { t:["Midterm: draft talk and oral exam","중간고사: 초안 발표와 개인 구술"], exam:1,
-      c:[["Title, approved journal, abstract, introduction, related work, method","제목, 승인 저널, 초록, 서론, 관련 연구, 방법"],["Individual questions on the security theory your paper uses","팀 논문에 쓰인 보안 이론에 대한 개인 구술"],["Check of your reference log","참고문헌 검증 기록 점검"]],
+      c:[["Title, approved journal, abstract, introduction, related work, method","제목, 승인 저널, 초록, 서론, 관련 연구, 방법"],["Individual questions on the security theory your paper uses","조별 논문에 쓰인 보안 이론에 대한 개인 구술"],["Check of your reference log","참고문헌 검증 기록 점검"]],
       s:["All 9 teams present, 15 minutes each including the oral exam","9개 조 발표, 구술 포함 조당 15분"], d:["Draft package, reference log, self-check","논문 초안 묶음, 참고문헌 검증 기록, 자가 점검표"] },
     { t:["Wireless and mobile security","무선·이동통신 보안"], ch:"6",
       c:[["Wi-Fi security from WPA2 weaknesses to WPA3","Wi-Fi 보안: WPA2 취약점에서 WPA3까지"],["Enterprise wireless and 802.1X","기업 무선망과 802.1X"],["5G core structure and signalling attacks","5G 코어 구조와 시그널링 공격"]],
@@ -61,7 +61,7 @@ const COURSE = {
       s:["Anonymous review of finished papers; final reference and similarity check","완성 원고 익명 상호 리뷰, 참고문헌과 유사도 최종 확인"], d:["Finished manuscript, anonymous review, similarity report","완성 원고, 익명 리뷰서, 유사도 검사 결과"] },
     { t:["Security operations and incident response","관제와 침해 대응, 이론 정리"], ch:"15",
       c:[["SOC structure, SIEM and SOAR, network forensics","SOC 구조와 SIEM·SOAR, 네트워크 포렌식"],["Incident response steps and governance","침해 대응 절차와 거버넌스"],["Review of all theory","전체 이론 정리"]],
-      s:["Last edits; teams approved by the professor submit to their journal","원고 최종 수정, 교수 승인을 받은 팀의 저널 투고"], d:["Final manuscript, submission receipt or readiness form, self-check","최종 원고, 투고 영수증 또는 투고 준비 확인서, 자가 점검표"] },
+      s:["Last edits; teams approved by the professor submit to their journal","원고 최종 수정, 교수 승인을 받은 조의 저널 투고"], d:["Final manuscript, submission receipt or readiness form, self-check","최종 원고, 투고 영수증 또는 투고 준비 확인서, 자가 점검표"] },
     { t:["Final: paper talk and oral exam","기말고사: 최종 논문 발표와 개인 구술"], exam:1,
       c:[["Results, contribution, limits and the link to security theory","연구 결과, 기여, 한계와 보안 이론의 연결"],["Individual questions on your part and on the theory","개인별 기여도와 이론 이해 구술"],["Final check of AI-use record and reference log","AI 사용 내역과 참고문헌 검증 기록 최종 확인"]],
       s:["All 9 teams present, 15 minutes each including the oral exam","9개 조 최종 발표, 구술 포함 조당 15분"], d:["Slides, individual contribution form","발표자료, 개인 기여도 확인서"] },
@@ -69,7 +69,7 @@ const COURSE = {
 
   // 배점 (합계 100)
   grades: [
-    { p:30, n:["Midterm","중간고사"], d:["Team draft 20, individual oral 10","팀 논문 초안 20, 개인 이론 구술 10"] },
+    { p:30, n:["Midterm","중간고사"], d:["Team draft 20, individual oral 10","조별 논문 초안 20, 개인 이론 구술 10"] },
     { p:40, n:["Final","기말고사"], d:["Finished paper 25, submission receipt or readiness 5, individual oral and contribution 10","완성 원고 25, 투고 영수증 또는 준비 기준 충족 5, 개인 구술·기여도 10"] },
     { p:20, n:["Coursework","과제"], d:["Talks 10 (professor 70%, peers 30%), quizzes 5, peer reviews 5","정규 발표 10(교수 70%, 동료 30%), 퀴즈 5, 동료 리뷰 5"] },
     { p:10, n:["Attendance","출석"], d:["University rule","학교 기준"] },
