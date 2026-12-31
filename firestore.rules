@@ -21,7 +21,8 @@ service cloud.firestore {
     match /members/{id} {
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name', 'team', 'email', 'status', 'at']) && d.keys().hasAll(['name', 'team', 'email', 'status', 'at'])
+        return d.keys().hasOnly(['name', 'sid', 'team', 'email', 'status', 'at']) && d.keys().hasAll(['name', 'sid', 'team', 'email', 'status', 'at'])
+          && text(d.sid, 4, 20) && d.sid.matches('[0-9A-Za-z-]+')
           && text(d.name, 1, 60) && team(d.team) && d.status == 'wait' && now(d.at)
           && request.auth.token.email_verified == true && d.email == request.auth.token.email;
       }
@@ -54,12 +55,12 @@ service cloud.firestore {
     match /submissions/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
-        && request.resource.data.keys().hasOnly(['week', 'team', 'url', 'note', 'by', 'at'])
+        && request.resource.data.keys().hasOnly(['week', 'team', 'url', 'note', 'by', 'uid', 'at'])
         && week(request.resource.data.week) && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.url, 12, 500) && request.resource.data.url.matches('https://[^\\s]+')
         && text(request.resource.data.note, 0, 1000)
-        && request.resource.data.by == me().name && now(request.resource.data.at);
+        && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
       allow delete: if admin();
     }
 
@@ -91,7 +92,7 @@ service cloud.firestore {
     match /proposals/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
-        && request.resource.data.keys().hasOnly(['week', 'team', 'q', 'options', 'answer', 'why', 'by', 'at'])
+        && request.resource.data.keys().hasOnly(['week', 'team', 'q', 'options', 'answer', 'why', 'by', 'uid', 'at'])
         && week(request.resource.data.week) && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.q, 5, 500) && text(request.resource.data.why, 10, 1000)
@@ -99,7 +100,7 @@ service cloud.firestore {
         && text(request.resource.data.options[0], 1, 300) && text(request.resource.data.options[1], 1, 300)
         && text(request.resource.data.options[2], 1, 300) && text(request.resource.data.options[3], 1, 300)
         && request.resource.data.answer is int && request.resource.data.answer >= 0 && request.resource.data.answer < 4
-        && request.resource.data.by == me().name && now(request.resource.data.at);
+        && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
       allow delete: if admin();
     }
 
@@ -107,11 +108,11 @@ service cloud.firestore {
     match /changes/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
-        && request.resource.data.keys().hasOnly(['week', 'team', 'what', 'why', 'by', 'at'])
+        && request.resource.data.keys().hasOnly(['week', 'team', 'what', 'why', 'by', 'uid', 'at'])
         && request.resource.data.week in [7, 13] && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.what, 5, 1000) && text(request.resource.data.why, 5, 1000)
-        && request.resource.data.by == me().name && now(request.resource.data.at);
+        && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
       allow delete: if admin();
     }
 

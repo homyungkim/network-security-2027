@@ -2,6 +2,7 @@
 // 영어 문장이 바뀌거나 여기에 없으면 그 자리에는 영어가 보입니다.
 const TR = {
 "Draft under review. Grading, team numbers and rules may still change.": ["یہ مسودہ زیرِ جائزہ ہے۔ نمبروں کی تقسیم، ٹیموں کی تعداد اور قواعد بدل سکتے ہیں۔", "Bu koʻrib chiqilayotgan qoralama. Baholash, jamoalar soni va qoidalar oʻzgarishi mumkin."],
+"Sign-in needed": ["سائن اِن ضروری", "Kirish kerak"],
 "Class room": ["کلاس روم", "Dars xonasi"],
 "Weeks": ["ہفتے", "Haftalar"],
 "Class and grading": ["کلاس اور نمبر", "Dars va baholash"],

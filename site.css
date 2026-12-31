@@ -117,3 +117,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 .shell #app .card{border:1px solid var(--line)}
 @media(max-width:860px){.shell #frame,.shell.shut #frame{grid-template-columns:52px minmax(0,1fr)}.shell #side{padding:4px;grid-area:1/1}.shell #app{grid-area:1/2}
 .shell:not(.shut) #side{width:min(280px,82vw);box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}}
+#side p{margin:4px 10px 2px;font-size:14px;color:var(--soft);font-weight:600}.shut #side p{display:none}
+#side .lock{margin-inline-start:auto;line-height:0}#side .lock svg{width:17px;height:17px}#side .n:not([hidden])+.lock{margin-inline-start:0}
+.shut #side .lock{position:absolute;bottom:2px;inset-inline-end:2px}.shut #side .lock svg{width:14px;height:14px;fill:var(--sea)}.shut #side [aria-current] .lock svg{fill:var(--ink)}
+#gate{display:grid;gap:14px;margin-top:14px}.shell section>h3{margin:20px 0 0}

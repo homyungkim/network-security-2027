@@ -34,6 +34,7 @@ const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12
   members: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.500 2.500 3.500 5.500', live: 'M3 5h18v11H3zM12 16v4M8 20h8M10 8l4 2.500-4 2.500z',
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
+  start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const app = $('app'), home = `<a href="./">${T('Course home', '강의 홈')}</a>`;
@@ -72,22 +73,35 @@ function start() {
   const badge = (k, n) => { const b = document.querySelector(`#side [data-k="${k}"] .n`); if (b) { b.textContent = n || ''; b.hidden = !n; } };
   const secs = () => [...app.querySelectorAll('section[data-k]')];
   const show = () => { const l = secs(); if (!l.length) return; const now = l.find(s => '#m-' + s.dataset.k === location.hash) ?? l[0];
-    l.forEach(s => { s.hidden = s !== now; }); document.querySelectorAll('#side a[data-k]').forEach(a => a.dataset.k === now.dataset.k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
+    l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k]').forEach(a => a.dataset.k === now.dataset.k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
   const go = k => { history.pushState(null, '', '#m-' + k); show(); };
   addEventListener('hashchange', show); addEventListener('popstate', show);
-  const menu = title => {
+  // guest: 로그인 전이거나 승인 전. 로그인이 필요한 항목에 자물쇠를 붙임
+  const menu = (title, guest) => {
+    const item = s => `<a href="#m-${s.dataset.k}" data-k="${s.dataset.k}">${icon(s.dataset.k)}<span>${s.querySelector('h2').innerHTML}</span><b class="n" hidden></b>${guest && !s.dataset.open && s.dataset.k !== 'start' ? `<i class="lock">${icon('lock')}</i>` : ''}</a>`;
+    const out = (k, n) => `<a href="./#${k}">${icon(k)}<span>${n}</span></a>`;
     $('nav').innerHTML = title;
-    $('side').innerHTML = `<button type="button" id="fold"></button>` + secs().map(s => `<a href="#m-${s.dataset.k}" data-k="${s.dataset.k}">${icon(s.dataset.k)}<span>${s.querySelector('h2').innerHTML}</span><b class="n" hidden></b></a>`).join('')
-      + `<hr><a href="./">${icon('home')}<span>${T('Course home', '강의 홈')}</span></a><button type="button" id="out">${icon('out')}<span>${T('Sign out', '로그아웃')}</span></button>`;
+    $('side').innerHTML = `<button type="button" id="fold"></button><p>${T('Open to everyone', '누구나 보기')}</p><a href="./">${icon('home')}<span>${T('Course home', '강의 홈')}</span></a>`
+      + out('route', T('Weeks', '주차')) + out('class', T('Class and grading', '수업과 평가')) + out('talks', T('Talks', '발표')) + out('check', T('Self-check', '자가 점검')) + secs().filter(s => s.dataset.open).map(item).join('')
+      + `<hr><p>${T('Sign-in needed', '로그인 필요')}</p>` + secs().filter(s => !s.dataset.open).map(item).join('')
+      + (user ? `<button type="button" id="out">${icon('out')}<span>${T('Sign out', '로그아웃')}</span></button>` : '');
     document.body.classList.add('shell'); fold(small.matches || get('fold', '') === '1'); show();
     $('fold').onclick = () => { const shut = !document.body.classList.contains('shut'); fold(shut); if (!small.matches) try { localStorage.setItem('cns.fold', shut ? '1' : ''); } catch {} };
     $('side').onclick = e => { const a = e.target.closest('a[data-k]'); if (a) { e.preventDefault(); go(a.dataset.k); if (small.matches) fold(true); } };
-    $('out').onclick = () => F.signOut(auth);
+    if (user) $('out').onclick = () => F.signOut(auth);
+  };
+  const recallSec = () => { const cw = COURSE.currentWeek || 1; return `<section class="band" data-k="recall" data-open="1"><h2>${T('Remember without notes', '보지 않고 떠올리기')}</h2><p>${T('Say each idea in your own words first. Then open the card and compare.', '먼저 자기 말로 설명해 본 뒤 카드를 열어 비교합니다.')}</p><label class="row" for="kw">${T('Week', '주차')}${sel('kw', Object.keys(CARDS).map(k => [k, k]), CARDS[cw - 1] ? cw - 1 : CARDS[cw] ? cw : 1)}</label><div id="recall"></div></section>`; };
+  const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(COURSE.weeks[w - 1].c[i])}</summary>${body(w, i)}</details>`).join(''); $('kw').onchange = recall; };
+  // 로그인, 등록, 승인 대기 화면. 로그인이 필요한 항목을 누르면 그 항목 아래에 같은 안내가 나옴
+  const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조가 내는 퀴즈'], ['changes', 'What we changed and why', '무엇을 왜 고쳤나'], ['ask', 'Ask the professor', '교수에게 질문']];
+  const gate = (h, html) => {
+    app.innerHTML = `<section class="band" data-k="start"><h2>${h}</h2></section>` + LOCKED.map(([k, en, ko]) => `<section class="band" data-k="${k}"><h2>${T(en, ko)}</h2><p>${T('Only approved students can use this menu, so we know who wrote each entry.', '누가 썼는지 확인할 수 있도록, 승인받은 학생만 쓰는 메뉴입니다.')}</p><h3>${h}</h3></section>`).join('') + recallSec() + `<div id="gate">${html}</div>`;
+    menu(`<p><b>${T('Class room', '수업 참여')}</b></p>`, true); recall();
   };
   F.onAuthStateChanged(auth, async u => {
     off(); user = u; state = null; dirty.clear(); nav(u);
     if (!u) {
-      page(T('Class room', '수업 참여'), `<p>${T('Take the quiz, hand in team work, review talks and ask the professor.', '퀴즈, 조별 제출, 동료평가, 교수에게 질문하기를 여기서 합니다.')}</p>
+      gate(T('Sign in', '로그인'), `<p>${T('Take the quiz, hand in team work, review talks and ask the professor.', '퀴즈, 조별 제출, 동료평가, 교수에게 질문하기를 여기서 합니다.')}</p>
         <button type="button" id="in" class="go">${T('Sign in with Google', 'Google 계정으로 로그인')}</button>${privacy}`);
       $('in').onclick = login; return;
     }
@@ -96,26 +110,26 @@ function start() {
       if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && professor();
       if (u !== user) return;
       watch(D('members', u.uid), s => {
-        const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name : 'new';
+        const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name + m.sid : 'new';
         if (k === state) return; state = k;
         !m ? join() : m.status === 'ok' ? student(m) : waiting(m);
       });
     } catch (e) { lost(e); }
   });
 
-  const privacy = `<p class="note">${T('We store your name, email, team and what you send here. Only you and the professor can see your quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 이메일, 조, 여기서 보낸 내용을 저장합니다. 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
+  const privacy = `<p class="note">${T('We store your name, student number, email, team and what you send here. Only you and the professor can see your student number, quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
   const nine = [1,2,3,4,5,6,7,8,9].map(n => [n, n]);
 
   function join(m) {
-    nav(user);
-    page(T('Join the class', '수업 등록'), `<form id="jf" class="form"><label for="jn">${T('Your name in English', '영문 이름')}<input id="jn" maxlength="60" required value="${esc(m?.name ?? user.displayName ?? '')}"></label>
+    gate(T('Join the class', '수업 등록'), `<form id="jf" class="form"><label for="jn">${T('Your name in English', '영문 이름')}<input id="jn" maxlength="60" required value="${esc(m?.name ?? user.displayName ?? '')}"></label>
+      <label for="js">${T('Student number', '학번')}<input id="js" minlength="4" maxlength="20" pattern="[0-9A-Za-z\\-]+" autocomplete="off" dir="ltr" required value="${esc(m?.sid)}"></label>
       <label for="jt">${T('My team', '우리 조')}${sel('jt', nine, m?.team ?? get('team', 1))}</label><button class="go">${T('Send request', '등록 요청')}</button></form>${privacy}
       <p class="note">${esc(user.email)}</p><p class="note" dir="ltr">ID ${esc(user.uid)}</p>`);
     $('jf').onsubmit = e => { e.preventDefault(); const n = $('jn').value.trim(); if (!n) return; state = null;
-      run(e.submitter, () => F.setDoc(D('members', user.uid), { name: n, team: +$('jt').value, email: user.email, status: 'wait', at: now() }), 'Request sent.', '요청을 보냈습니다.'); };
+      run(e.submitter, () => F.setDoc(D('members', user.uid), { name: n, sid: $('js').value.trim(), team: +$('jt').value, email: user.email, status: 'wait', at: now() }), 'Request sent.', '요청을 보냈습니다.'); };
   }
   function waiting(m) {
-    page(T('Waiting for approval', '승인을 기다리는 중'), `<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p><p>${T('The professor will approve your request. This page opens by itself.', '교수가 요청을 승인하면 이 화면이 저절로 열립니다.')}</p><button type="button" id="again">${T('Change name or team', '이름이나 조 고치기')}</button>`);
+    gate(T('Waiting for approval', '승인을 기다리는 중'), `<p><b>${esc(m.name)}</b>, <span dir="ltr">${esc(m.sid)}</span>, ${tm(m.team)}</p><p>${T('The professor will approve your request. This page opens by itself.', '교수가 요청을 승인하면 이 화면이 저절로 열립니다.')}</p><button type="button" id="again">${T('Change my details', '등록 정보 고치기')}</button>`);
     $('again').onclick = () => join(m);
   }
 
@@ -135,7 +149,7 @@ function start() {
     <section class="band" data-k="changes"><h2>${T('What we changed and why', '무엇을 왜 고쳤나')}</h2><p>${T('After the reviews in weeks 7 and 13, write one change to your paper and the reason. The oral exam may ask about it.', '7주차와 13주차 리뷰 뒤에 원고에서 고친 것 하나와 그 이유를 적습니다. 구술 때 물어볼 수 있습니다.')}</p>
       <form id="cf" class="form"><label for="cwk">${T('Week', '주차')}${sel('cwk', [[7, 7], [13, 13]], cw > 8 ? 13 : 7)}</label><label for="ca">${T('What did you change?', '무엇을 고쳤나요?')}<textarea id="ca" rows="2" minlength="5" maxlength="1000" required></textarea></label>
       <label for="cb">${T('Why?', '왜 고쳤나요?')}<textarea id="cb" rows="2" minlength="5" maxlength="1000" required></textarea></label><button class="go">${T('Save', '저장')}</button></form><div id="chg"></div></section>
-    <section class="band" data-k="recall"><h2>${T('Remember without notes', '보지 않고 떠올리기')}</h2><p>${T('Say each idea in your own words first. Then open the card and compare.', '먼저 자기 말로 설명해 본 뒤 카드를 열어 비교합니다.')}</p><label class="row" for="kw">${T('Week', '주차')}${sel('kw', Object.keys(CARDS).map(k => [k, k]), CARDS[cw - 1] ? cw - 1 : CARDS[cw] ? cw : 1)}</label><div id="recall"></div></section>
+    ${recallSec()}
     <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
@@ -156,7 +170,7 @@ function start() {
     let subs = [];
     watch(F.query(C('submissions'), F.where('team', '==', m.team)), s => { subs = rows(s).sort(by('week')); paint('subs', subs.length ? `<ul class="list">${subs.map(x => `<li><b>${wk(x.week)}</b> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(x.url)}</a> <span dir="auto">${esc(x.note)}</span> <small dir="ltr">${esc(x.by)}, ${when(x.at)}</small></li>`).join('')}</ul>` : ''); });
     $('sf').onsubmit = async e => { e.preventDefault(); const w = +$('sw').value;
-      if (await run(e.submitter, () => F.setDoc(D('submissions', `w${w}_t${m.team}`), { week: w, team: m.team, url: $('su').value.trim(), note: $('sn').value.trim(), by: m.name, at: now() }), 'Handed in.', '제출했습니다.')) { $('su').value = $('sn').value = ''; clean('su', 'sn'); } };
+      if (await run(e.submitter, () => F.setDoc(D('submissions', `w${w}_t${m.team}`), { week: w, team: m.team, url: $('su').value.trim(), note: $('sn').value.trim(), by: m.name, uid: user.uid, at: now() }), 'Handed in.', '제출했습니다.')) { $('su').value = $('sn').value = ''; clean('su', 'sn'); } };
 
     let live = null, pulse = null;
     const drawLive = () => { const c = live?.on && CARDS[live.week]?.[live.step], key = c ? `${live.week}-${live.step}` : ''; badge('live', c ? '●' : '');
@@ -170,14 +184,13 @@ function start() {
     watch(F.query(C('proposals'), F.where('team', '==', m.team)), s => paint('props', rows(s).sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${wk(p.week)}, <span dir="auto">${esc(p.by)}</span></p><h3 dir="auto">${esc(p.q)}</h3><p dir="auto">${esc(p.options[p.answer])}</p></article>`).join('')));
     $('pf').onsubmit = async e => { e.preventDefault(); const w = +$('pw').value, o = [0,1,2,3].map(i => $('po' + i).value.trim()), a = w % 4; // 정답이 늘 1번에 오지 않게 자리를 옮김
       const options = o.slice(1); options.splice(a, 0, o[0]);
-      if (await run(e.submitter, () => F.setDoc(D('proposals', `w${w}_t${m.team}`), { week: w, team: m.team, q: $('pq').value.trim(), options, answer: a, why: $('pe').value.trim(), by: m.name, at: now() }), 'Question sent.', '문제를 보냈습니다.')) { const ids = ['pq', 'pe', 'po0', 'po1', 'po2', 'po3']; ids.forEach(i => $(i).value = ''); clean(...ids); } };
+      if (await run(e.submitter, () => F.setDoc(D('proposals', `w${w}_t${m.team}`), { week: w, team: m.team, q: $('pq').value.trim(), options, answer: a, why: $('pe').value.trim(), by: m.name, uid: user.uid, at: now() }), 'Question sent.', '문제를 보냈습니다.')) { const ids = ['pq', 'pe', 'po0', 'po1', 'po2', 'po3']; ids.forEach(i => $(i).value = ''); clean(...ids); } };
 
     watch(F.query(C('changes'), F.where('team', '==', m.team)), s => paint('chg', rows(s).sort(by('week')).map(c => `<article class="card"><p class="tag">${wk(c.week)}, <span dir="auto">${esc(c.by)}</span></p><p dir="auto">${esc(c.what)}</p><p class="reply" dir="auto">${esc(c.why)}</p></article>`).join('')));
     $('cf').onsubmit = async e => { e.preventDefault(); const w = +$('cwk').value;
-      if (await run(e.submitter, () => F.setDoc(D('changes', `w${w}_t${m.team}`), { week: w, team: m.team, what: $('ca').value.trim(), why: $('cb').value.trim(), by: m.name, at: now() }))) { $('ca').value = $('cb').value = ''; clean('ca', 'cb'); } };
+      if (await run(e.submitter, () => F.setDoc(D('changes', `w${w}_t${m.team}`), { week: w, team: m.team, what: $('ca').value.trim(), why: $('cb').value.trim(), by: m.name, uid: user.uid, at: now() }))) { $('ca').value = $('cb').value = ''; clean('ca', 'cb'); } };
 
-    const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(COURSE.weeks[w - 1].c[i])}</summary>${body(w, i)}</details>`).join(''); };
-    $('kw').onchange = recall; recall();
+    recall();
 
     let week = 0, revs = {};
     const ITEMS = [['Link to theory', '이론 연결'], ['Evidence', '근거'], ['Critical review', '비판적 검토'], ['Answers', '질의 대응']];
@@ -202,7 +215,7 @@ function start() {
   function professor() {
     setLang('ko');
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [] };
-    const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
+    const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
     app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
     <section class="band" lang="ko" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
     <section class="band" lang="ko" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
@@ -216,18 +229,18 @@ function start() {
     menu('<h1 lang="ko">교수 화면</h1>');
     const draw = {
       members() { badge('members', S.members.filter(m => m.status !== 'ok').length); const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
-        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${sel('mt' + m.id, nine, m.team)}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button></td></tr>`;
-        const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>조</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
+        const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, nine, m.team)}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button></td></tr>`;
+        const tab = (l, ok) => `<div class="scroll"><table><thead><tr><th>이름</th><th>학번</th><th>조</th><th>이메일</th><th></th></tr></thead><tbody>${l.map(m => line(m, ok)).join('')}</tbody></table></div>`;
         paint('pm', `<h3>승인 대기 ${w.length}명</h3>${w.length ? tab(w) : '<p>기다리는 학생이 없습니다.</p>'}<details><summary>등록한 학생 ${o.length}명</summary>${tab(o, 1)}</details>`); },
       quizzes() { paint('pq', S.quizzes.sort((a, b) => time(b) - time(a)).map(q => { const a = S.answers.filter(x => x.quiz === q.id), k = S.keys.find(x => x.id === q.id)?.answer;
         return `<article class="card"><p class="tag">${q.week}주차, ${q.open ? '응답 받는 중' : q.at0 ? '마감' : '열기 전'}, ${a.length}명 응답</p><h3>${esc(q.q)}</h3>${q.options.map((o, i) => { const n = a.filter(x => x.choice === i).length; return `<div class="res"><span>${i + 1}. ${esc(o)}${i === k ? ' <b>정답</b>' : ''}</span><i style="width:${a.length ? n / a.length * 100 : 0}%"></i><b>${n}</b></div>`; }).join('')}
         <div class="opts"><button type="button" class="${q.open ? '' : 'go'}" data-open="${q.id}">${q.open ? '마감하고 정답 공개' : q.at0 ? '다시 열기' : '학생에게 열기'}</button>${a.length ? '' : `<button type="button" data-dq="${q.id}">삭제</button>`}</div></article>`; }).join('')); },
-      questions() { badge('ask', S.questions.filter(q => !q.reply).length); paint('pa', S.questions.sort((a, b) => !!a.reply - !!b.reply || time(b) - time(a)).map(q => `<article class="card"><p class="tag">${esc(name(q.uid))}, ${teamOf(q.uid)}조, ${when(q.at)}</p><p dir="auto">${esc(q.text)}</p><label for="a${q.id}">답<textarea id="a${q.id}" rows="2" maxlength="2000">${esc(q.reply)}</textarea></label><button type="button" class="go" data-re="${q.id}">${q.reply ? '답 고치기' : '답 보내기'}</button></article>`).join('') || '<p>아직 질문이 없습니다.</p>'); },
+      questions() { badge('ask', S.questions.filter(q => !q.reply).length); paint('pa', S.questions.sort((a, b) => !!a.reply - !!b.reply || time(b) - time(a)).map(q => `<article class="card"><p class="tag">${esc(who(q))}, ${teamOf(q.uid)}조, ${when(q.at)}</p><p dir="auto">${esc(q.text)}</p><label for="a${q.id}">답<textarea id="a${q.id}" rows="2" maxlength="2000">${esc(q.reply)}</textarea></label><button type="button" class="go" data-re="${q.id}">${q.reply ? '답 고치기' : '답 보내기'}</button></article>`).join('') || '<p>아직 질문이 없습니다.</p>'); },
       submissions() { const w = [...new Set(S.submissions.map(x => x.week))].sort((a, b) => b - a);
-        paint('ps', w.map(n => `<h3>${n}주차</h3><ul class="list">${nine.map(([t]) => { const x = S.submissions.find(y => y.week === n && y.team === t); return `<li><b>${t}조</b> ${x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a> ${esc(x.note)} <small>${esc(x.by)}, ${when(x.at)}</small>` : '<small>아직 없음</small>'}</li>`; }).join('')}</ul>`).join('') || '<p>아직 제출이 없습니다.</p>'); },
+        paint('ps', w.map(n => `<h3>${n}주차</h3><ul class="list">${nine.map(([t]) => { const x = S.submissions.find(y => y.week === n && y.team === t); return `<li><b>${t}조</b> ${x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a> ${esc(x.note)} <small>${esc(who(x))}, ${when(x.at)}</small>` : '<small>아직 없음</small>'}</li>`; }).join('')}</ul>`).join('') || '<p>아직 제출이 없습니다.</p>'); },
       reviews() { const g = {}; S.reviews.forEach(r => (g[r.week * 100 + r.team] ??= []).push(r));
         paint('pr', Object.keys(g).sort((a, b) => b - a).map(k => { const l = g[k], av = i => (l.reduce((s, r) => s + r.s[i], 0) / l.length).toFixed(1), tot = (l.reduce((s, r) => s + r.s[0] + r.s[1] + r.s[2] + r.s[3], 0) / l.length).toFixed(1);
-          return `<details class="card"><summary><b>${Math.floor(k / 100)}주차 ${k % 100}조</b> 평균 ${tot} / 20, ${l.length}명</summary><p class="tag">이론 연결 ${av(0)}, 근거 ${av(1)}, 비판적 검토 ${av(2)}, 질의 대응 ${av(3)}</p><ul class="list">${l.map(r => `<li><b>${esc(name(r.uid))}</b> ${r.s.join(', ')} <span dir="auto">${esc(r.reason)}</span></li>`).join('')}</ul></details>`; }).join('') || '<p>아직 평가가 없습니다.</p>'); },
+          return `<details class="card"><summary><b>${Math.floor(k / 100)}주차 ${k % 100}조</b> 평균 ${tot} / 20, ${l.length}명</summary><p class="tag">이론 연결 ${av(0)}, 근거 ${av(1)}, 비판적 검토 ${av(2)}, 질의 대응 ${av(3)}</p><ul class="list">${l.map(r => `<li><b>${esc(who(r))}</b> ${r.s.join(', ')} <span dir="auto">${esc(r.reason)}</span></li>`).join('')}</ul></details>`; }).join('') || '<p>아직 평가가 없습니다.</p>'); },
     };
     let live = null;
     draw.pulse = () => { const c = live?.on && CARDS[live.week], p = S.pulse.filter(x => x.key === `${live?.week}-${live?.step}`);
@@ -239,10 +252,10 @@ function start() {
     const setLive = o => run(null, () => F.setDoc(D('settings', 'live'), { on: true, week: 1, step: 0, look: false, note: '', ...live, ...o }), 'Done.', '학생 화면에 반영했습니다.');
     watch(D('settings', 'live'), s => { live = s.data(); if (live?.on) $('lw').value = live.week; draw.pulse(); });
     $('lw').onchange = () => { if (live?.on) { clean('ln'); setLive({ week: +$('lw').value, step: 0, note: '', look: false }); } };
-    draw.proposals = () => paint('pp', S.proposals.sort(by('team')).sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${p.week}주차 ${p.team}조, ${esc(p.by)}</p><h3>${esc(p.q)}</h3><ul>${p.options.map((o, i) => `<li>${esc(o)}${i === p.answer ? ' <b>(정답)</b>' : ''}</li>`).join('')}</ul><p>${esc(p.why)}</p><button type="button" data-use="${p.id}">퀴즈 칸으로 가져가기</button></article>`).join('') || '<p>아직 없습니다.</p>');
-    draw.changes = () => paint('pc', S.changes.sort(by('team')).sort(by('week', -1)).map(c => `<article class="card"><p class="tag">${c.week}주차 ${c.team}조, ${esc(c.by)}</p><p>${esc(c.what)}</p><p class="reply">${esc(c.why)}</p></article>`).join('') || '<p>아직 없습니다.</p>');
+    draw.proposals = () => paint('pp', S.proposals.sort(by('team')).sort(by('week', -1)).map(p => `<article class="card"><p class="tag">${p.week}주차 ${p.team}조, ${esc(who(p))}</p><h3>${esc(p.q)}</h3><ul>${p.options.map((o, i) => `<li>${esc(o)}${i === p.answer ? ' <b>(정답)</b>' : ''}</li>`).join('')}</ul><p>${esc(p.why)}</p><button type="button" data-use="${p.id}">퀴즈 칸으로 가져가기</button></article>`).join('') || '<p>아직 없습니다.</p>');
+    draw.changes = () => paint('pc', S.changes.sort(by('team')).sort(by('week', -1)).map(c => `<article class="card"><p class="tag">${c.week}주차 ${c.team}조, ${esc(who(c))}</p><p>${esc(c.what)}</p><p class="reply">${esc(c.why)}</p></article>`).join('') || '<p>아직 없습니다.</p>');
     draw.keys = draw.answers = draw.quizzes;
-    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); } }));
+    Object.keys(S).forEach(c => watch(C(c), s => { S[c] = rows(s); draw[c](); if (c === 'members') { draw.questions(); draw.reviews(); draw.submissions(); draw.proposals(); draw.changes(); } }));
     watch(D('settings', 'class'), s => { $('rw').value = s.data()?.reviewWeek || 0; });
     $('rw').onchange = () => run(null, () => F.setDoc(D('settings', 'class'), { reviewWeek: +$('rw').value }));
     $('nq').onsubmit = async e => { e.preventDefault(); const o = $('no').value.split('\n').map(x => x.trim()).filter(Boolean), a = +$('na').value;
@@ -261,13 +274,13 @@ function start() {
       if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
       if (d.csv) csv(d.csv); };
     const csv = k => { const q = i => S.quizzes.find(x => x.id === i), day = x => x.at?.toDate?.().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }) ?? '';
-      const M = { members: [['이름', '조', '이메일', '상태'], m => [m.name, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],
-        answers: [['주차', '문제', '이름', '조', '답', '맞음', '시각'], a => [q(a.quiz)?.week, q(a.quiz)?.q, name(a.uid), teamOf(a.uid), a.choice + 1, S.keys.find(x => x.id === a.quiz)?.answer === a.choice ? 1 : 0, day(a)]],
-        submissions: [['주차', '조', '링크', '메모', '낸 사람', '시각'], x => [x.week, x.team, x.url, x.note, x.by, day(x)]],
-        reviews: [['주차', '발표 조', '평가자', '평가자 조', '이론 연결', '근거', '비판적 검토', '질의 대응', '합계', '이유', '시각'], r => [r.week, r.team, name(r.uid), teamOf(r.uid), ...r.s, r.s.reduce((a, b) => a + b), r.reason, day(r)]],
-        questions: [['이름', '조', '질문', '답', '시각'], x => [name(x.uid), teamOf(x.uid), x.text, x.reply, day(x)]],
-        proposals: [['주차', '조', '문제', '보기1', '보기2', '보기3', '보기4', '정답 번호', '근거', '쓴 사람', '시각'], p => [p.week, p.team, p.q, ...p.options, p.answer + 1, p.why, p.by, day(p)]],
-        changes: [['주차', '조', '고친 것', '이유', '쓴 사람', '시각'], c => [c.week, c.team, c.what, c.why, c.by, day(c)]] }[k];
+      const M = { members: [['이름', '학번', '조', '이메일', '상태'], m => [m.name, m.sid, m.team, m.email, m.status === 'ok' ? '승인' : '대기']],
+        answers: [['주차', '문제', '이름', '학번', '조', '답', '맞음', '시각'], a => [q(a.quiz)?.week, q(a.quiz)?.q, name(a.uid), sidOf(a.uid), teamOf(a.uid), a.choice + 1, S.keys.find(x => x.id === a.quiz)?.answer === a.choice ? 1 : 0, day(a)]],
+        submissions: [['주차', '조', '링크', '메모', '낸 사람', '학번', '시각'], x => [x.week, x.team, x.url, x.note, x.by, sidOf(x.uid), day(x)]],
+        reviews: [['주차', '발표 조', '평가자', '학번', '평가자 조', '이론 연결', '근거', '비판적 검토', '질의 대응', '합계', '이유', '시각'], r => [r.week, r.team, name(r.uid), sidOf(r.uid), teamOf(r.uid), ...r.s, r.s.reduce((a, b) => a + b), r.reason, day(r)]],
+        questions: [['이름', '학번', '조', '질문', '답', '시각'], x => [name(x.uid), sidOf(x.uid), teamOf(x.uid), x.text, x.reply, day(x)]],
+        proposals: [['주차', '조', '문제', '보기1', '보기2', '보기3', '보기4', '정답 번호', '근거', '쓴 사람', '학번', '시각'], p => [p.week, p.team, p.q, ...p.options, p.answer + 1, p.why, p.by, sidOf(p.uid), day(p)]],
+        changes: [['주차', '조', '고친 것', '이유', '쓴 사람', '학번', '시각'], c => [c.week, c.team, c.what, c.why, c.by, sidOf(c.uid), day(c)]] }[k];
       // 엑셀이 수식으로 읽지 않도록 = + - @ 로 시작하는 글 앞에 '를 붙임
       const cell = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [M[0], ...S[k].map(M[1])].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `network-security-${k}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };

@@ -13,9 +13,9 @@ const COURSE = {
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.
   links: [
     { url: "", name: ["Lecture slides", "강의자료"],      note: ["English slides, 10 key terms and a one-page summary, 3 days before class", "수업 3일 전 영어 PPT, 핵심 용어 10개, 한 쪽 요약"] },
-    { url: "https://homyungkim.github.io/network-security-2027/class.html", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, right after the lecture", "강의 직후 10분, 4문항"] },
-    { url: "https://homyungkim.github.io/network-security-2027/class.html", name: ["Submit your work", "과제 제출"],   note: ["Slides and English notes, 24 hours before class", "발표자료와 영어 요약 노트, 수업 24시간 전"] },
-    { url: "https://homyungkim.github.io/network-security-2027/class.html", name: ["Peer review", "동료평가"],         note: ["Score each talk and give one sentence of evidence", "발표마다 점수와 근거 한 문장"] },
+    { url: "https://homyungkim.github.io/network-security-2027/class.html#m-quiz", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, right after the lecture", "강의 직후 10분, 4문항"] },
+    { url: "https://homyungkim.github.io/network-security-2027/class.html#m-submit", name: ["Submit your work", "과제 제출"],   note: ["Slides and English notes, 24 hours before class", "발표자료와 영어 요약 노트, 수업 24시간 전"] },
+    { url: "https://homyungkim.github.io/network-security-2027/class.html#m-review", name: ["Peer review", "동료평가"],         note: ["Score each talk and give one sentence of evidence", "발표마다 점수와 근거 한 문장"] },
   ],
 
   // t 강의 주제, c 배울 내용, s 학생 활동, d 제출물
