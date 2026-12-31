@@ -2,14 +2,14 @@
 // [영어, 한국어] 순서로 적습니다.
 const COURSE = {
   // 수업 일정의 처음 값입니다. 교수 화면의 '수업 일정'에서 저장하면 그 값이 먼저 쓰입니다. temp 는 확정 전이라는 뜻입니다.
-  schedule: { first: "2027-03-02", start: "18:00", end: "21:00", temp: true },
+  schedule: { first: "2027-03-02", start: "18:00", end: "20:40", room: "제2호관 322", temp: true },
   currentWeek: 0,          // 0이면 일정의 날짜를 보고 이번 주차를 스스로 고릅니다. 직접 정하려면 1~15를 적습니다.
   draft: true,             // 내용이 확정되면 false 로 바꾸면 '초안' 띠가 사라집니다.
 
   // 공지: 맨 위가 가장 최근입니다.
   notices: [
-    ["The classroom will be posted here once it is confirmed.",
-     "강의실은 확정되면 여기에 올립니다."],
+    ["The class time and room are at the top of this page. They may still change before the first class.",
+     "수업 시간과 강의실은 이 화면 맨 위에 있습니다. 첫 수업 전까지 바뀔 수 있습니다."],
   ],
 
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.

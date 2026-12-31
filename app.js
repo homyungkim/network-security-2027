@@ -36,13 +36,15 @@ const plus = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOStr
 const setSchedule = s => {
   const hm = /^\d\d:\d\d$/, weeks = {}; for (const w in s.weeks) if (+w >= 1 && +w <= 15 && /^\d{4}-\d\d-\d\d$/.test(s.weeks[w])) weeks[w] = s.weeks[w];
   if (!hm.test(s.start) || !hm.test(s.end) || !Object.keys(weeks).length) return;
-  sched = { start: s.start, end: s.end, temp: !!s.temp, weeks };
+  sched = { start: s.start, end: s.end, temp: !!s.temp, weeks, room: String(s.room ?? base.room ?? '').slice(0, 60) };
   // 오늘이 든 주(월~일)의 주차. 개강 전은 0
   const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), mon = plus(today, -((new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7)), end = plus(mon, 6);
   C.currentWeek = fixed || +(Object.keys(weeks).find(w => weeks[w] >= mon && weeks[w] <= end) ?? Object.keys(weeks).filter(w => weeks[w] < mon).pop() ?? 0);
   const count = {}; Object.values(weeks).forEach(d => { const k = new Date(d + 'T00:00:00Z').getUTCDay(); (count[k] ??= []).push(d); }); const top = Object.values(count).sort((a, b) => b.length - a.length)[0][0], first = Object.values(weeks).sort()[0];
+  // '제2호관 322' 꼴이면 다른 언어로도 바꿔 보이고, 아니면 적은 그대로 보임
+  const r = esc(sched.room), m = sched.room.match(/^제?\s*(\d+)\s*호관\s*([\w-]+)호?$/), room = m ? [`Building ${m[1]}, Room ${m[2]}`, r, `عمارت ${m[1]}، کمرہ ${m[2]}`, `${m[1]}-bino, ${m[2]}-xona`] : [r, r, r, r];
   const a = fmt(top, { weekday: 'long' }), b = fmt(first, { month: 'long', day: 'numeric' }), t = `${s.start}\u2013${s.end}`;
-  $('when').innerHTML = `<b>${two(['Class time', '수업 시간'])}</b> ${two([`Every ${a[0]} ${t}, from ${b[0]}`, `매주 ${a[1]} ${t}, ${b[1]} 시작`, `ہر ${a[2]} \u2066${t}\u2069، ${b[2]} سے`, `Har ${a[3]} ${t}, ${b[3]}dan boshlab`])}${s.temp ? ` <mark>${two(['Not final', '확정 전'])}</mark>` : ''}`;
+  $('when').innerHTML = `<b>${two(['Class time', '수업 시간'])}</b> ${two([`Every ${a[0]} ${t}, from ${b[0]}`, `매주 ${a[1]} ${t}, ${b[1]} 시작`, `ہر ${a[2]} \u2066${t}\u2069، ${b[2]} سے`, `Har ${a[3]} ${t}, ${b[3]}dan boshlab`])}${r ? ` <span class="room">${two(room)}</span>` : ''}${s.temp ? ` <mark>${two(['Not final', '확정 전'])}</mark>` : ''}`;
   show(picked || C.currentWeek || 1);
 };
 globalThis.setSchedule = setSchedule;
