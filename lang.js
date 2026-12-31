@@ -17,7 +17,7 @@ const TR = {
 "Rules": ["قواعد", "Qoidalar"],
 "Self-check": ["خود جانچ", "Oʻzini tekshirish"],
 "Network Security": ["نیٹ ورک سیکیورٹی", "Tarmoq xavfsizligi"],
-"Graduate course, spring 2027. Department of AI Security, Kyungwoon University. Professor Homyung Kim. 3 credits.": ["گریجویٹ کورس، بہار 2027۔ شعبۂ AI سیکیورٹی، Kyungwoon University۔ پروفیسر Homyung Kim۔ 3 کریڈٹ۔", "Magistratura kursi, 2027-yil bahor. Kyungwoon University, AI xavfsizligi kafedrasi. Professor Homyung Kim. 3 kredit."],
+"Spring semester 2027, Kyungwoon University Graduate School, Department of AI Security. Professor Homyung Kim. 3 credits.": ["بہار سمسٹر 2027، کیونگ وون یونیورسٹی گریجویٹ اسکول، شعبۂ AI سیکیورٹی۔ پروفیسر Homyung Kim۔ 3 کریڈٹ۔", "2027-yil bahorgi semestr, Kyungwoon universiteti magistraturasi, AI xavfsizligi kafedrasi. Professor Homyung Kim. 3 kredit."],
 "Notices": ["اعلانات", "E’lonlar"],
 "The class time and room are at the top of this page. They may still change before the first class.": ["کلاس کا وقت اور کمرہ اس صفحے کے اوپر ہے۔ پہلی کلاس سے پہلے یہ بدل سکتے ہیں۔", "Dars vaqti va xona shu sahifaning yuqorisida. Birinchi darsgacha oʻzgarishi mumkin."],
 "Class time": ["کلاس کا وقت", "Dars vaqti"],
