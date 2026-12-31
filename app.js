@@ -37,8 +37,8 @@ function show(n) {
 show(C.currentWeek || 1);
 
 $('links').innerHTML = C.links.map(l => {
-  const ok = /^https:\/\//.test(l.url), body = `<b>${two(l.name)}</b><span>${two(l.note)}</span>`;
-  return ok ? `<a href="${esc(l.url)}">${body}<i>${two(['Open', '열기'])}${l.url.includes('class.html') ? ` (${two(['Sign-in needed', '로그인 필요'])})` : ''}</i></a>` : `<div>${body}<i>${two(['Not open yet', '아직 열리지 않음'])}</i></div>`;
+  const ok = /^(https:\/\/|#m-)/.test(l.url), body = `<b>${two(l.name)}</b><span>${two(l.note)}</span>`;
+  return ok ? `<a href="${esc(l.url)}">${body}<i>${two(['Open', '열기'])}${l.url.startsWith('#m-') ? ` (${two(['Sign-in needed', '로그인 필요'])})` : ''}</i></a>` : `<div>${body}<i>${two(['Not open yet', '아직 열리지 않음'])}</i></div>`;
 }).join('');
 $('notices').innerHTML = C.notices.map(n => `<li>${two(n)}</li>`).join('');
 $('grades').innerHTML = C.grades.map(g => `<div><b>${g.p}</b><div><strong>${two(g.n)}</strong><span>${two(g.d)}</span><i style="width:${g.p / 40 * 100}%"></i></div></div>`).join('');

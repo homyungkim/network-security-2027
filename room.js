@@ -34,14 +34,13 @@ const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12
   members: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.500 2.500 3.500 5.500', live: 'M3 5h18v11H3zM12 16v4M8 20h8M10 8l4 2.500-4 2.500z',
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
-  start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
+  start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', paper: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', rules: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
   att: 'M5 4h14v16H5zM9 2v4M15 2v4M8 13l3 3 5-6',
   run: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', watch: 'M3 4h18v12H3zM7 12l3-4 3 3 4-5M8 20h8',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
-const app = $('app'), home = `<a href="./">${T('Course home', '강의 홈')}</a>`;
+const app = $('app');
 const page = (h, body) => { app.innerHTML = `<section class="band"><h1>${h}</h1>${body}</section>`; };
-$('nav').innerHTML = home;
 
 if (!FIREBASE_CONFIG) { page(T('Class room', '수업 참여'), `<p>${T('This page is not open yet.', '아직 열리지 않았습니다.')}</p>`); }
 else start();
@@ -67,47 +66,55 @@ function start() {
     try { await F.signInWithPopup(auth, new F.GoogleAuthProvider()); }
     catch (e) { console.error(e); if (!/closed-by-user|cancelled/.test(e.code)) say('Sign-in did not work. Allow pop-ups and try again.', '로그인하지 못했습니다. 팝업을 허용하고 다시 해 주세요.', 1); }
   };
-  const nav = who => { document.body.classList.remove('shell'); $('side').innerHTML = ''; $('nav').innerHTML = home + (who ? `<button type="button" id="out" class="flat">${T('Sign out', '로그아웃')}</button>` : ''); if (who) $('out').onclick = () => F.signOut(auth); };
 
   // 왼쪽 메뉴: 고른 항목만 본문에 보임. 접으면 아이콘만 남음
   const small = matchMedia('(max-width:860px)');
   const fold = shut => { document.body.classList.toggle('shut', shut); const b = $('fold'); b.setAttribute('aria-expanded', !shut); b.innerHTML = icon('menu') + `<span>${shut ? T('Open menu', '메뉴 펼치기') : T('Fold menu', '메뉴 접기')}</span>`; };
   const badge = (k, n) => { const b = document.querySelector(`#side [data-k="${k}"] .n`); if (b) { b.textContent = n || ''; b.hidden = !n; } };
   const secs = () => [...app.querySelectorAll('section[data-k]')];
-  const show = () => { const l = secs(); if (!l.length) return; const now = l.find(s => '#m-' + s.dataset.k === location.hash) ?? l[0];
-    l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k]').forEach(a => a.dataset.k === now.dataset.k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); };
+  // 공개 항목(#pub)과 로그인 항목(#app)을 한 화면에 두고 고른 것만 보임. 그래서 메뉴와 로그인 상태가 그대로 남음
+  const PUB = [['home', 'Course home', '강의 홈'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '팀 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
+  let shown = '';
+  const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '') || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
+    $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });
+    l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && now && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; };
   const go = k => { history.pushState(null, '', '#m-' + k); show(); };
   addEventListener('hashchange', show); addEventListener('popstate', show);
   // guest: 로그인 전이거나 승인 전. 로그인이 필요한 항목에 자물쇠를 붙임
   const menu = (title, guest) => {
     const item = s => `<a href="#m-${s.dataset.k}" data-k="${s.dataset.k}">${icon(s.dataset.k)}<span>${s.querySelector('h2').innerHTML}</span><b class="n" hidden></b>${guest && !s.dataset.open && s.dataset.k !== 'start' ? `<i class="lock">${icon('lock')}</i>` : ''}</a>`;
-    const out = (k, n) => `<a href="./#${k}">${icon(k)}<span>${n}</span></a>`;
     $('nav').innerHTML = title;
-    $('side').innerHTML = `<button type="button" id="fold"></button><p>${T('Open to everyone', '누구나 보기')}</p><a href="./">${icon('home')}<span>${T('Course home', '강의 홈')}</span></a>`
-      + out('route', T('Weeks', '주차')) + out('class', T('Class and grading', '수업과 평가')) + out('talks', T('Talks', '발표')) + out('check', T('Self-check', '자가 점검')) + secs().filter(s => s.dataset.open).map(item).join('')
-      + `<hr><p>${T('Sign-in needed', '로그인 필요')}</p>` + secs().filter(s => !s.dataset.open).map(item).join('')
+    // 공개 항목은 넓은 화면에서 위쪽 메뉴에, 좁은 화면에서는 왼쪽 메뉴에 나옴
+    const pub = PUB.map(([k, en, ko]) => `<a href="#m-${k}" data-k="${k}">${icon(k)}<span>${T(en, ko)}</span></a>`).join('') + secs().filter(s => s.dataset.open).map(item).join('');
+    $('top').innerHTML = pub;
+    $('side').innerHTML = `<button type="button" id="fold"></button><div class="pub"><p>${T('Open to everyone', '누구나 보기')}</p>${pub}<hr></div>`
+      + `<p>${T('Sign-in needed', '로그인 필요')}</p>` + secs().filter(s => !s.dataset.open).map(item).join('')
       + (user ? `<button type="button" id="out">${icon('out')}<span>${T('Sign out', '로그아웃')}</span></button>` : '');
     document.body.classList.add('shell'); fold(small.matches || get('fold', '') === '1'); show();
     $('fold').onclick = () => { const shut = !document.body.classList.contains('shut'); fold(shut); if (!small.matches) try { localStorage.setItem('cns.fold', shut ? '1' : ''); } catch {} };
-    $('side').onclick = e => { const a = e.target.closest('a[data-k]'); if (a) { e.preventDefault(); go(a.dataset.k); if (small.matches) fold(true); } };
+    $('top').onclick = $('side').onclick = e => { const a = e.target.closest('a[data-k]'); if (a) { e.preventDefault(); go(a.dataset.k); if (small.matches) fold(true); } };
     if (user) $('out').onclick = () => F.signOut(auth);
   };
   const recallSec = () => { const cw = COURSE.currentWeek || 1; return `<section class="band" data-k="recall" data-open="1"><h2>${T('Remember without notes', '보지 않고 떠올리기')}</h2><p>${T('Say each idea in your own words first. Then open the card and compare.', '먼저 자기 말로 설명해 본 뒤 카드를 열어 비교합니다.')}</p><label class="row" for="kw">${T('Week', '주차')}${sel('kw', Object.keys(CARDS).map(k => [k, k]), CARDS[cw - 1] ? cw - 1 : CARDS[cw] ? cw : 1)}</label><div id="recall"></div></section>`; };
   const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(COURSE.weeks[w - 1].c[i])}</summary>${body(w, i)}</details>`).join(''); $('kw').onchange = recall; };
   // 로그인, 등록, 승인 대기 화면. 로그인이 필요한 항목을 누르면 그 항목 아래에 같은 안내가 나옴
+  const brand = `<p><b>${T('Network Security', '네트워크보안')}</b></p>`;
   const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조가 내는 퀴즈'], ['changes', 'What we changed and why', '무엇을 왜 고쳤나'], ['ask', 'Ask the professor', '교수에게 질문']];
   const gate = (h, html) => {
     app.innerHTML = `<section class="band" data-k="start"><h2>${h}</h2></section>` + LOCKED.map(([k, en, ko]) => `<section class="band" data-k="${k}"><h2>${T(en, ko)}</h2><p>${T('Only approved students can use this menu, so we know who wrote each entry.', '누가 썼는지 확인할 수 있도록, 승인받은 학생만 쓰는 메뉴입니다.')}</p><h3>${h}</h3></section>`).join('') + recallSec() + `<div id="gate">${html}</div>`;
-    menu(`<p><b>${T('Class room', '수업 참여')}</b></p>`, true); recall();
+    menu(brand, true); recall();
   };
+  const busy = () => { app.innerHTML = LOCKED.map(([k, en, ko]) => `<section class="band" data-k="${k}"><h2>${T(en, ko)}</h2><p>${T('Loading', '불러오는 중')}</p></section>`).join('') + recallSec(); menu(brand); recall(); };
+  busy();
+  document.querySelectorAll('#links>*').forEach((e, i) => e.insertAdjacentHTML('afterbegin', `<em>${icon(['paper', 'quiz', 'submit', 'review'][i] ?? 'route')}</em>`));
   F.onAuthStateChanged(auth, async u => {
-    off(); user = u; state = null; dirty.clear(); nav(u);
+    off(); user = u; state = null; dirty.clear();
     if (!u) {
       gate(T('Sign in', '로그인'), `<p>${T('Take the quiz, hand in team work, review talks and ask the professor.', '퀴즈, 조별 제출, 동료평가, 교수에게 질문하기를 여기서 합니다.')}</p>
         <button type="button" id="in" class="go">${T('Sign in with Google', 'Google 계정으로 로그인')}</button>${privacy}`);
       $('in').onclick = login; return;
     }
-    page(T('Class room', '수업 참여'), `<p>${T('Loading', '불러오는 중')}</p>`);
+    busy();
     try {
       if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && (new URLSearchParams(location.search).get('view') === 'monitor' ? monitor() : professor());
       if (u !== user) return;
@@ -289,7 +296,7 @@ function start() {
 
   /* ---------- 모니터링 창 (교수) ---------- */
   function monitor() {
-    setLang('ko'); nav(null); document.body.classList.add('monitor'); $('nav').innerHTML = '<h1 lang="ko">모니터링</h1><button type="button" id="veil"></button>';
+    setLang('ko'); document.body.classList.remove('shell'); $('side').innerHTML = ''; app.hidden = false; document.body.classList.add('monitor'); $('nav').innerHTML = '<h1 lang="ko">모니터링</h1><button type="button" id="veil"></button>';
     app.innerHTML = '<div id="mo" lang="ko"></div>';
     const S = { members: [], quizzes: [], questions: [], pulse: [], presence: [], answers: [], submissions: [], reviews: [], roster: [], attendance: [] };
     let n = null, live = null, set = {}, cfg = null, secret = '', bare = false, week = 0, qkey = '', wstop = [], qstop = null;
@@ -367,7 +374,7 @@ function start() {
     watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; drawRun(); });
     $('rk').onchange = () => { if (run1?.on) setNow(run1, { week: +$('rk').value, step: 0 }); else drawRun(); };
     every(1000, () => { const e = document.querySelector('#pn .left'); if (e) { const l = leftOf(run1); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; } });
-    $('mon').onclick = () => { if (!open('class.html?view=monitor', 'monitor', 'width=1200,height=800')) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); };
+    $('mon').onclick = () => { if (!open('./?view=monitor', 'monitor', 'width=1200,height=800')) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); };
     const guess = m => { const free = S.roster.filter(r => !S.members.some(x => x.rid === r.id)); return (m.sid && find1(free, r => r.sid === m.sid)) || find1(free, r => !r.sid && norm(r.name) === norm(m.name)); };
     // 출결: 교수가 고친 값이 먼저, 없으면 로그인 기록
     let cfg = null, secret = '', pick = null; const ST = { o: ['○', '출석'], l: ['△', '지각'], x: ['×', '결석'], e: ['공', '공결'] };
