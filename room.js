@@ -250,10 +250,13 @@ function start() {
       $('trsz').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sz === size)); };
     $('tron').onclick = () => { trOn = true; hand = { k: keyOf(step0), size: 'half' }; drawTr(true); };
     $('trsz').onclick = e => { const b = e.target.closest('[data-sz]'); if (b) { hand = { k: keyOf(step0), size: b.dataset.sz }; drawTr(true); } };
-    const blur = () => setTimeout(() => { if ($('trbar')) drawTr(); }, 300); document.addEventListener('focusout', blur);
+    // 글을 쓰는 동안 자막을 줄임. 누르는 도중에 단추가 밀리지 않게, 손을 뗀 뒤에 되돌림
+    let down = false, blurT; const field = e => e?.matches?.('textarea,input:not([type=checkbox],[type=radio],[type=file])'), focus = e => { if (field(e.target)) { clearTimeout(blurT); document.body.classList.add('typing'); } };
+    const blur = () => { clearTimeout(blurT); if (!down) blurT = setTimeout(() => { if (down || !$('trbar')) return; if (!field(document.activeElement)) document.body.classList.remove('typing'); drawTr(); }, 400); }, press = () => { down = true; clearTimeout(blurT); }, lift = () => { down = false; blur(); };
+    const EV = [['focusin', focus], ['focusout', blur], ['pointerdown', press], ['pointerup', lift], ['pointercancel', lift]]; EV.forEach(([k, f]) => document.addEventListener(k, f, true));
     // 메뉴의 "실시간 번역"은 자막을 크게 열고, 다른 메뉴로 가면 수업 내용이 보이게 줄임
     const onMenu = () => { if (shown === 'tr' || hand?.size === 'big') hand = null; drawTr(true); }; addEventListener('menu', onMenu); wide.addEventListener('change', onMenu);
-    stops.push(() => { document.removeEventListener('focusout', blur); removeEventListener('menu', onMenu); wide.removeEventListener('change', onMenu); });
+    stops.push(() => { clearTimeout(blurT); document.body.classList.remove('typing'); EV.forEach(([k, f]) => document.removeEventListener(k, f, true)); removeEventListener('menu', onMenu); wide.removeEventListener('change', onMenu); });
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
     F.getDoc(D('settings', 'contact')).then(s => { const m = s.data()?.mail; if (m) { $('mailto').innerHTML = `${T('You can also send your work to the professor by e-mail:', '교수 이메일로 내도 됩니다:')} <a dir="ltr" href="mailto:${esc(m)}">${esc(m)}</a>`; $('mailto').hidden = false; } }).catch(console.error);
     attend();

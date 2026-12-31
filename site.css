@@ -83,7 +83,7 @@ html[lang=ur] :is(h1,h2,h3){line-height:1.45}html[lang=ur] #map small{line-heigh
 #tr{color:var(--soft)}
 /* 수업 참여 화면 */
 .room .sea{background:var(--sea)}.room h1{margin-bottom:14px}
-.room input:not([type=checkbox]),.room textarea{font:inherit;color:inherit;width:100%;height:auto;min-height:44px;margin:0;padding:9px 12px;background:var(--bg);border:2px solid var(--ink);border-radius:6px}
+.room input:not([type=checkbox],[type=radio]),.room textarea{font:inherit;color:inherit;width:100%;height:auto;min-height:44px;margin:0;padding:9px 12px;background:var(--bg);border:2px solid var(--ink);border-radius:6px}
 .form{display:grid;gap:16px;max-width:640px;margin:18px 0}.room label{display:grid;gap:6px;font-weight:600}.room label.row{display:flex;align-items:center;gap:12px;margin-bottom:16px}.form select{justify-self:start}
 .room button{background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:8px 18px;font-weight:600;justify-self:start}
 .room button.go{background:var(--route);border-color:var(--route);color:var(--on)}.room button:disabled{cursor:default}.room .go:disabled{opacity:.6}
@@ -163,7 +163,7 @@ header nav{height:56px;gap:12px}#logo{flex:none;width:34px;height:34px;fill:none
 .shell #side{top:var(--top);height:calc(100dvh - var(--top));background:var(--pale);border-inline-end:1px solid var(--line);padding:12px 10px}.shell.shut #side{padding-inline:8px}
 .shell #side .pub{display:none}#side a,#side.room button{font-size:15px;border-radius:8px}#side svg{width:22px;height:22px;stroke-width:1.700}
 #side a[aria-current]{background:var(--deep);color:#f3f7f5}#side p{font-size:13px}
-.room button,select{border-width:1px;border-radius:8px}.room input:not([type=checkbox]),.room textarea{border-width:1px;border-radius:8px}
+.room button,select{border-width:1px;border-radius:8px}.room input:not([type=checkbox],[type=radio]),.room textarea{border-width:1px;border-radius:8px}
 .card,.tile,fieldset{border-radius:12px}.shell #app .card{border-color:var(--line)}
 .shell h2{font-size:clamp(24px,2.500vw,32px);letter-spacing:-.01em}
 .shell #pub .title{position:relative;overflow:hidden;margin:0;padding-block:clamp(40px,6vw,76px);background:var(--deep);color:#f3f7f5;gap:14px}.title>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8fc7d8;stroke-width:1;opacity:.28}.title path{vector-effect:non-scaling-stroke}.title>:not(svg){position:relative}
@@ -224,7 +224,7 @@ main:has(#trbar[data-size=half]) :is(.hero,.three,.cols,.links,#links,.about){gr
 #sc h1{font-size:1.900em;line-height:1.15;margin:.2em 0 .1em;text-wrap:balance}#sc .sub{color:var(--soft)}#sc article{margin-top:3vh;padding-top:3vh;border-top:2px solid var(--line)}#sc h2{font-size:1.450em;margin:0 0 .5em}
 #sc ol{margin:0;padding:0;list-style:none;counter-reset:o;display:grid;gap:.5em}#sc li{counter-increment:o;position:relative;display:flex;gap:.6em;margin:0;padding:.35em .7em;border:2px solid var(--line);border-radius:10px;overflow:hidden}#sc li::before{content:counter(o) ".";font-weight:800}#sc li span{flex:1}
 #sc li i{position:absolute;inset:auto auto 0 0;height:6px;background:var(--route)}#sc .right{border-color:var(--route);background:var(--ink);color:var(--bg)}#sc .count{margin-top:.6em;font-weight:800;font-size:1.200em}#sc .terms{margin-top:.8em;color:var(--route)}#sc .see{margin-top:16vh;font-size:3em;font-weight:800;line-height:1.2}
-#svf fieldset{border:1px solid var(--line);padding:16px}#svf label{display:flex}.ai li{margin:12px 0}.ai mark{white-space:nowrap}
+#svf fieldset{border:1px solid var(--line);padding:16px}#svf fieldset label{display:flex;clear:both}.ai li{margin:12px 0}.ai mark{white-space:nowrap}
 #door{position:fixed;inset:auto 4vw 3vh auto;margin:0;padding:.3em .7em;border-radius:12px;background:var(--ink);color:var(--bg);font-size:clamp(18px,2vw,40px)}#door b{margin-inline-start:.3em;font-size:1.600em;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 #pq>details{border-top:1px solid var(--line)}#pq>details>summary{padding:12px 0}
 #quiz h3,#pq h3,#sc h2,#mo .tile p{white-space:pre-line}
@@ -292,8 +292,8 @@ mark{background:var(--sea);color:var(--ink);font-weight:600}
 .sbody{margin-top:8px}footer.band{padding-block:36px!important;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}.miss{border:0}
 /* 큰 글자와 높은 대비 */
 [data-theme=high] :is(#pub,#app>section,#nav,#now,#mo){zoom:1.15}[data-theme=high] :is(#side a,#side.room button,#top a){font-size:17px;font-weight:600}[data-theme=high] :is(.card,.tile,fieldset,select,input,textarea,.room button,.hero,#links>*){border-width:2px!important}[data-theme=high] a:not(nav a,.btn){text-decoration:underline;text-underline-offset:3px}
-[data-theme=high] .shell #frame{grid-template-columns:290px minmax(0,1fr)}
-@media(max-width:860px){:root{--top:52px}.shell #frame,.shell.shut #frame,[data-theme=high] .shell #frame{grid-template-columns:52px minmax(0,1fr)}.shell #side{padding:6px 4px}.shell.shut #side a,.shell.shut #side.room button{padding:6px 10px}.shell #app>.band{padding:26px 16px 72px}.shell #pub .band{padding:40px 16px}.shell #pub .title{padding-block:56px 40px}#logo{display:none}.shell header.band{padding:0 8px 0 14px}.card{padding:18px}.links{gap:28px}}
+[data-theme=high] .shell:not(.shut) #frame{grid-template-columns:290px minmax(0,1fr)}
+@media(max-width:860px){:root{--top:52px}.shell #frame,.shell.shut #frame,[data-theme=high] .shell:not(.shut) #frame{grid-template-columns:52px minmax(0,1fr)}.shell #side{padding:6px 4px}.shell.shut #side a,.shell.shut #side.room button{padding:6px 10px}.shell #app>.band{padding:26px 16px 72px}.shell #pub .band{padding:40px 16px}.shell #pub .title{padding-block:56px 40px}#logo{display:none}.shell header.band{padding:0 8px 0 14px}.card{padding:18px}.links{gap:28px}}
 @media print{header,#side,#top,#say{display:none!important}}
 .shell #pub :is(.about,.links)>*{margin-inline:0}.shell #pub :is(.about,.links){padding-inline:max(clamp(18px,4vw,64px),calc((100% - 1080px)/2))}#links a i,#week a:not(:hover){text-decoration:none}#links i{font-weight:500}#links a i::after,#week>a::after{content:" ›"}[dir=rtl] :is(#links a i,#week>a)::after{content:" ‹"}
 #gdone{margin:14px auto 18px!important}
@@ -305,8 +305,10 @@ h1,h2,h3{overflow-wrap:break-word}@media(max-width:860px){[data-theme=high] :is(
 .dates label{font-size:15px}
 @media(max-width:860px){#attbar .more{display:none}#now,#attbar,#absbar{padding:9px 16px;font-size:15px}#trno{font-size:15px}#draft{font-size:12px;padding:5px 12px}#look{width:40px}header nav{gap:6px}#nav{overflow:hidden;text-overflow:ellipsis}.shell #nav p,.shell #nav h1{font-size:16px}#lang{padding:0 10px;min-width:0}}
 /* 휴대전화: 글을 쓸 때 자막을 줄여 입력 칸이 가려지지 않게 함 */
-@media(max-width:860px) and (min-height:501px){main:has(:is(textarea,input:not([type=checkbox],[type=radio])):focus) #trbox iframe{height:120px}#now a{display:inline-block;padding:9px 6px;margin-block:-9px}[data-theme=high] main :is(h2,h3,p,span,b,label){overflow-wrap:anywhere}}
+@media(max-width:860px) and (min-height:501px){#now a{display:inline-block;padding:9px 6px;margin-block:-9px}[data-theme=high] main :is(h2,h3,p,span,b,label){overflow-wrap:anywhere}}
 @media(max-height:500px) and (max-width:1099px){header.band,.shell header.band{position:relative}:root{--top:0px}.shell #side{height:100dvh}}
 @media(max-width:860px) and (min-height:501px){.room #trsz button{padding:6px 10px;font-size:15px}#trnew{padding:10px 0;font-size:15px;white-space:nowrap}#trtop{flex-wrap:nowrap}#trbox iframe{height:36dvh}}
 #door{inset:3vh auto auto 50%;translate:-50%;padding:.2em .7em;border-radius:16px;font-size:clamp(16px,1.500vw,30px);white-space:nowrap}
 @media(max-width:400px){.room #trsz button{padding:6px 8px;font-size:14px}#trnew{font-size:14px}#trbar{padding-inline:10px}#trsz{flex-wrap:nowrap}}
+@media(max-width:860px) and (min-height:501px){.typing .room #trbox iframe,.typing #trbox iframe{height:120px}}
+fieldset{min-inline-size:0}#svf fieldset{width:100%}#svf fieldset label span{flex:1;min-width:0;overflow-wrap:anywhere}
