@@ -25,6 +25,7 @@
 - 데이터베이스는 Firebase Firestore 무료(Spark) 요금제입니다. `firebase-config.js`에 웹 앱 설정값을 넣습니다.
 - 접근 권한은 `firestore.rules`이고, Firebase 콘솔 > Firestore > 규칙에 같은 내용을 게시해야 적용됩니다.
 - 교수 계정: 한 번 로그인하면 나오는 ID로 콘솔에서 `admins` 컬렉션에 문서를 만듭니다. 홈페이지에서는 교수 계정을 만들 수 없습니다.
+- 교수용 모니터링 창은 `class.html?view=monitor`, 주차별 진행 순서는 `plan.js`입니다.
 - 요약 카드는 `cards.js`, 우르두어와 우즈베크어는 `room-lang.js`입니다.
 - `vendor/firebase.js`는 Firebase 공식 SDK를 한 파일로 묶은 것입니다.
 - 학생 이름, 점수, CSV는 이 공개 저장소에 올리지 않습니다.

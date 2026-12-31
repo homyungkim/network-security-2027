@@ -35,6 +35,7 @@ const ICONS = { menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
   start: 'M14 4h5v16h-5M4 12h11M11 8l4 4-4 4', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', route: 'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4', class: 'M4 5h7l1 1 1-1h7v14h-7l-1 1-1-1H4zM12 6v14', talks: 'M4 6h16M4 12h10M4 18h7M17 13v7M14 17l3 3 3-3', check: 'M4 6l2 2 3-4M4 14l2 2 3-4M12 7h8M12 15h8',
+  run: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', watch: 'M3 4h18v12H3zM7 12l3-4 3 3 4-5M8 20h8',
   recall: 'M7 7h13v13H7zM4 16V4h12', csv: 'M12 4v12M7 11l5 5 5-5M4 20h16' };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const app = $('app'), home = `<a href="./">${T('Course home', '강의 홈')}</a>`;
@@ -49,7 +50,7 @@ function start() {
   if (['localhost', '127.0.0.1'].includes(location.hostname)) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); window.TEST = { F, auth, db }; }
   const D = (c, i) => F.doc(db, c, i), C = c => F.collection(db, c), now = F.serverTimestamp;
   let stops = [], user, state;
-  const off = () => { stops.forEach(f => f()); stops = []; };
+  const off = () => { ticks.forEach(clearInterval); ticks = []; document.body.classList.remove('monitor'); stops.forEach(f => f()); stops = []; };
   const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id }));
   const by = (k, d = 1) => (a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d;
   const time = x => x.at?.seconds ?? Infinity;
@@ -107,7 +108,7 @@ function start() {
     }
     page(T('Class room', '수업 참여'), `<p>${T('Loading', '불러오는 중')}</p>`);
     try {
-      if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && professor();
+      if ((await F.getDoc(D('admins', u.uid))).exists()) return u === user && (new URLSearchParams(location.search).get('view') === 'monitor' ? monitor() : professor());
       if (u !== user) return;
       watch(D('members', u.uid), s => {
         const m = s.data({ serverTimestamps: 'estimate' }), k = m ? m.status + m.team + m.name + m.sid : 'new';
@@ -117,7 +118,14 @@ function start() {
     } catch (e) { lost(e); }
   });
 
-  const privacy = `<p class="note">${T('We store your name, student number, email, team and what you send here. Only you and the professor can see your student number, quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
+  const privacy = `<p class="note">${T('We store your name, student number, email, team, what you send here and when this page was last open. Only you and the professor can see your student number, quiz answers, reviews and questions. Your team can also see work you send for the team.', '이름, 학번, 이메일, 조, 여기서 보낸 내용, 이 화면을 마지막으로 연 시각을 저장합니다. 학번, 퀴즈 답, 동료평가, 질문은 본인과 교수만 봅니다. 조 이름으로 낸 것은 같은 조도 볼 수 있습니다.')}</p>`;
+  // 수업 진행 단계: settings/now 에 주차, 단계, 시작 시각을 둠
+  const plan = w => PLAN.weeks[w] ?? PLAN.base;
+  const mmss = s => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s) % 60)).padStart(2, '0')}`;
+  const leftOf = n => { const p = n?.on && plan(n.week)[n.step]; return p ? p.min * 60 - Math.max(0, Date.now() / 1000 - (n.at?.seconds ?? Date.now() / 1000)) : 0; };
+  let ticks = []; const every = (ms, f) => { ticks.push(setInterval(f, ms)); f(); };
+  const setNow = (n, o) => run(null, () => F.setDoc(D('settings', 'now'), { on: true, week: n?.week ?? 1, step: n?.step ?? 0, at: now(), ...o }), 'Done.', '진행 단계를 바꿨습니다.');
+  const stepBtns = n => { const l = plan(n.week); return `<div class="opts"><button type="button" data-step="${n.step - 1}" ${n.step ? '' : 'disabled'}>이전 단계</button><button type="button" class="go" data-step="${n.step + 1}" ${n.step < l.length - 1 ? '' : 'disabled'}>다음 단계</button><button type="button" data-step="end">수업 끝내기</button></div>`; };
   const nine = [1,2,3,4,5,6,7,8,9].map(n => [n, n]);
 
   function join(m) {
@@ -137,7 +145,7 @@ function start() {
   function student(m) {
     const cw = COURSE.currentWeek || 1;
     app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><div id="live" aria-live="polite"></div></section>
-    <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div></section>
+    <section class="band" data-k="quiz"><h2>${T('Quiz', '퀴즈')}</h2><div id="quiz"></div><button type="button" id="older" hidden>${T('Show older quizzes', '지난 퀴즈 모두 보기')}</button></section>
     <section class="band" data-k="submit"><h2>${T('Team hand-in', '조별 제출')}</h2><p>${T('Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.', 'Google Drive에 파일을 올리고 링크가 있는 사람이 볼 수 있게 한 뒤 링크를 붙여 넣습니다. 같은 주차에 다시 내면 새 링크로 바뀝니다.')}</p>
       <form id="sf" class="form"><label for="sw">${T('Week', '주차')}${sel('sw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), cw)}</label><label for="su">${T('Link (https)', '링크 (https)')}<input id="su" type="url" pattern="https://.+" maxlength="500" required dir="ltr"></label>
       <label for="sn">${T('Note (optional)', '메모 (선택)')}<input id="sn" maxlength="1000"></label><button class="go">${T('Hand in', '제출')}</button></form><div id="subs"></div></section>
@@ -153,6 +161,12 @@ function start() {
     <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
+    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div>');
+    watch(D('settings', 'now'), s => { const n = s.data({ serverTimestamps: 'estimate' }), p = n?.on && plan(n.week)[n.step]; $('now').hidden = !p;
+      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; });
+    // 접속 표시: 화면을 보고 있을 때만 2분마다 한 번
+    const here = () => { if (document.visibilityState === 'visible' && navigator.onLine) F.setDoc(D('presence', user.uid), { at: now() }).catch(console.error); };
+    every(120000, here);
     let quizzes = [], mine = {}, keys = {};
     const quiz = () => { badge('quiz', quizzes.filter(q => q.open && mine[q.id] == null).length); paint('quiz', quizzes.map(q => {
       const a = mine[q.id], k = keys[q.id];
@@ -163,8 +177,10 @@ function start() {
     $('quiz').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b) return;
       if (b.dataset.sure !== '1') { b.closest('.opts').querySelectorAll('button').forEach(x => { x.dataset.sure = ''; x.querySelector('.sure')?.remove(); }); b.dataset.sure = '1'; b.insertAdjacentHTML('beforeend', ` <b class="sure">${T('Press again to send', '한 번 더 누르면 제출')}</b>`); return; }
       run(b, () => F.setDoc(D('answers', b.dataset.q + '_' + user.uid), { quiz: b.dataset.q, uid: user.uid, choice: +b.dataset.i, at: now() }), 'Answer sent.', '답을 보냈습니다.'); };
-    watch(C('quizzes'), s => { quizzes = rows(s).sort((a, b) => b.open - a.open || time(b) - time(a)); quiz();
+    // 읽기 횟수를 아끼려고 최근 12문항만 먼저 읽음
+    const listen = all => watch(all ? C('quizzes') : F.query(C('quizzes'), F.orderBy('at', 'desc'), F.limit(12)), s => { $('older').hidden = all || s.size < 12; quizzes = rows(s).sort((a, b) => b.open - a.open || time(b) - time(a)); quiz();
       quizzes.forEach(q => { if (q.open) delete keys[q.id]; else if (keys[q.id] == null) F.getDoc(D('keys', q.id)).then(d => { if (d.exists()) { keys[q.id] = d.data().answer; quiz(); } }).catch(lost); }); });
+    listen(false); $('older').onclick = () => listen(true);
     watch(F.query(C('answers'), F.where('uid', '==', user.uid)), s => { mine = {}; rows(s).forEach(a => mine[a.quiz] = a.choice); quiz(); });
 
     let subs = [];
@@ -211,12 +227,59 @@ function start() {
     $('qf').onsubmit = async e => { e.preventDefault(); const t = $('qt').value.trim(); if (t.length < 2) return; if (await run(e.submitter, () => F.addDoc(C('questions'), { uid: user.uid, text: t, at: now() }), 'Question sent.', '질문을 보냈습니다.')) { $('qt').value = ''; clean('qt'); } };
   }
 
+  /* ---------- 모니터링 창 (교수) ---------- */
+  function monitor() {
+    setLang('ko'); nav(null); document.body.classList.add('monitor'); $('nav').innerHTML = '<h1 lang="ko">모니터링</h1><button type="button" id="veil"></button>';
+    app.innerHTML = '<div id="mo" lang="ko"></div>';
+    const S = { members: [], quizzes: [], questions: [], pulse: [], presence: [], answers: [], submissions: [], reviews: [] };
+    let n = null, live = null, set = {}, bare = false, week = 0, qkey = '', wstop = [], qstop = null;
+    const total = () => S.members.filter(m => m.status === 'ok').sort(by('name'));
+    const isOn = id => { const p = S.presence.find(x => x.id === id); return p && Date.now() / 1000 - (p.at?.seconds ?? Date.now() / 1000) < 210; };
+    const tile = (h, big, more = '', c = '') => `<article class="tile ${c}"><h2>${h}</h2><p class="big">${big}</p>${more}</article>`;
+    const bar = (a, b) => `<i class="meter"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></i>`;
+    const draw = () => {
+      $('veil').textContent = bare ? '이름과 내용 가리기' : '이름과 내용 보이기'; $('veil').setAttribute('aria-pressed', bare);
+      const all = total(), on = all.filter(m => isOn(m.id)), p = n?.on && plan(n.week)[n.step], open = S.quizzes.filter(q => q.open), done = q => S.answers.filter(a => a.quiz === q.id && all.some(m => m.id === a.uid)), key = `${live?.week}-${live?.step}`, pu = live?.on ? S.pulse.filter(x => x.key === key) : [], wait = S.questions.filter(q => !q.reply).sort((a, b) => time(a) - time(b));
+      const who = id => { const m = S.members.find(x => x.id === id); return m ? `${m.name} (${m.sid || '학번 없음'})` : '(삭제된 학생)'; };
+      const talk = COURSE.rota.find(r => r[0] === week)?.[2].map(x => x[0]) ?? ([8, 15].includes(week) ? nine.map(x => x[0]) : []);
+      const rev = set.reviewWeek ? COURSE.rota.find(r => r[0] === set.reviewWeek)?.[2].map(x => x[0]) ?? ([8, 15].includes(set.reviewWeek) ? nine.map(x => x[0]) : []) : [], need = all.reduce((s, m) => s + rev.filter(t => t !== m.team).length, 0);
+      paint('mo', `<div class="tiles">
+        ${tile(`${week}주차 진행`, p ? two(p.t) : '시작 전', p ? `<p class="left"></p>${stepBtns(n)}` : `<button type="button" class="go" data-step="start">수업 시작</button>`, 'wide dark')}
+        ${tile('접속', `${on.length} / ${all.length}명`, bar(on.length, all.length))}
+        ${open.length ? open.map((q, i) => { const d = done(q), no = on.filter(m => !d.some(a => a.uid === m.id)); return tile(open.length > 1 ? `퀴즈 ${i + 1}` : '퀴즈', `${d.length} / ${all.length}명 응답`, bar(d.length, all.length) + (bare ? `<p>${esc(q.q)}</p><p class="tag">접속했지만 아직 답하지 않음: ${no.map(m => esc(m.name)).join(', ') || '없음'}</p>` : '')); }).join('') : tile('퀴즈', '닫힘')}
+        ${tile('이해도', live?.on ? `다시 설명 ${pu.filter(x => !x.ok).length}명` : '강의 전', live?.on ? `<p>이해했습니다 ${pu.filter(x => x.ok).length}명, ${live.step + 1}번째 카드</p>` : '', pu.filter(x => !x.ok).length >= 3 ? 'warn' : '')}
+        ${tile('답하지 않은 질문', `${wait.length}건`, bare ? `<ul class="list">${wait.slice(0, 5).map(q => `<li><b>${esc(who(q.uid))}</b> <span dir="auto">${esc(q.text)}</span></li>`).join('')}</ul>` : '', wait.length ? 'warn' : '')}
+        ${tile('동료평가', set.reviewWeek ? `${S.reviews.length} / ${need}건` : '닫힘', set.reviewWeek ? bar(S.reviews.length, need) : '')}
+      </div><h2>조별 상황</h2><p class="tag">접속 인원과 ${week}주차 자료 제출 여부입니다.</p><div class="teams">${nine.map(([t]) => { const l = all.filter(m => m.team === t), sub = S.submissions.some(x => x.team === t);
+        return `<article class="tile"><h3>${t}조 ${talk.includes(t) ? '<mark>발표</mark>' : ''}</h3><p>접속 ${l.filter(m => isOn(m.id)).length} / ${l.length}</p><p class="${sub ? 'yes' : 'no'}">${sub ? '제출함' : '제출 전'}</p>${bare ? `<ul class="list">${l.map(m => `<li class="${isOn(m.id) ? 'yes' : 'no'}">${esc(m.name)} <small>${isOn(m.id) ? '접속' : '없음'}</small></li>`).join('')}</ul>` : ''}</article>`; }).join('')}</div>`);
+      tick();
+    };
+    const tick = () => { const e = document.querySelector('#mo .left'); if (e) { const l = leftOf(n); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; e.classList.toggle('over', l < 0); } };
+    const load = (c, q) => { S[c] = []; return F.onSnapshot(q, s => { S[c] = rows(s); draw(); }, lost); };
+    // 읽기 횟수를 아끼려고 이번 주 것과 열린 퀴즈의 답만 읽음
+    const byWeek = () => { const w = n?.on ? n.week : COURSE.currentWeek || 1; if (w === week) return; week = w; wstop[0]?.(); wstop[0] = load('submissions', F.query(C('submissions'), F.where('week', '==', w))); };
+    const byReview = () => { wstop[1]?.(); S.reviews = []; wstop[1] = set.reviewWeek ? load('reviews', F.query(C('reviews'), F.where('week', '==', set.reviewWeek))) : null; };
+    const byQuiz = () => { const ids = S.quizzes.filter(q => q.open).map(q => q.id).sort().slice(0, 30), k = ids.join(); if (k === qkey) return; qkey = k; qstop?.(); S.answers = []; qstop = ids.length ? load('answers', F.query(C('answers'), F.where('quiz', 'in', ids))) : null; };
+    stops.push(() => { wstop.forEach(f => f?.()); qstop?.(); });
+    byWeek();
+    ['members', 'pulse', 'presence'].forEach(c => watch(C(c), s => { S[c] = rows(s); draw(); }));
+    watch(F.query(C('quizzes'), F.where('open', '==', true)), s => { S.quizzes = rows(s); byQuiz(); draw(); });
+    watch(F.query(C('questions'), F.orderBy('at', 'desc'), F.limit(40)), s => { S.questions = rows(s); draw(); });
+    watch(D('settings', 'now'), s => { n = s.data({ serverTimestamps: 'estimate' }); byWeek(); draw(); });
+    watch(D('settings', 'live'), s => { live = s.data(); draw(); });
+    watch(D('settings', 'class'), s => { set = s.data() ?? {}; byReview(); draw(); });
+    every(1000, tick); every(30000, draw);
+    $('veil').onclick = () => { bare = !bare; draw(); };
+    app.onclick = e => { const d = e.target.closest('button[data-step]')?.dataset.step; if (d) setNow(n, d === 'start' ? { week, step: 0 } : d === 'end' ? { on: false } : { step: +d }); };
+  }
+
   /* ---------- 교수 (한국어 화면) ---------- */
   function professor() {
     setLang('ko');
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
     app.innerHTML = `<section class="band" lang="ko" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div></section>
+    <section class="band" lang="ko" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button></div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><div id="pn"></div></section>
     <section class="band" lang="ko" data-k="live"><h2>강의 따라가기</h2><label class="row" for="lw">주차 ${sel('lw', Object.keys(CARDS).map(k => [k, k + '주차']), CARDS[COURSE.currentWeek] ? COURSE.currentWeek : 1)}</label><div id="pl"></div></section>
     <section class="band" lang="ko" data-k="quiz"><h2>퀴즈</h2><form id="nq" class="form"><label for="nw">주차${sel('nw', COURSE.weeks.map((_, i) => [i + 1, i + 1]), COURSE.currentWeek || 1)}</label><label for="nt">문제 (영어 권장)<textarea id="nt" rows="2" maxlength="500" required></textarea></label>
       <label for="no">보기 (한 줄에 하나, 2~6개)<textarea id="no" rows="4" required></textarea></label><label for="na">정답 번호<input id="na" type="number" min="1" max="6" required></label><button class="go">문제 저장</button></form><div id="pq"></div></section>
@@ -227,6 +290,12 @@ function start() {
     <section class="band" lang="ko" data-k="changes"><h2>고친 이유 기록</h2><div id="pc"></div></section>
     <section class="band" lang="ko" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
     menu('<h1 lang="ko">교수 화면</h1>');
+    let run1 = null;
+    const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; paint('pn', `<ol class="steps">${plan(w).map((p, i) => `<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
+    watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; drawRun(); });
+    $('rk').onchange = () => { if (run1?.on) setNow(run1, { week: +$('rk').value, step: 0 }); else drawRun(); };
+    every(1000, () => { const e = document.querySelector('#pn .left'); if (e) { const l = leftOf(run1); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; } });
+    $('mon').onclick = () => { if (!open('class.html?view=monitor', 'monitor', 'width=1200,height=800')) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); };
     const draw = {
       members() { badge('members', S.members.filter(m => m.status !== 'ok').length); const w = S.members.filter(m => m.status !== 'ok'), o = S.members.filter(m => m.status === 'ok').sort(by('name')).sort(by('team'));
         const line = (m, ok) => `<tr><td>${esc(m.name)}</td><td>${esc(m.sid || '없음')}${m.sid && S.members.some(x => x !== m && x.sid === m.sid) ? ' <mark>중복</mark>' : ''}</td><td>${sel('mt' + m.id, nine, m.team)}</td><td>${esc(m.email)}</td><td class="acts">${ok ? '' : `<button type="button" class="go" data-ok="${m.id}">승인</button>`}<button type="button" data-kick="${m.id}">${ok ? '승인 취소' : '거절'}</button></td></tr>`;
@@ -270,6 +339,7 @@ function start() {
       if (d.open) { const q = S.quizzes.find(x => x.id === d.open); if (!q.open && q.at0 && !twice(b, '정답이 이미 공개됨. 그래도 열기')) return; run(b, () => F.updateDoc(D('quizzes', d.open), { open: !q.open, at0: true }), 'Done.', q.open ? '마감했습니다.' : '열었습니다.'); }
       if (d.dq && twice(b, '한 번 더 누르면 삭제')) run(b, () => { const x = F.writeBatch(db); x.delete(D('quizzes', d.dq)); x.delete(D('keys', d.dq)); return x.commit(); }, 'Deleted.', '삭제했습니다.');
       if (d.re) { const v = $('a' + d.re).value.trim(); if (v && await run(b, () => F.updateDoc(D('questions', d.re), { reply: v }), 'Reply sent.', '답을 보냈습니다.')) clean('a' + d.re); }
+      if (d.step) setNow(run1, d.step === 'start' ? { week: +$('rk').value, step: 0 } : d.step === 'end' ? { on: false } : { step: +d.step });
       if (d.live) { clean('ln'); const g = { start: { on: true, week: +$('lw').value, step: 0 }, stop: { on: false }, prev: { step: live?.step - 1 }, next: { step: live?.step + 1 }, look: { look: !live?.look, note: live?.note ?? '' } }[d.live]; setLive({ look: false, note: '', ...g }); }
       if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
       if (d.csv) csv(d.csv); };

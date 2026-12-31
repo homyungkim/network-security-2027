@@ -121,3 +121,12 @@ summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
 #side .lock{margin-inline-start:auto;line-height:0}#side .lock svg{width:17px;height:17px}#side .n:not([hidden])+.lock{margin-inline-start:0}
 .shut #side .lock{position:absolute;bottom:2px;inset-inline-end:2px}.shut #side .lock svg{width:14px;height:14px;fill:var(--sea)}.shut #side [aria-current] .lock svg{fill:var(--ink)}
 #gate{display:grid;gap:14px;margin-top:14px}.shell section>h3{margin:20px 0 0}
+/* 진행 단계와 모니터링 창 */
+#now{background:var(--ink);color:var(--bg);padding:10px clamp(16px,3vw,44px)}#now a{margin-inline-start:10px}#now b{margin-inline-end:8px}
+.steps{padding:0;list-style-position:inside;max-width:640px;margin:0 0 16px}.steps li{padding:12px;border-top:1px solid var(--line)}.steps [aria-current]{background:var(--ink);color:var(--bg);font-weight:600}.left{font-variant-numeric:tabular-nums}.steps .left{float:inline-end}
+.monitor #nav{align-items:center}.monitor #nav h1{margin:0;font-size:20px}.monitor #nav button{white-space:nowrap}
+#mo{padding:20px clamp(16px,3vw,40px) 40px}#mo>h2{font-size:22px;margin:26px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.tile{border:1px solid var(--line);padding:16px;display:grid;gap:8px;align-content:start}.tile h2{font-size:16px;margin:0;font-weight:600}.tile h3{margin:0}
+.tile.wide{grid-column:1/-1;border:0}.big{font-size:28px;font-weight:800;line-height:1.2}.wide .big{font-size:36px}.wide .left{font-size:28px;font-weight:600}.over{color:light-dark(#ff8cc6,#b0005f)}
+.tile.warn{border:3px solid var(--route)}.meter{display:block;height:12px;background:var(--line)}.meter i{display:block;height:100%;background:var(--route)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.yes{font-weight:600}.no{color:var(--soft)}.teams .list{margin:0}.teams .list li{padding:5px 0}

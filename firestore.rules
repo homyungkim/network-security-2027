@@ -88,6 +88,14 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // 접속 표시: 본인 칸에 시각만 남기고 교수만 모아 봄
+    match /presence/{id} {
+      allow read: if admin();
+      allow create, update: if student() && id == uid()
+        && request.resource.data.keys().hasOnly(['at']) && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
     // 조별 출제 퀴즈: 같은 조와 교수만 읽음
     match /proposals/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);
