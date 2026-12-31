@@ -171,3 +171,4 @@ header nav{height:56px;gap:12px}#logo{flex:none;width:34px;height:34px;fill:none
 .shell #pub>section:not(#route,.links,.about),.shell #pub #route{min-height:calc(100dvh - var(--top))}.shell #pub .title:not([hidden])+#route{min-height:0}
 @media(max-width:860px){:root{--top:56px}.shell #top{display:none}.shell #side .pub{display:contents}.shell #side{padding:6px 4px}.shell.shut #side{padding-inline:4px}}
 .monitor #top{display:none}
+#draft{background:var(--sea);color:var(--ink)}
