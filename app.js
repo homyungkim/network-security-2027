@@ -128,8 +128,8 @@ function show(n) {
   $('week').innerHTML = `<p>${two([`Week ${n}`, `${n}주차`, `ہفتہ ${n}`, `${n}-hafta`])}${n === C.currentWeek ? `<mark>${two(['This week', '이번 주'])}</mark>` : ''}</p>
     <h2>${two(w.t)}</h2>${when}<ul>${w.c.map(x => `<li>${two(x)}</li>`).join('')}</ul>
     <dl><dt>${two(['In class', '학생 활동'])}</dt><dd>${two(w.s)}</dd><dt>${two(['Hand in', '제출물'])}</dt><dd>${two(w.d)}</dd>
-    ${w.ch ? `<dt>${two(['Textbook', '교재'])}</dt><dd>${two([`Chapter ${w.ch.replace('A', 'Appendix A')}`, `${w.ch.replace(', A', '')}장${w.ch.includes('A') ? ', 부록 A' : ''}`,
-      `باب ${w.ch.replace(', A', '').replace(', ', '، ')}${w.ch.includes('A') ? '، ضمیمہ A' : ''}`, `${w.ch.replace(', A', '')}-bob${w.ch.includes('A') ? ', A ilova' : ''}`])}</dd>` : ''}</dl><a class="gl own" href="#m-route.${n}">${two(['Study this week on your own', '이 주차 혼자 공부하기', 'یہ ہفتہ خود پڑھیں', 'Shu haftani mustaqil oʻrganing'])}</a>`;
+    ${w.ch ? `<dt>${two(['Textbook', '교재'])}</dt><dd>${two([`Chapter ${w.ch}`, `${w.ch}장`,
+      `باب ${w.ch.replace(', ', '، ')}`, `${w.ch}-bob`])}</dd>` : ''}</dl><a class="gl own" href="#m-route.${n}">${two(['Study this week on your own', '이 주차 혼자 공부하기', 'یہ ہفتہ خود پڑھیں', 'Shu haftani mustaqil oʻrganing'])}</a>`;
   study(n);
 }
 setSchedule({ ...base, weeks: Object.fromEntries(C.weeks.map((_, i) => [i + 1, plus(base.first, 7 * i)])) });

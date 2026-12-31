@@ -29,7 +29,8 @@ let sayT; const say = (en, ko, bad, hold) => { const s = $('say'); const p = typ
 const when = t => t?.toDate ? t.toDate().toLocaleString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Seoul' }) : '';
 const sel = (id, list, v) => `<select id="${id}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
 const body = (w, i) => `<p>${two([CARDS[w][i][0], CARDS[w][i][1], ...(CARD_TR[w]?.[i] ?? [])])}</p><p class="terms" dir="ltr" lang="en">${CARDS[w][i][2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p>`;
-const card = (w, i) => `<article class="card"><h3>${two(COURSE.weeks[w - 1].c[i])}</h3>${body(w, i)}</article>`;
+const cardName = (w, i) => (COURSE.weeks[w - 1].k ?? COURSE.weeks[w - 1].c)[i];
+const card = (w, i) => `<article class="card"><h3>${two(cardName(w, i))}</h3>${body(w, i)}</article>`;
 const ICONS = { guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z', menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12V10', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   members: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.500 2.500 3.500 5.500', live: 'M3 5h18v11H3zM12 16v4M8 20h8M10 8l4 2.500-4 2.500z',
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
@@ -108,7 +109,7 @@ function start() {
     if (user) $('out').onclick = () => F.signOut(auth);
   };
   const recallSec = () => { const cw = COURSE.currentWeek || 1; return `<section class="band" data-k="recall" data-open="1"><h2>${T('Remember without notes', '보지 않고 떠올리기')}</h2><p>${T('Say each idea in your own words first. Then open the card and compare.', '먼저 자기 말로 설명해 본 뒤 카드를 열어 비교합니다.')}</p><label class="row" for="kw">${T('Week', '주차')}${sel('kw', Object.keys(CARDS).map(k => [k, k]), CARDS[cw - 1] ? cw - 1 : CARDS[cw] ? cw : 1)}</label><div id="recall"></div></section>`; };
-  const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(COURSE.weeks[w - 1].c[i])}</summary>${body(w, i)}</details>`).join(''); $('kw').onchange = recall; };
+  const recall = () => { const w = +$('kw').value; $('recall').innerHTML = CARDS[w].map((_, i) => `<details class="card"><summary>${two(cardName(w, i))}</summary>${body(w, i)}</details>`).join(''); $('kw').onchange = recall; };
   // 로그인, 등록, 승인 대기 화면. 로그인이 필요한 항목을 누르면 그 항목 아래에 같은 안내가 나옴
   const brand = `<p><b>${T('Network Security', '네트워크보안')}</b></p>`;
   // 카카오톡 같은 앱 안의 브라우저에서는 Google 로그인이 막혀 바깥 브라우저로 보냄
@@ -466,7 +467,7 @@ function start() {
     const draw = () => { if (n === null) return; const p = n.on && plan(n.week)[n.step], c = live?.on && !live.look && (!n.on || live.week === n.week) && CARDS[live.week]?.[live.step];
       $('sc').innerHTML = `<header><p>${n.on ? wk(n.week) : T('Network Security', '네트워크보안')}</p><p class="left"></p></header><h1>${p ? esc(p.t[0]) : 'Welcome'}</h1>${p ? `<p class="sub" lang="ko">${esc(p.t[1])}</p>` : ''}`
         + (quiz.length ? quiz.map(q => { const a = answers.filter(x => x.quiz === q.id), k = q.open ? null : keys[q.id]; return `<article><h2 dir="auto">${esc(q.q)}</h2><ol>${q.options.map((o, i) => { const m = a.filter(x => x.choice === i).length; return `<li class="${k === i ? 'right' : ''}"><span dir="auto">${esc(o)}</span>${k != null ? `<b>${m}</b><i style="width:${a.length ? m / a.length * 100 : 0}%"></i>` : ''}</li>`; }).join('')}</ol><p class="count">${a.length} / ${total} answered</p></article>`; }).join('')
-          : live?.on && live.look ? '<p class="see">Please look at the front.</p>' : c ? `<article><h2>${esc(COURSE.weeks[live.week - 1].c[live.step][0])}</h2><p>${esc(c[0])}</p><p class="terms">${c[2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p></article>` : p?.q ? `<article><p>${esc(p.q[0])}</p></article>` : ''); tick(); };
+          : live?.on && live.look ? '<p class="see">Please look at the front.</p>' : c ? `<article><h2>${esc(cardName(live.week, live.step)[0])}</h2><p>${esc(c[0])}</p><p class="terms">${c[2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p></article>` : p?.q ? `<article><p>${esc(p.q[0])}</p></article>` : ''); tick(); };
     const tick = () => { const e = document.querySelector('#sc .left'); if (e && n?.on) { const l = leftOf(n); e.textContent = mmss(l); e.classList.toggle('over', l < 0); } };
     const pick = async () => { const s = stepKey(); if (n === null) return; if (open.length) { last = { s, ids: open.map(q => q.id) }; keep(); quiz = open; } else if (last.s === s && last.ids) { quiz = quiz.filter(q => last.ids.includes(q.id)).map(q => ({ ...q, open: false })); if (!quiz.length) quiz = (await Promise.all(last.ids.map(i => F.getDoc(D('quizzes', i))))).filter(d => d.exists()).map(d => ({ ...d.data(), id: d.id })); } else quiz = [];
       for (const q of quiz) if (!q.open && keys[q.id] == null) keys[q.id] = (await F.getDoc(D('keys', q.id))).data()?.answer;
