@@ -32,7 +32,7 @@ const sel = (id, list, v) => `<select id="${id}">${list.map(([a, b]) => `<option
 const body = (w, i) => `<p>${two([CARDS[w][i][0], CARDS[w][i][1], ...(CARD_TR[w]?.[i] ?? [])])}</p><p class="terms" dir="ltr" lang="en">${CARDS[w][i][2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p>`;
 const cardName = (w, i) => (COURSE.weeks[w - 1].k ?? COURSE.weeks[w - 1].c)[i];
 const card = (w, i) => `<article class="card"><h3>${two(cardName(w, i))}</h3>${body(w, i)}</article>`;
-const ICONS = { guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z', menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12V10', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+const ICONS = { tour: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', order: 'M10 6h10M10 12h10M10 18h10M4 6h2M4 12h2M4 18h2', guide: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.500 8.500l-2 5-5 2 2-5z', menu: 'M4 6h16M4 12h16M4 18h16', home: 'M4 11l8-7 8 7M6 10v10h12V10', out: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
   members: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6M18 14.500c2 .8 3.500 2.500 3.500 5.500', live: 'M3 5h18v11H3zM12 16v4M8 20h8M10 8l4 2.500-4 2.500z',
   quiz: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12l3 3 5-6', ask: 'M4 4h16v12h-8l-5 4v-4H4zM8 8.500h8M8 12h5', submit: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
   review: 'M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z', propose: 'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4', changes: 'M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2',
@@ -101,7 +101,7 @@ function start() {
   const badge = (k, n) => { const b = document.querySelector(`#side [data-k="${k}"] .n`); if (b) { b.textContent = n || ''; b.hidden = !n; } };
   const secs = () => [...app.querySelectorAll('section[data-k]')];
   // 공개 항목(#pub)과 로그인 항목(#app)을 한 화면에 두고 고른 것만 보임. 그래서 메뉴와 로그인 상태가 그대로 남음
-  const PUB = [['home', 'Course home', '강의 홈'], ['guide', 'Start here', '처음 오셨나요?'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '조별 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
+  const PUB = [['home', 'Course home', '강의 홈'], ['tour', 'At a glance', '한눈에 보기'], ['guide', 'Start here', '처음 오셨나요?'], ['route', 'Weeks', '주차'], ['class', 'Class and grading', '수업과 평가'], ['talks', 'Talks', '발표'], ['paper', 'Team paper', '조별 논문'], ['rules', 'Rules', '규칙'], ['check', 'Self-check', '자가 점검']];
   $('pub').before(app); // 지금 단계와 자막이 공개 항목에서도 맨 위에 오게 함
   let shown = '';
   const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '').split('.')[0] || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
@@ -132,6 +132,8 @@ function start() {
   const UA = navigator.userAgent, iOS = /iPhone|iPad|iPod/.test(UA), kakao = /KAKAOTALK/i.test(UA), inApp = kakao || /FBAN|FBAV|Instagram|WhatsApp|Telegram|\bLine\/|NAVER\(|DaumApps|MicroMessenger|; wv\)/i.test(UA) || iOS && !/Safari\//.test(UA);
   const HOME = 'https://homyungkim.github.io/network-security-2027/', outside = kakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HOME + '#m-start') : `intent://${HOME.slice(8)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(HOME)};end`;
   const LOCKED = [['live', 'Follow the lecture', '강의 따라가기'], ['tr', 'Live translation', '실시간 번역'], ['teams', 'Teams and members', '조 편성'], ['talk', 'My talk', '내 발표'], ['approve', 'Topic and journal approval', '주제와 저널 승인'], ['quiz', 'Quiz', '퀴즈'], ['submit', 'Team hand-in', '조별 제출'], ['review', 'Peer review', '동료평가'], ['propose', 'Write a quiz question', '우리 조 퀴즈 출제'], ['changes', 'What we changed and why', '수정 내용과 사유'], ['ask', 'Ask the professor', '교수에게 질문']];
+  { const nm = Object.fromEntries([...PUB, ...LOCKED, ['start', 'Sign in', '로그인'], ['recall', 'Remember without notes', '배운 내용 떠올려 보기']].map(([k, ...t]) => [k, t]));
+    $('tours').innerHTML = TOUR.map(([h, l], i) => `<details ${small.matches ? `name="tours" ${i ? '' : 'open'}` : 'open'}><summary>${two(h)}</summary>${l.map(([k, t]) => `<a href="#m-${k}">${icon(k)}<b>${two(t)}</b><small>${T(...nm[k])}${LOCKED.some(x => x[0] === k) ? ` <i class="lock">${icon('lock')}</i>` : ''}</small></a>`).join('')}</details>`).join(''); }
   const gate = (h, html) => {
     app.innerHTML = `<section class="band" data-k="start"><h2>${h}</h2></section>` + LOCKED.map(([k, en, ko]) => `<section class="band" data-k="${k}"><h2>${T(en, ko)}</h2><p>${T('Only approved students can use this menu, so we know who wrote each entry.', '작성자를 확인할 수 있도록 승인받은 학생만 이용하는 메뉴입니다.')}</p><h3>${h}</h3></section>`).join('') + recallSec() + `<div id="gate">${html}</div>`;
     menu(brand, true); recall();
@@ -548,7 +550,7 @@ function start() {
     profLang(); document.body.classList.remove('shell'); $('side').innerHTML = ''; app.hidden = false; document.body.classList.add('monitor'); $('nav').innerHTML = '<h1>모니터링</h1><button type="button" id="veil"></button>';
     app.innerHTML = '<div id="mo"></div>';
     const S = { members: [], quizzes: [], questions: [], pulse: [], presence: [], answers: [], submissions: [], reviews: [], roster: [], attendance: [] };
-    let n = null, live = null, set = {}, cfg = null, secret = '', bare = false, week = 0, qkey = '', wstop = [], qstop = null;
+    let n = null, rd = null, live = null, set = {}, cfg = null, secret = '', bare = false, week = 0, qkey = '', wstop = [], qstop = null;
     const total = () => S.members.filter(m => m.status === 'ok').sort(by('name'));
     const isOn = id => { const p = S.presence.find(x => x.id === id); return p && Date.now() / 1000 - (p.at?.seconds ?? Date.now() / 1000) < 210; };
     const tile = (h, big, more = '', c = '') => `<article class="tile ${c}"><h2>${h}</h2><p class="big">${big}</p>${more}</article>`;
@@ -654,11 +656,14 @@ function start() {
     if (typeof profText !== 'undefined') run(); else { const s = document.createElement('script'); s.src = 'prof-lang.js?v=' + VER; s.onload = run; document.body.append(s); } };
   const winBtns = '<button type="button" data-win="present">강의실 화면: 슬라이드와 자막</button><button type="button" data-win="screen">강의실 화면: 퀴즈와 요약</button>';
   const WIN = { teacher: ['http://localhost:3000/teacher', 'nsTeacher'], present: ['http://localhost:3000/present', 'nsScreen'], screen: ['./?view=screen', 'nsScreen'] };
+  // 교수용 안내: 수업 순서대로 어느 메뉴를 누르는지
+  const ORDER = [["수업 전", [["members", "학생 명단과 승인", "새로 등록한 학생을 확인하고 승인합니다."], ["sched", "수업 일정", "날짜, 시각, 강의실이 맞는지 확인합니다."], ["talk", "발표 점검", "이번 주 발표 조의 개요와 자료를 확인하고, 주제와 저널을 승인합니다."], ["quiz", "퀴즈", "이번 주 문항을 읽어 보고 필요한 것만 수정합니다."]]], ["수업 중", [["tr", "실시간 번역", "번역기를 켜고 오늘의 자막을 학생 화면에 연결합니다."], ["run", "수업 진행", "강의실 화면과 모니터링 창을 열고 수업을 시작합니다. 단계를 넘기면 학생 화면도 함께 바뀝니다."], ["live", "강의 따라가기", "요약 카드를 넘기며 학생이 이해했는지 봅니다."], ["quiz", "퀴즈", "퀴즈를 열고, 다 풀면 마감하고 정답을 공개합니다."], ["review", "동료평가", "조별 발표 때 학생들의 평가가 들어오는지 봅니다."]]], ["수업 뒤", [["att", "출석부", "LMS 공식 출석과 비교하고 다른 칸을 수정합니다."], ["quiz", "퀴즈", "학생별 퀴즈 점수를 펼쳐 결과를 확인합니다."], ["ask", "학생 질문", "학생 질문에 답합니다."], ["submit", "조별 제출", "조별 과제가 들어왔는지 확인합니다."], ["propose", "조별 출제 퀴즈", "발표한 조가 낸 문항을 확인하고 퀴즈로 가져옵니다."]]], ["필요할 때", [["teams", "조 편성", "조와 조장을 정하고 학생에게 공개합니다. 1주차 설문 결과도 여기에 있습니다."], ["changes", "수정 사유 기록", "조가 논문을 왜 수정했는지 확인합니다."], ["logs", "주간 기여 기록", "학생이 매주 한 일을 적게 하고 확인합니다."], ["survey", "익명 설문", "이름 없이 수업 의견을 받습니다."], ["csv", "내려받기", "성적 정리에 쓸 기록을 파일로 내려받습니다."]]]];
   function professor() {
     profLang();
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [], roster: [], attendance: [], attfix: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
-    app.innerHTML = `<section class="band" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div><p class="note">수업이 끝난 뒤 승인하면 그날 자동 출석이 기록되지 않습니다. 그날 수업에 온 학생은 출석부에서 칸을 눌러 수정해 주세요.</p></section>
+    app.innerHTML = `<section class="band" data-k="order"><h2>수업 순서 안내</h2><p>수업 순서대로 어느 메뉴를 쓰는지 정리했습니다. 누르면 그 메뉴가 열립니다.</p><div class="tours">${ORDER.map(([h, l], i) => `<details ${small.matches ? `name="order" ${i ? '' : 'open'}` : 'open'}><summary>${h}</summary>${l.map(([k, n, t]) => `<a href="#m-${k}">${icon(k)}<b>${n}</b><small>${t}</small></a>`).join('')}</details>`).join('')}</div></section>
+    <section class="band" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div><p class="note">수업이 끝난 뒤 승인하면 그날 자동 출석이 기록되지 않습니다. 그날 수업에 온 학생은 출석부에서 칸을 눌러 수정해 주세요.</p></section>
     <section class="band" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button>${winBtns}</div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다. 강의실 화면은 창 하나를 함께 사용하므로, TV 쪽에 한 번 옮겨 두면 이후에는 내용만 바뀝니다.</p><p class="note">TV에는 항상 영어로, 이 노트북에는 한국어로 표시됩니다. 시험 안내나 주차 같은 페이지는 그 페이지를 연 뒤 맨 위의 'TV에 영어로 띄우기'를 누르세요.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><p class="note" id="rkn" hidden>수업 중에는 주차를 바꿀 수 없습니다. 바꾸려면 먼저 수업을 끝내세요.</p><div id="pn"></div></section>
     <section class="band" data-k="tr"><h2>실시간 번역</h2><p id="trst"></p>
       <h3>수업 전에</h3><ol><li>이 노트북에서 번역기 프로그램을 켭니다.</li><li><b>번역기 교수 화면</b>을 엽니다.</li><li>번역기에서 입장 링크를 이 홈페이지로 보내거나 아래 칸에 직접 입력합니다.</li><li><b>강의실 화면</b>을 열어 TV 쪽으로 옮깁니다.</li></ol>
