@@ -82,6 +82,7 @@ globalThis.setSchedule = setSchedule;
 // 혼자 따라오는 길잡이: 한 주를 할 일, 읽기, 용어, 확인 문제로 나눠 보여 줌
 const S4 = {
   tabs: [['todo', ['To do', '할 일', 'کرنے کے کام', 'Vazifalar']], ['read', ['Read', '읽기', 'پڑھیں', 'Oʻqish']], ['terms', ['Words', '용어', 'الفاظ', 'Atamalar']], ['check', ['Check yourself', '확인 문제', 'خود کو جانچیں', 'Oʻzingizni tekshiring']]],
+  wait: ['Loading the guide.', '안내를 불러오는 중입니다.', 'رہنمائی لوڈ ہو رہی ہے۔', 'Qoʻllanma yuklanmoqda.'],
   soon: ['This part is being written.', '준비 중입니다.', 'یہ حصہ لکھا جا رہا ہے۔', 'Bu qism yozilmoqda.'],
   before: [[['Read the summary cards in your language', '요약 카드를 자기 언어로 읽기', 'خلاصہ کارڈ اپنی زبان میں پڑھیں', 'Xulosa kartalarini oʻz tilingizda oʻqing'], '#m-recall']],
   first: [['Sign in to this website', '이 홈페이지에 로그인하기', 'اس ویب سائٹ میں سائن ان کریں', 'Shu saytga kiring'], '#m-live'],
@@ -178,9 +179,12 @@ function talkDue(w) { const d = sched?.weeks[w]; if (!d) return null; const at =
 // 움직여 보는 그림: data-pic가 있는 자리에 넣고, 언어를 바꾸면 다시 그림
 function drawPics() { document.querySelectorAll('[data-pic]').forEach(e => { const k = e.dataset.pic + root.lang; if (e.dataset.on !== k) { e.dataset.on = k; PICTURES.mount(e, e.dataset.pic, ['en', 'ko', 'ur', 'uz'].indexOf(root.lang)); } }); }
 new MutationObserver(drawPics).observe(root, { attributeFilter: ['lang'] });
-Object.assign(globalThis, { drawPics, talkHead, talkSlide, talkDue, talkFile: fileBtn, talkKv: kv, DRAFT_MARK: DRAFT });
+const key = t => two(t).replaceAll('{drive.google.com}', '<a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" dir="ltr">drive.google.com</a>').replace(/\{(.+?)\}/g, '<b dir="ltr">$1</b>'); // {단추 이름}은 굵게
+const driveGuide = () => `<ol class="drv">${DRIVE.map(x => `<li><b>${two(x.t)}</b><ul>${x.l.map(t => `<li>${key(t)}</li>`).join('')}</ul></li>`).join('')}</ol><h4>${two(['If something goes wrong', '막혔을 때', 'اگر کوئی مسئلہ ہو', 'Muammo chiqsa'])}</h4><dl class="drvq">${DRIVE_HELP.map(([q, a]) => `<dt>${key(q)}</dt><dd>${key(a)}</dd>`).join('')}</dl>`;
+Object.assign(globalThis, { driveGuide, PV: { two, esc, mins, kv, fileBtn, driveGuide }, drawPics, talkHead, talkSlide, talkDue, talkFile: fileBtn, talkKv: kv, DRAFT_MARK: DRAFT });
 let tk = 'R1';
-const pubTalk = () => { $('tkpub').innerHTML = `<h3>${two(['What to present', '발표 내용', 'کیا پیش کرنا ہے', 'Nimani taqdim etish kerak'])} ${DRAFT}</h3><div class="stabs" role="group">${Object.entries(TALKS).map(([k, x]) => `<button data-tk="${k}" aria-pressed="${k === tk}">${two(x.t.map(t => t.split(/[:：]/)[0]))}</button>`).join('')}</div><h4>${two(TALKS[tk].t)}</h4>${talkHead(tk)}<ol class="sl">${TALKS[tk].slides.map((x, i) => `<li>${talkSlide(x, i)}</li>`).join('')}</ol>`; };
+const pubTalk = () => { $('tkpub').innerHTML = `<h3>${two(['What to present', '발표 내용', 'کیا پیش کرنا ہے', 'Nimani taqdim etish kerak'])} ${DRAFT}</h3><div class="stabs" role="group">${Object.entries(TALKS).map(([k, x]) => `<button data-tk="${k}" aria-pressed="${k === tk}">${two(x.t.map(t => t.split(/[:：]/)[0]))}</button>`).join('')}</div><h4>${two(TALKS[tk].t)}</h4>${globalThis.STEPS ? prepView(tk) : `<p class="note">${two(S4.wait)}</p>`}`; };
+const prepOpen = () => { if (/^#m-talks/.test(location.hash) && !globalThis.STEPS) loadSteps().then(pubTalk, () => {}); }; addEventListener('menu', prepOpen); setTimeout(prepOpen);
 $('tkpub').onclick = e => { const b = e.target.closest('[data-tk]'); if (b) { tk = b.dataset.tk; pubTalk(); } }; pubTalk();
 
 // 수업과 평가: 수업 시간과 배점, 시험 방식, 중간고사, 기말고사, 채점 방법을 탭으로 나눔
