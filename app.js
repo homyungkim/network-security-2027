@@ -170,6 +170,17 @@ setSchedule({ ...base, weeks: Object.fromEntries(C.weeks.map((_, i) => [i + 1, p
 weekAt();
 fetch('https://firestore.googleapis.com/v1/projects/network-security-2027/databases/(default)/documents/public/schedule').then(r => r.ok ? r.json() : null).then(d => { if (d && ['localhost', '127.0.0.1'].indexOf(location.hostname) < 0) setSchedule(JSON.parse(d.fields.json.stringValue)); }).catch(() => {});
 
+/* 홈페이지 사용법 영상: 재생을 누를 때만 YouTube를 불러오고, 닫으면 지움. 자막은 고른 언어로 시작 */
+{ const V = C.videos.filter(v => /^[\w-]{11}$/.test(v.id)), len = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, box = $('vbox'), tri = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';
+  const H = ['How to use this website', '홈페이지 사용법 영상', 'یہ ویب سائٹ کیسے استعمال کریں', 'Saytdan qanday foydalaniladi'], SUB = ['Short videos with English voice. Captions in four languages.', '영어 음성의 짧은 영상입니다. 자막은 네 언어로 볼 수 있습니다.', 'انگریزی آواز میں مختصر ویڈیوز۔ سب ٹائٹل چار زبانوں میں۔', 'Ingliz tilidagi qisqa videolar. Subtitrlar toʻrt tilda.'];
+  const el = $('vids'); el.hidden = !V.length; el.classList.toggle('one', V.length === 1);
+  el.innerHTML = `<h2>${two(H)}</h2><p>${two(SUB)}</p><div class="vgrid">${V.map((v, i) => `<button type="button" class="vcard" data-vid="${i}"><span class="vimg"><img src="vid/${v.n}.jpg" width="960" height="540" alt="" loading="lazy"><i>${tri}</i><small dir="ltr">${len(v.s)}</small></span><span class="vtx"><b>${v.n}. ${two(v.name)}</b><span>${two(v.note)}</span></span></button>`).join('')}</div>`;
+  const play = i => { const v = V[i], l = document.documentElement.lang; if (!v) return;
+    box.innerHTML = `<div class="vhead"><h2 id="vbt">${v.n}. ${two(v.name)}</h2><button type="button" data-vx>${two(['Close', '닫기', 'بند کریں', 'Yopish'])}</button></div><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=1&cc_lang_pref=${l}&hl=${l}" title="${v.name[0]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="vfoot">${V.length > 1 ? `<div class="opts">${V.map((x, n) => `<button type="button" data-vid="${n}" aria-pressed="${n === i}">${x.n}. ${two(x.name)}</button>`).join('')}</div>` : ''}<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${two(['If it does not play, open it on YouTube', '재생되지 않으면 YouTube에서 보기', 'اگر نہ چلے تو YouTube پر دیکھیں', 'Ijro etilmasa, YouTube’da oching'])}</a></div>`;
+    if (!box.open) box.showModal(); box.querySelector('[data-vx]').focus(); };
+  box.addEventListener('close', () => { box.innerHTML = ''; }); box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-vx]')) box.close(); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (b) play(+b.dataset.vid); }); }
 $('links').innerHTML = C.links.map(l => {
   const ok = /^(https:\/\/|#m-)/.test(l.url), body = `<b>${two(l.name)}</b><span>${two(l.note)}</span>`;
   return ok ? `<a href="${esc(l.url)}">${body}<i>${two(['Open', '열기'])}${l.url.startsWith('#m-') && l.url !== '#m-route' ? ` (${two(['Sign-in needed', '로그인 필요'])})` : ''}</i></a>` : `<div>${body}<i>${two(['Not open yet', '아직 열리지 않음'])}</i></div>`;

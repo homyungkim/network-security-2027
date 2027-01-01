@@ -14,6 +14,13 @@ const COURSE = {
   ],
 
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.
+  // 홈페이지 사용법 영상. id에 YouTube 주소의 영상 번호 11자를 넣으면 첫 화면에 나옴. 비어 있으면 보이지 않음. s는 길이(초), 그림은 vid/번호.jpg
+  videos: [
+    { n: 1, id: "wD5vF8yD3ak", s: 102, name: ["Sign in and register", "로그인과 등록", "لاگ اِن اور رجسٹریشن", "Kirish va roʻyxatdan oʻtish"], note: ["Sign in with Google and join the class", "Google 계정으로 로그인하고 수강생으로 등록하기", "Google سے لاگ اِن کریں اور کلاس میں شامل ہوں", "Google orqali kirish va guruhga qoʻshilish"] },
+    { n: 2, id: "", s: 92, name: ["During class", "수업 시간에 쓰는 법", "کلاس کے دوران", "Dars paytida"], note: ["Captions, quizzes and questions", "번역 자막, 퀴즈, 질문하기", "سب ٹائٹل، کوئز اور سوالات", "Subtitr, test va savollar"] },
+    { n: 3, id: "", s: 86, name: ["Talks and hand-in", "발표 준비와 과제 제출", "پیشکش اور کام جمع کرانا", "Taqdimot va ish topshirish"], note: ["Prepare your team talk, step by step", "조별 발표를 순서대로 준비하기", "ٹیم کی پیشکش قدم بہ قدم تیار کریں", "Jamoa taqdimotini bosqichma-bosqich tayyorlash"] },
+    { n: 4, id: "", s: 73, name: ["Files and review", "강의자료와 복습", "لیکچر کا مواد اور دہرائی", "Dars materiallari va takrorlash"], note: ["Study before and after class", "수업 전후에 혼자 공부하기", "کلاس سے پہلے اور بعد میں پڑھیں", "Darsdan oldin va keyin oʻrganish"] },
+  ],
   links: [
     { url: "#m-files", name: ["Lecture slides", "강의자료"],      note: ["English slides as PDF. You can download a week after the professor approves it", "영어 강의 슬라이드 PDF. 교수가 승인한 주차부터 받을 수 있습니다", "انگریزی سلائیڈیں PDF میں۔ پروفیسر کی منظوری کے بعد اس ہفتے کی فائل ڈاؤن لوڈ کر سکتے ہیں", "Inglizcha slaydlar PDF shaklida. Professor tasdiqlagan haftani yuklab olish mumkin"] },
     { url: "#m-quiz", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, at the start of period 2", "2교시 시작 때 10분, 4문항"] },

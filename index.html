@@ -10,14 +10,14 @@
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 띄우는 창. 늘 영어와 밝은 화면
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = TV || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270102j"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270102k"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270102j">
+<link rel="stylesheet" href="site.css?v=20270102k">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -26,6 +26,7 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <select id="lang" aria-label="Language"><option value="en" lang="en">English</option><option value="ko" lang="ko">한국어</option><option value="ur" lang="ur">اردو</option><option value="uz" lang="uz">Oʻzbekcha</option></select></nav></header>
 <nav id="top" class="room" aria-label="Course menu"></nav>
 <div id="frame"><nav id="side" class="room" aria-label="Menu"></nav><main>
+<dialog id="vbox" aria-labelledby="vbt"></dialog>
 <dialog id="trask" class="room" lang="ko"></dialog>
 <div id="nbar" hidden></div>
 <div id="pub">
@@ -44,6 +45,7 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
   <div id="nexttalk" hidden></div>
   <a id="newhere" href="#m-guide"><span data-l="en" lang="en">First time here? Start with this guide</span><span data-l="ko" lang="ko">처음 오셨나요? 이 안내부터 보세요</span></a>
   <a id="glance" href="#m-tour"><span data-l="en" lang="en">See everything at a glance</span><span data-l="ko" lang="ko">홈페이지 한눈에 보기</span></a></div>
+<section id="vids" class="band" data-in="home" hidden></section>
 <section id="route" class="band" data-in="home route">
   <h2 data-in="route"><span data-l="en" lang="en">Weeks</span><span data-l="ko" lang="ko">주차</span></h2>
   <div class="hero">
@@ -130,21 +132,21 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270102j"></script>
-<script src="course.js?v=20270102j"></script>
-<script src="guide.js?v=20270102j"></script>
-<script src="plan.js?v=20270102j"></script>
-<script src="study.js?v=20270102j"></script>
-<script src="talks.js?v=20270102j"></script><script src="prep.js?v=20270102j"></script>
-<script src="riddles.js?v=20270102j"></script>
-<script src="app.js?v=20270102j"></script>
-<script src="room-lang.js?v=20270102j"></script>
-<script src="cards.js?v=20270102j"></script>
-<script src="firebase-config.js?v=20270102j"></script>
-<script src="vendor/firebase.js?v=20270102j"></script>
-<script src="grades.js?v=20270102j"></script>
-<script src="tools.js?v=20270102j"></script>
-<script src="room.js?v=20270102j"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102j' }));</script>
+<script src="lang.js?v=20270102k"></script>
+<script src="course.js?v=20270102k"></script>
+<script src="guide.js?v=20270102k"></script>
+<script src="plan.js?v=20270102k"></script>
+<script src="study.js?v=20270102k"></script>
+<script src="talks.js?v=20270102k"></script><script src="prep.js?v=20270102k"></script>
+<script src="riddles.js?v=20270102k"></script>
+<script src="app.js?v=20270102k"></script>
+<script src="room-lang.js?v=20270102k"></script>
+<script src="cards.js?v=20270102k"></script>
+<script src="firebase-config.js?v=20270102k"></script>
+<script src="vendor/firebase.js?v=20270102k"></script>
+<script src="grades.js?v=20270102k"></script>
+<script src="tools.js?v=20270102k"></script>
+<script src="room.js?v=20270102k"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102k' }));</script>
 </body>
 </html>
