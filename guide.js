@@ -101,6 +101,7 @@ const GUIDE = [
   { tel: [
     [['Graduate School office: registration and student record', '대학원 교학과: 수강신청, 학적', 'گریجویٹ اسکول کا دفتر: رجسٹریشن، تعلیمی ریکارڈ', 'Magistratura boʻlimi: kursga yozilish, talaba maʼlumotlari'], '', '054-479-1141'],
     [['Office of Global Affairs: international students, student number, first password', '국제처: 외국인 유학생, 학번, 첫 비밀번호', 'آفس آف گلوبل افیئرز: بین الاقوامی طلبہ، طالب علم نمبر، پہلا پاس ورڈ', 'Xalqaro aloqalar boʻlimi: xorijiy talabalar, talaba raqami, birinchi parol'], ['Building 2, Room 211', '2호관 211호', 'عمارت 2، کمرہ 211', '2-bino, 211-xona'], '054-479-1316'],
+    [['Office of Global Affairs: number on its English website', '국제처: 국제처 영문 홈페이지에 나온 번호', 'آفس آف گلوبل افیئرز: اس کی انگریزی ویب سائٹ پر دیا گیا نمبر', 'Xalqaro aloqalar boʻlimi: inglizcha saytida koʻrsatilgan raqam'], '', '054-479-1396'],
     [['Center for Teaching and Learning: LMS problems', '교수학습지원센터: LMS 문제', 'سینٹر فار ٹیچنگ اینڈ لرننگ: LMS کے مسائل', 'Oʻqitish va oʻrganish markazi: LMS muammolari'], '', '054-479-1156'],
     [['Digital Information Center: Integrated Information System, Wi-Fi', '디지털정보센터: 통합정보시스템, 와이파이', 'ڈیجیٹل انفارمیشن سینٹر: Integrated Information System، Wi-Fi', 'Raqamli axborot markazi: Integrated Information System, Wi-Fi'], ['Building 2, Room 106', '2호관 106호', 'عمارت 2، کمرہ 106', '2-bino, 106-xona'], '054-479-1061'],
     [['Student Counseling Center', '학생상담센터', 'طلبہ مشاورت مرکز', 'Talabalarga maslahat markazi'], '', '054-479-4176']] },

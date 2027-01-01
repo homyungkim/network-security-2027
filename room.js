@@ -90,7 +90,7 @@ function start() {
   let shown = '';
   const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '').split('.')[0] || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
     $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });
-    l.forEach(s => { s.hidden = s !== now; }); if ($('gate') && now && !now.dataset.open) now.append($('gate')); document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; dispatchEvent(new Event('menu')); };
+    l.forEach(s => { s.hidden = s !== now; }); if ($('gate')) { $('gate').hidden = !!now?.dataset.open; if (now && !now.dataset.open) now.append($('gate')); } document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; dispatchEvent(new Event('menu')); };
   const go = k => { history.pushState(null, '', '#m-' + k); show(); };
   addEventListener('hashchange', show); addEventListener('popstate', show);
   // guest: 로그인 전이거나 승인 전. 로그인이 필요한 항목에 자물쇠를 붙임
