@@ -9,8 +9,8 @@ const wk = n => two([`Week ${n}`, `${n}주차`, `ہفتہ ${n}`, `${n}-hafta`]);
 const tm = n => !n ? T('Team not set', '조 미정') : two([`Team ${n}`, `${n}조`, `ٹیم ${n}`, `${n}-jamoa`]);
 const root = document.documentElement;
 const get = (k, d) => { try { return localStorage.getItem('cns.' + k) ?? d; } catch { return d; } };
-const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; try { localStorage.setItem('cns.lang', root.lang); } catch {} };
-setLang(get('lang', 'en')); $('lang').onchange = () => { setLang($('lang').value); try { localStorage.setItem('cns.pick', root.lang); } catch {} };
+const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; if (!TV) try { localStorage.setItem('cns.lang', root.lang); } catch {} };
+setLang(TV ? 'en' : get('lang', 'en')); $('lang').onchange = () => { setLang($('lang').value); try { sessionStorage.setItem('cns.pick', root.lang); } catch {} };
 // 접힌 메뉴의 아이콘에 지금 언어로 이름을 띄움
 document.addEventListener('pointerover', e => { const a = e.target.closest?.('#side a, #side button'); if (a) a.title = [...a.querySelectorAll(`span[data-l=${root.lang}]`)].map(x => x.textContent).join('') || a.querySelector('span')?.textContent || ''; });
 
@@ -51,7 +51,14 @@ const app = $('app');
 const page = (h, body) => { app.innerHTML = `<section class="band"><h1>${h}</h1>${body}</section>`; };
 
 if (!FIREBASE_CONFIG) { page(T('Class room', '수업 참여'), `<p>${T('This page is not open yet.', '아직 열리지 않았습니다.')}</p>`); }
-else start();
+else if (/[?&]view=tv\b/.test(location.search)) tv(); else start();
+
+// TV용 공개 페이지: 영어, 메뉴와 로그인 없음. 로그인 정보를 읽지 않으므로 이름이나 교수 화면이 나올 수 없음
+function tv() {
+  document.body.classList.add('shell', 'tv'); app.hidden = true;
+  const show = () => { const h = location.hash.replace(/^#(m-)?/, '').split('.')[0], l = [...document.querySelectorAll('#pub [data-in]')], k = l.some(e => e.dataset.in.split(' ').includes(h)) ? h : 'home'; l.forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(k); }); scrollTo(0, 0); };
+  addEventListener('hashchange', show); show();
+}
 
 function start() {
   const F = FBSDK, fb = F.initializeApp(FIREBASE_CONFIG), auth = F.getAuth(fb), db = F.getFirestore(fb);
@@ -90,7 +97,7 @@ function start() {
   $('pub').before(app); // 지금 단계와 자막이 공개 항목에서도 맨 위에 오게 함
   let shown = '';
   const show = () => { const l = secs(); if (!l.length) return; const h = location.hash.replace(/^#(m-)?/, '').split('.')[0] || 'home', p = PUB.some(x => x[0] === h), now = p ? null : l.find(s => s.dataset.k === h) ?? l[0], k = p ? h : now.dataset.k;
-    $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });
+    if ($('tvb')) $('tvb').hidden = !p; $('pub').hidden = !p; app.hidden = p && !$('now'); document.querySelectorAll('#pub [data-in]').forEach(e => { e.hidden = !e.dataset.in.split(' ').includes(h); });
     l.forEach(s => { s.hidden = s !== now; }); if ($('gate')) { $('gate').hidden = !!now?.dataset.open; if (now && !now.dataset.open) now.append($('gate')); } document.querySelectorAll('#side a[data-k], #top a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); document.querySelector('#top [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (k !== shown) scrollTo(0, 0); shown = k; dispatchEvent(new Event('menu')); };
   const go = k => { history.pushState(null, '', '#m-' + k); show(); };
   addEventListener('hashchange', show); addEventListener('popstate', show);
@@ -549,7 +556,7 @@ function start() {
     // 정리 단계: 다음 주에 발표할 조와 마감. 이름은 넣지 않음
     const nextTalks = w => { const l = TALK_PLAN.filter(x => x[0] === w).sort((a, b) => a[1] - b[1]), d = talkDue(w); return `<article><h2>Next week: ${esc(TALKS[l[0][3]].t[0])}</h2><p>Order: ${l.map(x => `Team ${x[2]}`).join(', ')}</p>${d ? `<p>Outline by ${d.outline.h}</p><p>Slides and summary by ${d.files.h}</p>` : ''}<p class="sub">See "My talk" on the course website.</p></article>`; };
     const draw = () => { if (n === null) return; const p = n.on && plan(n.week)[n.step], c = live?.on && !live.look && (!n.on || live.week === n.week) && CARDS[live.week]?.[live.step], rq = !quiz.length && !(live?.on && live.look) && p?.rs && rd?.week === p.rs && RIDDLES[p.rs];
-      $('sc').innerHTML = `<header><p>${n.on ? wk(n.week) : T('Network Security', '네트워크보안')}</p><p class="left"></p></header>${rq ? '' : `<h1>${p ? esc(p.t[0]) : 'Welcome'}</h1>`}${p && !rq ? `<p class="sub" lang="ko">${esc(p.t[1])}</p>` : ''}`
+      $('sc').innerHTML = `<header><p>${n.on ? wk(n.week) : T('Network Security', '네트워크보안')}</p><p class="left"></p></header>${rq ? '' : `<h1>${p ? esc(p.t[0]) : 'Welcome'}</h1>`}`
         + (quiz.length ? quiz.map(q => { const a = answers.filter(x => x.quiz === q.id), k = q.open ? null : keys[q.id]; return `<article><h2 dir="auto">${esc(q.q)}</h2><ol>${q.options.map((o, i) => { const m = a.filter(x => x.choice === i).length; return `<li class="${k === i ? 'right' : ''}"><span dir="auto">${esc(o)}</span>${k != null ? `<b>${m}</b><i style="width:${a.length ? m / a.length * 100 : 0}%"></i>` : ''}</li>`; }).join('')}</ol><p class="count">${a.length} / ${total} answered</p></article>`; }).join('')
           : live?.on && live.look ? '<p class="see">Please look at the front.</p>' : rq ? (q => `<article class="${rd.shown && q.p ? 'two' : ''}"><div><h2>${esc(q.q[0])}</h2>${rd.shown ? ridBars(q, rd.counts, o => esc(o[0])) + `<p>${esc(q.r[0])}</p></div>${q.p ? `<div data-pic="${q.p}"></div>` : ''}` : `<ol>${q.o.map(o => `<li>${esc(o[0])}</li>`).join('')}</ol></div>`}</article>`)(rq) : c ? `<article><h2>${esc(cardName(live.week, live.step)[0])}</h2><p>${esc(c[0])}</p><p class="terms">${c[2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p></article>` : p && n.step === plan(n.week).length - 1 && TALK_PLAN.some(x => x[0] === n.week + 1) ? nextTalks(n.week + 1) : p?.q ? `<article><p>${esc(p.q[0])}</p></article>` : ''); drawPics(); tick(); };
     const tick = () => { const e = document.querySelector('#sc .left'); if (e && n?.on) { const l = leftOf(n); e.textContent = mmss(l); e.classList.toggle('over', l < 0); } };
@@ -570,8 +577,8 @@ function start() {
 
   /* ---------- 교수 (한국어 화면) ---------- */
   // 강의실 화면 둘은 같은 창(nsScreen)을 써서 프로젝터 창을 바꾸지 않고 내용만 바꿈. noopener를 붙이면 새 창이 되므로 붙이지 않음
-  // 교수 화면은 한국어로 적고, 다른 언어를 고르면 prof-lang.js로 바꿔 보임. 언어를 고른 적이 없으면 한국어
-  const profLang = () => { setLang(get('pick', 'ko')); let on = true, ran = false; stops.push(() => { on = false; if (ran) profText(); }); const run = () => { if (on) { ran = true; profText(); } };
+  // 교수 화면은 한국어로 적고, 다른 언어를 고르면 prof-lang.js로 바꿔 보임. 창을 새로 열면 늘 한국어로 시작
+  const profLang = () => { let pk = 'ko'; try { pk = sessionStorage.getItem('cns.pick') ?? 'ko'; } catch {} setLang(pk); let on = true, ran = false; stops.push(() => { on = false; if (ran) profText(); }); const run = () => { if (on) { ran = true; profText(); } };
     // 번역 사전은 교수만 씀. 학생 휴대전화는 받지 않음
     if (typeof profText !== 'undefined') run(); else { const s = document.createElement('script'); s.src = 'prof-lang.js?v=' + VER; s.onload = run; document.body.append(s); } };
   const winBtns = '<button type="button" data-win="present">강의실 화면: 슬라이드와 자막</button><button type="button" data-win="screen">강의실 화면: 퀴즈와 요약</button>';
@@ -581,7 +588,7 @@ function start() {
     const S = { members: [], quizzes: [], keys: [], answers: [], submissions: [], reviews: [], questions: [], pulse: [], proposals: [], changes: [], roster: [], attendance: [], attfix: [] };
     const name = u => S.members.find(m => m.id === u)?.name ?? '(삭제된 학생)', sidOf = u => S.members.find(m => m.id === u)?.sid ?? '', who = x => x.uid ? `${name(x.uid)} (${sidOf(x.uid) || '학번 없음'})` : x.by, teamOf = u => S.members.find(m => m.id === u)?.team ?? '';
     app.innerHTML = `<section class="band" data-k="members"><h2>학생 명단과 승인</h2><div id="pm"></div><p class="note">수업이 끝난 뒤 승인하면 그날 자동 출석이 기록되지 않습니다. 그날 수업에 온 학생은 출석부에서 칸을 눌러 고쳐 주세요.</p></section>
-    <section class="band" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button>${winBtns}</div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다. 강의실 화면은 창 하나를 같이 쓰므로, 프로젝터 쪽에 한 번 옮겨 두면 내용만 바뀝니다.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><p class="note" id="rkn" hidden>수업 중에는 주차를 바꿀 수 없습니다. 바꾸려면 먼저 수업을 끝내세요.</p><div id="pn"></div></section>
+    <section class="band" data-k="run"><h2>수업 진행</h2><div class="opts"><button type="button" id="mon">모니터링 창 열기</button>${winBtns}</div><p class="note">모니터링 창은 이름과 내용을 가린 채 열립니다. 강의실 화면은 창 하나를 같이 쓰므로, 프로젝터 쪽에 한 번 옮겨 두면 내용만 바뀝니다.</p><p class="note">TV에는 늘 영어로, 이 노트북에는 한국어로 나옵니다. 시험 안내나 주차 같은 페이지는 그 페이지를 연 뒤 맨 위의 'TV에 영어로 띄우기'를 누르세요.</p><label class="row" for="rk">주차 ${sel('rk', COURSE.weeks.map((_, i) => [i + 1, `${i + 1}주차`]), COURSE.currentWeek || 1)}</label><p class="note" id="rkn" hidden>수업 중에는 주차를 바꿀 수 없습니다. 바꾸려면 먼저 수업을 끝내세요.</p><div id="pn"></div></section>
     <section class="band" data-k="tr"><h2>실시간 번역</h2><p id="trst"></p>
       <h3>수업 전에</h3><ol><li>이 노트북에서 번역기 프로그램을 켭니다.</li><li><b>번역기 교수 화면</b>을 엽니다.</li><li>번역기에서 입장 링크를 이 홈페이지로 보내거나 아래 칸에 직접 넣습니다.</li><li><b>강의실 화면</b>을 열어 프로젝터 쪽으로 옮깁니다.</li></ol>
       <div class="opts"><button type="button" class="go" data-win="teacher">번역기 교수 화면</button>${winBtns}</div><p class="note">번역기 교수 화면과 슬라이드 화면은 번역기를 켠 이 노트북에서만 열립니다. 열리지 않으면 번역기 프로그램이 켜져 있는지 확인하세요.</p><form id="tf" class="form"><label for="tu">직접 넣기: 오늘의 번역기 입장 링크<input id="tu" type="password" autocomplete="off" maxlength="1000" placeholder="https://" required></label><p class="note">번역기가 끊기면 1분까지 기다리고, 돌아오지 않으면 요약 카드와 영어 PPT로 계속하세요. 쉬는 시간에 다시 켜서 새 링크를 넣으면 학생 화면의 자막이 새 주소로 바뀝니다.</p><div class="opts"><button>학생 화면에 자막 넣기</button><button type="button" id="tx" hidden>링크 지우기</button></div></form></section>
@@ -604,7 +611,7 @@ function start() {
     <section class="band" data-k="teams"><h2>조 편성</h2><div id="th"></div>
       <details id="td"><summary>추천 편성 파일 올리기</summary><div class="form"><label for="tfile">엑셀(xlsx) 또는 CSV 파일. 수강생 명단에 "조" 칸(1~9)을 더한 파일입니다. "조장"과 "비고" 칸도 읽습니다.<input id="tfile" type="file" accept=".xlsx,.csv,.txt"></label></div></details><div id="tp"></div><div id="tb"></div></section>
     <section class="band" data-k="csv"><h2>내려받기</h2><p>성적 정리와 보관용 CSV입니다. 학생 정보가 들어 있으니 공개된 곳에 올리지 마세요.</p><div class="opts">${[['members', '명단'], ['teams', '조 편성'], ['answers', '퀴즈 답'], ['submissions', '제출'], ['reviews', '동료평가'], ['questions', '질문'], ['proposals', '조가 낸 퀴즈'], ['changes', '고친 이유'], ['logs', '기여 기록']].map(([k, n]) => `<button type="button" data-csv="${k}">${n} CSV</button>`).join('')}</div></section>`;
-    menu('<h1>교수 화면</h1>'); askTr('prof');
+    menu('<h1>교수 화면</h1><button type="button" id="tvb" hidden>TV에 영어로 띄우기</button>'); $('tvb').onclick = () => { const w = open(`./?view=tv&t=${Date.now()}${spot()}`, 'nsScreen'); if (!w) say('Allow pop-ups.', '팝업을 허용해 주세요.', 1); }; askTr('prof');
     let run1 = null;
     let tr = null; const drawTr = () => { const u = trUrl(tr); $('tx').hidden = !tr?.url; $('trst').textContent = u ? `학생 화면에 자막 켜기 버튼이 보입니다. 넣은 시각 ${when(tr.at)}` : tr?.url ? '12시간이 지나 버튼을 숨겼습니다. 새 링크를 넣어 주세요.' : '링크를 넣으면 승인된 학생에게만 자막 켜기 버튼이 보입니다. 비밀번호가 들어 있어 글자는 가려집니다.'; };
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);

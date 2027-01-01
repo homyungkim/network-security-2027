@@ -11,7 +11,7 @@ const put = (k, v) => { try { localStorage.setItem('cns.' + k, v); } catch {} };
 const C = COURSE, root = document.documentElement;
 
 const setLang = l => { root.lang = LANGS.includes(l) ? l : 'en'; root.dir = root.lang === 'ur' ? 'rtl' : 'ltr'; $('lang').value = root.lang; };
-setLang(get('lang', 'en'));
+setLang(TV ? 'en' : get('lang', 'en'));
 $('lang').onchange = () => { setLang($('lang').value); put('lang', root.lang); };
 // 화면 테마: 색과 분위기만 바뀌고 메뉴 자리와 기능은 같음. 이 기기에만 저장
 const LOOKS = [['light', ['Light', '밝은 기본']], ['dark', ['Dark', '어두운 화면']], ['warm', ['Warm, easy on the eyes', '눈이 편한 따뜻한 색']], ['blue', ['Calm blue', '차분한 파랑']], ['high', ['Large text, high contrast', '큰 글자와 높은 대비']]];
@@ -188,6 +188,9 @@ const CB = { mid: () => examPage('mid'), final: () => examPage('final'),
   how: () => `<p>${two(EXAM.intro)}</p><p>${two(EXAM.day)}</p><h3>${two(['What to do and when', '언제 무엇을 하나요', 'کب کیا کرنا ہے', 'Qachon nima qilish kerak'])}</h3><ol class="sl">${EXAM.time.map(([w, d]) => `<li><b>${two(w)}</b><br>${two(d)}</li>`).join('')}</ol>`,
   score: () => `<p>${two(EXAM.who)}</p><ul class="list">${EXAM.levels.map(([p, n, t]) => `<li><b>${two(n)} ${p}%</b><br>${two(t)}</li>`).join('')}</ul><h3>${two(['Example', '계산 예시', 'مثال', 'Misol'])}</h3><p>${two(EXAM.ex)}</p><h3>${two(['What does not change your score', '점수에 넣지 않는 것', 'کن چیزوں سے نمبر نہیں بدلتے', 'Ballga taʼsir qilmaydigan narsalar'])}</h3>${ul(EXAM.not)}` };
 const classTabs = () => { $('ctabs').innerHTML = CT.map(([k, t]) => `<button data-ct="${k}" aria-pressed="${k === ct}">${two(t)}</button>`).join(''); $('ctime').hidden = ct !== 'time'; $('cbody').innerHTML = ct === 'time' ? '' : `<p class="note">${DRAFT} ${two(['Points may still change.', '배점과 세부 점수는 바뀔 수 있습니다.', 'نمبر ابھی بدل سکتے ہیں۔', 'Ballar hali oʻzgarishi mumkin.'])}</p>` + CB[ct](); };
+const talkAt = () => { const m = location.hash.match(/^#m-talks\.(\w+)$/); if (m && TALKS[m[1]]) { tk = m[1]; pubTalk(); } }; addEventListener('hashchange', talkAt); talkAt();
+// 지금 보는 공개 페이지의 자리. 교수가 같은 자리를 TV에 띄울 때 씀
+globalThis.spot = () => { const h = location.hash.replace(/^#(m-)?/, '').split('.')[0] || 'home', x = { class: ct, paper: pt, talks: tk, route: picked, guide: document.querySelector('#steps details[open]')?.id.slice(2) }[h]; return '#m-' + h + (x ? '.' + x : ''); };
 const classAt = () => { const m = location.hash.match(/^#m-class(?:\.(\w+))?$/); if (m) { ct = CB[m[1]] ? m[1] : 'time'; classTabs(); } };
 $('ctabs').onclick = e => { const b = e.target.closest('[data-ct]'); if (b) { ct = b.dataset.ct; classTabs(); } };
 
