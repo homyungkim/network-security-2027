@@ -9,14 +9,14 @@
 <meta name="theme-color" content="#ffffff">
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = /view=screen/.test(location.search) || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270101n"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270101o"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270101n">
+<link rel="stylesheet" href="site.css?v=20270101o">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -60,10 +60,12 @@
 
 <section id="class" class="band" data-in="class">
   <h2><span data-l="en" lang="en">Learn the theory, then present your research</span><span data-l="ko" lang="ko">이론을 배우고, 조별 연구를 발표합니다</span></h2>
+  <div id="ctabs" class="stabs" role="group"></div><div id="cbody"></div><div id="ctime">
   <div class="bar time"><div><b>10</b><span data-l="en" lang="en">LMS attendance and opening question</span><span data-l="ko" lang="ko">LMS 출석 체크와 여는 문항</span></div><div><b>40</b><span data-l="en" lang="en">Lecture, Korean to English live translation</span><span data-l="ko" lang="ko">이론 강의, 한영 실시간 번역</span></div><div><b>10</b><span data-l="en" lang="en">Theory quiz</span><span data-l="ko" lang="ko">이론 퀴즈</span></div><div><b>70</b><span data-l="en" lang="en">Team talks. Each team: 10 min talk, then challenge, questions and scoring, 13 to 15 min in all</span><span data-l="ko" lang="ko">조별 발표. 조마다 발표 10분에 반박, 질의, 채점을 더해 13~15분</span></div><div><b>10</b><span data-l="en" lang="en">Q&amp;A</span><span data-l="ko" lang="ko">질의응답</span></div><div><b>10</b><span data-l="en" lang="en">Wrap-up and next week</span><span data-l="ko" lang="ko">정리와 예고</span></div></div>
   <p class="note"><span data-l="en" lang="en">Numbers are minutes. Every talk needs at least one slide that links your research to this week's or last week's theory.</span><span data-l="ko" lang="ko">숫자는 분입니다. 발표마다 그 주나 지난주 이론과 조의 연구를 잇는 슬라이드를 1장 이상 넣습니다.</span></p>
   <h3><span data-l="en" lang="en">Where the 100 points come from</span><span data-l="ko" lang="ko">100점의 구성</span></h3>
   <div id="grades"></div>
+  </div>
 </section>
 
 <section id="talks" class="band" data-in="talks">
@@ -101,19 +103,19 @@
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270101n"></script>
-<script src="course.js?v=20270101n"></script>
-<script src="guide.js?v=20270101n"></script>
-<script src="plan.js?v=20270101n"></script>
-<script src="study.js?v=20270101n"></script>
-<script src="talks.js?v=20270101n"></script>
-<script src="riddles.js?v=20270101n"></script>
-<script src="app.js?v=20270101n"></script>
-<script src="room-lang.js?v=20270101n"></script>
-<script src="cards.js?v=20270101n"></script>
-<script src="firebase-config.js?v=20270101n"></script>
-<script src="vendor/firebase.js?v=20270101n"></script>
-<script src="room.js?v=20270101n"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101n' }));</script>
+<script src="lang.js?v=20270101o"></script>
+<script src="course.js?v=20270101o"></script>
+<script src="guide.js?v=20270101o"></script>
+<script src="plan.js?v=20270101o"></script>
+<script src="study.js?v=20270101o"></script>
+<script src="talks.js?v=20270101o"></script>
+<script src="riddles.js?v=20270101o"></script>
+<script src="app.js?v=20270101o"></script>
+<script src="room-lang.js?v=20270101o"></script>
+<script src="cards.js?v=20270101o"></script>
+<script src="firebase-config.js?v=20270101o"></script>
+<script src="vendor/firebase.js?v=20270101o"></script>
+<script src="room.js?v=20270101o"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101o' }));</script>
 </body>
 </html>

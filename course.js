@@ -76,8 +76,8 @@ const COURSE = {
 
   // 배점 (합계 100)
   grades: [
-    { p:30, n:["Midterm","중간고사"], d:["Team draft 20, individual part 10 (being checked)","조별 논문 초안 20, 개인 10 (세부 확인 중)"] },
-    { p:40, n:["Final","기말고사"], d:["Finished paper 25, submission receipt or readiness 5, individual part and contribution 10 (being checked)","완성 원고 25, 투고 영수증 또는 준비 기준 충족 5, 개인·기여도 10 (세부 확인 중)"] },
+    { p:30, n:["Midterm","중간고사"], x:"mid", d:["Team draft paper 20, my part and my answers 10","조 논문 초안 20, 개인 발표와 답변 10","ٹیم کے مقالے کا مسودہ 20، میرا حصہ اور میرے جواب 10","Jamoa maqolasi qoralamasi 20, mening qismim va javoblarim 10"] },
+    { p:40, n:["Final","기말고사"], x:"final", d:["Finished paper 25, submission or readiness 5, my part, answers and contribution 10","완성 원고 25, 투고 또는 투고 준비 5, 개인 발표와 답변, 기여도 10","مکمل مقالہ 25، جمع کرانا یا تیاری 5، میرا حصہ، جواب اور شراکت 10","Tayyor maqola 25, yuborish yoki tayyorlik 5, mening qismim, javoblarim va hissam 10"] },
     { p:20, n:["Coursework","과제"], d:["Talks 10 (professor 70%, peers 30%), quizzes 5, peer reviews 5","정규 발표 10(교수 70%, 동료 30%), 퀴즈 5, 동료 리뷰 5"] },
     { p:10, n:["Attendance","출석"], d:["University rule","학교 기준"] },
   ],

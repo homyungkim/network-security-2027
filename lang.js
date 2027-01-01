@@ -87,8 +87,6 @@ const TR = {
 "Score each talk and give one sentence of evidence": ["ہر پیشکش کو نمبر دیں اور وجہ ایک جملے میں لکھیں", "Har bir taqdimotni baholang va sababini bir gapda yozing"],
 
 "Midterm": ["مڈٹرم", "Oraliq nazorat"], "Final": ["فائنل", "Yakuniy nazorat"], "Coursework": ["کورس ورک", "Topshiriqlar"], "Attendance": ["حاضری", "Davomat"],
-"Team draft 20, individual part 10 (being checked)": ["ٹیم کا مسودہ 20، انفرادی 10 (زیر غور)", "Jamoa qoralamasi 20, shaxsiy 10 (aniqlanmoqda)"],
-"Finished paper 25, submission receipt or readiness 5, individual part and contribution 10 (being checked)": ["مکمل مقالہ 25، جمع کرانے کی رسید یا تیاری 5، انفرادی حصہ اور شراکت 10 (زیر غور)", "Tayyor maqola 25, yuborilganlik tasdigʻi yoki tayyorlik 5, shaxsiy qism va hissa 10 (aniqlanmoqda)"],
 "Talks 10 (professor 70%, peers 30%), quizzes 5, peer reviews 5": ["پیشکشیں 10 (پروفیسر 70%، ساتھی 30%)، کوئز 5، ساتھیوں کے جائزے 5", "Taqdimotlar 10 (professor 70%, kursdoshlar 30%), testlar 5, oʻzaro baholash 5"],
 "University rule": ["یونیورسٹی کے اصول کے مطابق", "Universitet qoidasi boʻyicha"],
 

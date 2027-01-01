@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const LANGS = ['en', 'ko', 'ur', 'uz'];
+const NOT_WRITTEN = ['Not a written test: team paper, talk and questions','지필고사 아님: 조 논문, 발표, 질의응답','تحریری امتحان نہیں: ٹیم کا مقالہ، پیشکش اور سوال جواب','Yozma imtihon emas: jamoa maqolasi, taqdimot va savol-javob'], examLink = k => `<a class="gl" href="#m-class.${k}">${two(['Exam guide', '시험 안내', 'امتحان کی رہنمائی', 'Imtihon haqida'])}</a>`;
 const span = (l, t, own) => `<span data-l="${l}" lang="${own ? l : 'en'}"${own ? '' : ' dir="ltr"'}>${esc(t)}</span>`;
 // p = [영어, 한국어, 우르두어?, 우즈베크어?]. 뒤 둘이 없으면 lang.js에서 찾고, 거기에도 없으면 영어를 보여 줍니다.
 const two = p => LANGS.map((l, i) => { const t = p[i] ?? (i > 1 ? TR[p[0]]?.[i - 2] : null); return span(l, t ?? p[0], t != null); }).join('');
@@ -42,7 +43,7 @@ C.weeks.forEach((w, i) => {
     : x.warn ? `<p class="warn"><b>${two(x.warn)}</b></p>`
     : x.ai ? `<ul class="ai">${AI_RULES.map(([t, u, r]) => `<li><b>${two(t)}</b> <mark>${two(u)}</mark><br>${two(r)}</li>`).join('')}</ul>`
     : x.src ? `<p class="note"><a href="${esc(x.src)}" target="_blank" rel="noopener noreferrer">${two(['Source: Kyungwoon University website, checked 31 December 2026', '출처: 경운대학교 공식 홈페이지, 2026년 12월 31일 확인', 'ماخذ: کیونگ وون یونیورسٹی کی ویب سائٹ، 31 دسمبر 2026 کو دیکھا گیا', 'Manba: Kyungwoon universiteti sayti, 2026-yil 31-dekabrda tekshirilgan'])}</a></p>`
-    : x.grades ? `<ul class="gg">${C.grades.map(g => `<li><b>${g.p}</b> ${two(g.n)}</li>`).join('')}</ul>`
+    : x.grades ? `<ul class="gg">${C.grades.map(g => `<li><b>${g.p}</b> ${two(g.n)}${g.x ? `<br><small>${two(NOT_WRITTEN)}</small> ${examLink(g.x)}` : ''}</li>`).join('')}</ul>`
     : x.tel ? `<ul class="tel">${x.tel.map(([n, at, t]) => `<li><b>${two(n)}</b>${at ? `<span>${two(at)}</span>` : ''}<a dir="ltr" href="tel:+82${t.slice(1).replace(/-/g, '')}">${t}</a></li>`).join('')}</ul>`
     : x.faq.map(([q, a]) => `<h4>${two(q)}</h4><p>${two(a)}</p>`).join('');
   $('steps').innerHTML = GUIDE.map((g, i) => `<details id="g-${g.k}" name="guide"><summary><i>${i + 1}</i><b>${two(g.t)}</b></summary><div>${g.b.map(draw).join('')}<label for="gc-${g.k}"><input type="checkbox" id="gc-${g.k}">${two(['I have done this step', '이 단계를 마쳤습니다', 'میں نے یہ مرحلہ مکمل کر لیا', 'Bu qadamni bajardim'])}</label></div></details>`).join('');
@@ -104,7 +105,7 @@ function study(n) {
   const list = (k, h, a) => `<h4>${two(h)}</h4><ul class="todo">${a.map(it).map(([t, go, m]) => { const id = `s${n}.${k}.${t[0].length}${t[0].replace(/\W/g, '').slice(0, 24)}`; return `<li><label><input type="checkbox" data-s="${esc(id)}"${get(id, '') ? ' checked' : ''}><span>${two(t)}${m ? ` <small>${two([`${m} min`, `${m}분`, `${m} منٹ`, `${m} daqiqa`])}</small>` : ''}</span></label>${go ? `<a ${go[0] === '@' ? `href="#" data-t="${go.slice(1)}"` : `href="${go}"${go[0] === '#' ? '' : ' target="_blank" rel="noopener noreferrer"'}`}>${two(['Open', '열기', 'کھولیں', 'Ochish'])}</a>` : ''}</li>`; }).join('')}</ul>`;
   const file = (C.slides || {})[n] || [], pic = RIDDLES[n]?.p && (d => d && Date.now() > d.day.ms + 96e5)(talkDue(n)) ? RIDDLES[n].p : ''; // 그림은 그 주 수업이 끝난 뒤(시작 2시간 40분 뒤)부터
   const body = {
-    todo: () => list('b', ['Before class', '수업 전', 'کلاس سے پہلے', 'Darsdan oldin'], s ? s.before : S4.before) + list('d', ['In class', '수업 중', 'کلاس کے دوران', 'Dars paytida'], during)
+    todo: () => (w.exam ? `<p>${two(NOT_WRITTEN)}. ${examLink(n === 8 ? 'mid' : 'final')}</p>` : '') + list('b', ['Before class', '수업 전', 'کلاس سے پہلے', 'Darsdan oldin'], s ? s.before : S4.before) + list('d', ['In class', '수업 중', 'کلاس کے دوران', 'Dars paytida'], during)
       + list('a', ['After class', '수업 뒤', 'کلاس کے بعد', 'Darsdan keyin'], s ? s.after : S4.after) + `<p><b>${two(['Hand in', '제출물'])}</b> ${two(w.d)}</p>`
       + `<details class="miss"><summary>${two(['Did you miss this class? Catch up in this order', '결석했나요? 이 순서로 따라잡으세요', 'کیا یہ کلاس رہ گئی؟ اس ترتیب سے پوری کریں', 'Darsni qoldirdingizmi? Shu tartibda yetib oling'])}</summary>${list('m', ['Catch up', '따라잡기', 'پیچھے رہ گیا کام', 'Yetib olish'], [...S4.missed.slice(0, 3), ...(s ? s.missed : []), ...S4.missed.slice(3)])}</details>`,
     read: () => `<p class="files">${file.length ? file.map(([u, ch, d, mb, pmb]) => `<span class="file"><b>${two([`English slides, chapter ${ch}`, `영어 PPT ${ch}장`, `انگریزی سلائیڈیں، باب ${ch}`, `Inglizcha slaydlar, ${ch}-bob`])}</b> <small>${two([`Updated ${d}`, `${d} 고침`, `تازہ کاری ${d}`, `Yangilangan: ${d}`])}</small><span class="fl"><a class="see" href="${esc(u.replace(/pptx$/, 'pdf'))}?d=${d}" target="_blank" rel="noopener">${two(['View on phone (PDF)', '휴대전화로 보기 (PDF)', 'فون پر دیکھیں (PDF)', 'Telefonda koʻrish (PDF)'])} <small dir="ltr">${pmb} MB</small></a><a href="${esc(u)}?d=${d}" download>${two(['Download PPT', 'PPT 내려받기', 'PPT ڈاؤن لوڈ کریں', 'PPT yuklab olish'])} <small dir="ltr">${mb} MB</small></a></span></span>`).join(' ') : `<span>${two(w.exam ? ['There is no lecture this week, so there are no slides.', '이번 주는 시험이라 강의 PPT가 없습니다.', 'اس ہفتے لیکچر نہیں ہے، اس لیے سلائیڈیں بھی نہیں ہیں۔', 'Bu hafta maʼruza yoʻq, shuning uchun slaydlar ham yoʻq.'] : ['Slides are not released yet.', 'PPT는 아직 공개 전입니다.', 'سلائیڈیں ابھی جاری نہیں ہوئیں۔', 'Slaydlar hali chiqarilmagan.'])}</span>`} <a class="gl" href="https://lms.ikw.ac.kr/ilos/main/main_form.acl" target="_blank" rel="noopener noreferrer">${two(['The same material on LMS', '같은 자료를 LMS에서 보기', 'یہی مواد LMS پر', 'Shu material LMS da'])}</a></p>`
@@ -145,7 +146,7 @@ $('links').innerHTML = C.links.map(l => {
   return ok ? `<a href="${esc(l.url)}">${body}<i>${two(['Open', '열기'])}${l.url.startsWith('#m-') && l.url !== '#m-route' ? ` (${two(['Sign-in needed', '로그인 필요'])})` : ''}</i></a>` : `<div>${body}<i>${two(['Not open yet', '아직 열리지 않음'])}</i></div>`;
 }).join('');
 $('notices').innerHTML = C.notices.map(n => `<li>${two(n)}</li>`).join('');
-$('grades').innerHTML = C.grades.map(g => `<div><b>${g.p}</b><div><strong>${two(g.n)}</strong><span>${two(g.d)}</span><i style="width:${g.p / 40 * 100}%"></i></div></div>`).join('');
+$('grades').innerHTML = C.grades.map(g => `<div><b>${g.p}</b><div><strong>${two(g.n)}</strong><span>${two(g.d)}</span>${g.x ? `<p class="note">${two(NOT_WRITTEN)}. ${examLink(g.x)}</p>` : ''}<i style="width:${g.p / 40 * 100}%"></i></div></div>`).join('');
 
 // 발표 배정
 $('team').innerHTML = '<option value="0">-</option>' + [1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}">${n}</option>`).join('');
@@ -179,6 +180,17 @@ let tk = 'R1';
 const pubTalk = () => { $('tkpub').innerHTML = `<h3>${two(['What to present', '무엇을 발표하나요', 'کیا پیش کرنا ہے', 'Nimani taqdim etish kerak'])} ${DRAFT}</h3><div class="stabs" role="group">${Object.entries(TALKS).map(([k, x]) => `<button data-tk="${k}" aria-pressed="${k === tk}">${two(x.t.map(t => t.split(/[:：]/)[0]))}</button>`).join('')}</div><h4>${two(TALKS[tk].t)}</h4>${talkHead(tk)}<ol class="sl">${TALKS[tk].slides.map((x, i) => `<li>${talkSlide(x, i)}</li>`).join('')}</ol>`; };
 $('tkpub').onclick = e => { const b = e.target.closest('[data-tk]'); if (b) { tk = b.dataset.tk; pubTalk(); } }; pubTalk();
 
+// 수업과 평가: 수업 시간과 배점, 시험 방식, 중간고사, 기말고사, 채점 방법을 탭으로 나눔
+let ct = 'time';
+const CT = [['time', ['Class and points', '수업과 배점', 'کلاس اور نمبر', 'Dars va ballar']], ['how', ['How the exams work', '시험 방식', 'امتحان کا طریقہ', 'Imtihon tartibi']], ['mid', ['Midterm', '중간고사', 'مڈٹرم', 'Oraliq nazorat']], ['final', ['Final', '기말고사', 'فائنل', 'Yakuniy nazorat']], ['score', ['How points are given', '채점 방법', 'نمبر کیسے دیے جاتے ہیں', 'Ball qanday qoʻyiladi']]];
+const examPage = k => { const e = EXAM[k]; return `<p>${two(EXAM.intro)}</p>` + e.parts.map(p => `<h3>${two(p.n)} <b class="pt">${p.p}</b> <small>${two(p.team ? ['Same for the whole team', '조원 모두 같은 점수', 'پوری ٹیم کے لیے ایک جیسے', 'Butun jamoa uchun bir xil'] : ['Each person', '사람마다 다름', 'ہر فرد کے الگ', 'Har kimga alohida'])}</small></h3>` + (p.items ? `<ul class="list">${p.items.map(([n, v, t]) => `<li><b>${two(n)} ${v}</b><br>${two(t)}</li>`).join('')}</ul>` : `<p>${two(p.rule)}</p><ul>${p.list.map(t => `<li>${two(t)}</li>`).join('')}</ul>`)).join('') + `<p><a class="gl" href="#m-route.${e.w}">${two([`Week ${e.w}: prepare`, `${e.w}주차 준비하기`, `ہفتہ ${e.w} کی تیاری`, `${e.w}-haftaga tayyorlanish`])}</a></p>`; };
+const CB = { mid: () => examPage('mid'), final: () => examPage('final'),
+  how: () => `<p>${two(EXAM.intro)}</p><p>${two(EXAM.day)}</p><h3>${two(['What to do and when', '언제 무엇을 하나요', 'کب کیا کرنا ہے', 'Qachon nima qilish kerak'])}</h3><ol class="sl">${EXAM.time.map(([w, d]) => `<li><b>${two(w)}</b><br>${two(d)}</li>`).join('')}</ol>`,
+  score: () => `<p>${two(EXAM.who)}</p><ul class="list">${EXAM.levels.map(([p, n, t]) => `<li><b>${two(n)} ${p}%</b><br>${two(t)}</li>`).join('')}</ul><h3>${two(['Example', '계산 예시', 'مثال', 'Misol'])}</h3><p>${two(EXAM.ex)}</p><h3>${two(['What does not change your score', '점수에 넣지 않는 것', 'کن چیزوں سے نمبر نہیں بدلتے', 'Ballga taʼsir qilmaydigan narsalar'])}</h3>${ul(EXAM.not)}` };
+const classTabs = () => { $('ctabs').innerHTML = CT.map(([k, t]) => `<button data-ct="${k}" aria-pressed="${k === ct}">${two(t)}</button>`).join(''); $('ctime').hidden = ct !== 'time'; $('cbody').innerHTML = ct === 'time' ? '' : `<p class="note">${DRAFT} ${two(['Points may still change.', '배점과 세부 점수는 바뀔 수 있습니다.', 'نمبر ابھی بدل سکتے ہیں۔', 'Ballar hali oʻzgarishi mumkin.'])}</p>` + CB[ct](); };
+const classAt = () => { const m = location.hash.match(/^#m-class(?:\.(\w+))?$/); if (m) { ct = CB[m[1]] ? m[1] : 'time'; classTabs(); } };
+$('ctabs').onclick = e => { const b = e.target.closest('[data-ct]'); if (b) { ct = b.dataset.ct; classTabs(); } };
+
 // 조별 논문: 승인, 주제와 저널, 방법, 쓰는 법, 주차별 할 일을 탭으로 나눔
 const ul = l => `<ul>${l.map(t => `<li>${two(t)}</li>`).join('')}</ul>`;
 const PT = [['plan', ['Approval first', '먼저 승인받기', 'پہلے منظوری', 'Avval tasdiq']], ['topic', ['Topic and journal', '주제와 저널', 'موضوع اور جرنل', 'Mavzu va jurnal']], ['method', ['Method', '연구 방법', 'طریقہ', 'Usul']], ['write', ['How to write', '쓰는 법', 'کیسے لکھیں', 'Qanday yozish']], ['authors', ['Author order', '저자 순서', 'مصنفین کی ترتیب', 'Mualliflar tartibi']], ['weeks', ['Week by week', '주차별 할 일', 'ہفتہ وار کام', 'Haftalik ishlar']]];
@@ -193,7 +205,7 @@ const PB = {
   weeks: () => `<ul class="list">${STAGES.map(x => `<li${x.w === C.currentWeek ? ' class="cur"' : ''}><b>${wkn(x.w)}</b>${x.w === C.currentWeek ? ` <mark>${two(['This week', '이번 주'])}</mark>` : ''} ${two(x.d)}<br><small>${two(['Show', '보여 줄 것', 'دکھائیں', 'Koʻrsating'])}: ${two(x.s)}</small></li>`).join('')}</ul>` };
 const paper = () => { $('ptabs').innerHTML = PT.map(([k, t]) => `<button data-pt="${k}" aria-pressed="${k === pt}">${two(t)}</button>`).join(''); $('pbody').innerHTML = `<p class="note">${DRAFT} ${two(['Dates and details may still change.', '날짜와 세부 내용은 바뀔 수 있습니다.', 'تاریخیں اور تفصیل بدل سکتی ہیں۔', 'Sanalar va tafsilotlar oʻzgarishi mumkin.'])}</p>` + PB[pt](); };
 $('paper').onclick = e => { const a = e.target.closest('[data-pt]'), b = e.target.closest('[data-mt]'); if (a) { pt = a.dataset.pt; paper(); } if (b) { put('method', mt = b.dataset.mt); paper(); } };
-const paperAt = () => { const m = location.hash.match(/^#m-paper\.(\w+)$/); if (m && PB[m[1]]) { pt = m[1]; paper(); } }; addEventListener('hashchange', paperAt); paper(); paperAt();
+const paperAt = () => { const m = location.hash.match(/^#m-paper\.(\w+)$/); if (m && PB[m[1]]) { pt = m[1]; paper(); } }; addEventListener('hashchange', paperAt); paper(); paperAt(); addEventListener('hashchange', classAt); classTabs(); classAt();
 
 // 자가 점검
 for (const k of ['mid', 'fin']) {

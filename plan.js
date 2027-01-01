@@ -9,7 +9,7 @@ const PLAN = {
   {"min":10,"go":"guide.captions","t":["Turn on live captions","번역 자막 켜기","براہ راست ترجمہ چلائیں","Jonli subtitrni yoqish"],"note":"학생을 홈페이지의 번역 패널로 옮기고 29명이 모두 접속했는지 확인한다."},
   {"min":10,"go":"guide.class","t":["How a class works, and attendance","수업 한 회의 진행과 출석","کلاس کیسے چلتی ہے، اور حاضری","Dars qanday oʻtadi va davomat"],"note":"먼저 \"6주 이상 결석하면 성적과 관계없이 F\"를 화면에 크게 띄우고, 학교 규정임을 영어로 두 번 말한다. 3시간이 어떤 순서로 진행되는지 보여 준다. 공식 출석은 LMS 스마트 출석이고 홈페이지 출석은 확인용임을 알린다. 과제는 홈페이지나 교수 이메일로 내고, 공결 출석 인정 서류는 교수에게 직접 낸다고 안내한다."},
   {"min":10,"go":"quiz","t":["Practice","화면 연습","مشق","Mashq"],"note":"연습 문항 1개를 열고 강의 따라가기를 한 번 넘겨 본다. 점수에 넣지 않는다."},
-  {"min":10,"go":"guide.grading","t":["Grading and stand-in rules","평가와 대리 발표 규칙","نمبر اور متبادل مقرر کے قواعد","Baholash va oʻrnini bosuvchi notiq qoidalari"],"note":"평가 비율은 초안임을 밝히고, 점수가 매겨지는 활동과 대리 발표 규칙을 설명한다."},
+  {"min":10,"go":"guide.grading","t":["Grading and stand-in rules","평가와 대리 발표 규칙","نمبر اور متبادل مقرر کے قواعد","Baholash va oʻrnini bosuvchi notiq qoidalari"],"note":"평가 비율은 초안임을 밝히고, 점수가 매겨지는 활동과 대리 발표 규칙을 설명한다. 중간·기말고사는 지필고사가 아니라 조 논문, 조원 모두의 발표, 질의응답으로 평가한다는 점을 먼저 말하고, 시험 안내 화면의 채점 기준을 보여 준다."},
   {"min":10,"go":"guide.team","t":["Teamwork and the paper","조 활동과 논문","ٹیم کا کام اور مقالہ","Jamoa ishi va maqola"],"note":"조마다 논문 1편을 쓰는 과정과 역할 세 가지를 보여 준다. 조는 2주차에 발표한다."},
   {"min":10,"go":"ask","t":["How to ask for help","질문하는 방법","مدد کیسے مانگیں","Qanday yordam soʻrash"],"note":"학생 질문 화면을 보여 주고 자주 묻는 질문에 답한다."},
   {"min":15,"go":"","t":["Research ethics and AI rules","연구윤리와 AI 사용 규칙","تحقیقی اخلاقیات اور AI کے قواعد","Tadqiqot etikasi va AI qoidalari"],"note":"과제별 AI 허용 범위표(aiRules)를 5분 동안 보여 준 뒤, AI가 만든 가짜 참고문헌을 찾는 과정을 직접 보여 준다."},
@@ -111,7 +111,7 @@ const PLAN = {
   {"min":12,"go":"","t":["Write the review","리뷰서 쓰기","جائزہ لکھیں","Taqriz yozish"],"note":"리뷰가 칭찬이나 영어 지적에 머물지 않게 돌아본다. 기능이 없으면 원고 번호만 적은 종이 리뷰서에 쓰게 한다. 리뷰한 조의 이름은 적지 않는다."},
   {"min":8,"go":"","t":["Get your reviews","리뷰서 돌려받기","اپنے جائزے وصول کریں","Taqrizlarni olish"],"note":"리뷰서를 원고의 주인에게 전달한다. 종이로 받으면 교수가 걷어서 번호를 보고 원고 주인에게 직접 준다. 조끼리 주고받지 않는다."},
   {"min":45,"go":"changes","t":["Team consultations","조별 상담과 고치기","ٹیموں سے مشاورت","Jamoalar bilan maslahat"],"note":"조마다 5분씩 1조부터 9조까지 상담한다. 기능이 없으면 상담 순서와 시각을 칠판에 적는다. 상담에서는 작성 기록을 열어 보고, 조원 한두 명에게 자기 절의 문장 하나를 설명하게 한다. 저자 합의서의 1차 기여 점수를 작성 기록과 맞춰 본다."},
-  {"min":5,"go":"changes","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"다음 주 중간고사 순서, 조원별 발표 부분, 개요 마감(금 18:00)을 알린다."}
+  {"min":5,"go":"changes","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"다음 주 중간고사 순서, 조원별 발표 부분, 개요 마감(금 18:00)을 알린다. 시험 안내 화면의 채점 기준을 1분 동안 다시 보여 준다."}
 ],
 8: [
   {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"LMS 스마트 출석을 연다. 발표 순서와 온라인 의견 쓰는 방법을 알린다."},
@@ -215,7 +215,7 @@ const PLAN = {
   {"min":36,"go":"submit","t":["Final team check","조별 최종 점검","ٹیم کی آخری جانچ","Jamoaning yakuniy tekshiruvi"],"note":"조마다 4분씩 투고 준비 기준을 확인하고 투고 승인 여부를 알린다."},
   {"min":4,"go":"","t":["Common problems","공통 문제 정리","عام مسائل","Umumiy muammolar"],"note":"여러 조에서 나온 문제를 한 번에 설명한다."},
   {"min":40,"go":"submit","t":["Submit or finish preparing","투고 또는 투고 준비 완료","جمع کرائیں یا تیاری مکمل کریں","Topshirish yoki tayyorgarlikni tugatish"],"note":"승인받은 조의 투고 과정을 돕는다. 투고 화면의 저자 이름과 순서가 서명한 합의서와 같은지 확인한다."},
-  {"min":10,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"먼저 2분 동안 오늘의 핵심을 영어 한 문장으로 받는다. 15주차 발표 순서, 조원별 발표 부분, 개요 마감(금 18:00)을 알린다."}
+  {"min":10,"go":"ask","t":["Wrap-up","정리와 예고","اختتام","Yakun"],"note":"먼저 2분 동안 오늘의 핵심을 영어 한 문장으로 받는다. 15주차 발표 순서, 조원별 발표 부분, 개요 마감(금 18:00)을 알린다. 시험 안내 화면의 채점 기준을 1분 동안 다시 보여 준다."}
 ],
 15: [
   {"min":5,"go":"","t":["Order and rules","순서와 규칙 안내","ترتیب اور قواعد","Tartib va qoidalar"],"note":"LMS 스마트 출석을 연다. 발표 순서와 온라인 의견 쓰는 방법을 알린다."},
