@@ -10,14 +10,14 @@
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 띄우는 창. 늘 영어와 밝은 화면
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = TV || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270102h"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270102i"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270102h">
+<link rel="stylesheet" href="site.css?v=20270102i">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -116,7 +116,7 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
   <div class="cols three">
     <div><h3><span data-l="en" lang="en">AI is allowed. Unchecked AI is not.</span><span data-l="ko" lang="ko">AI를 사용하되 확인은 사람이 합니다</span></h3><p><span data-l="en" lang="en">Record how you used it. A team member must open and check every reference. If a reference does not exist, the paper goes back and all references are checked again.</span><span data-l="ko" lang="ko">사용 내역을 기록하고, 모든 참고문헌을 조원이 직접 열어 확인합니다. 존재하지 않는 문헌이 발견되면 원고를 반려하고 전체를 다시 확인합니다.</span></p></div>
     <div><h3><span data-l="en" lang="en">Score the content, not the English</span><span data-l="ko" lang="ko">영어 실력이 아니라 내용을 평가합니다</span></h3><p><span data-l="en" lang="en">Four items, 5 points each: link to theory, evidence, critical review, answers. You do not score your own team. Only the professor sees your name. A score without a reason is not counted.</span><span data-l="ko" lang="ko">이론 연결, 근거, 비판적 검토, 질의 대응을 5점씩 평가합니다. 자기 조는 평가하지 않고, 평가자 이름은 교수만 볼 수 있습니다. 근거 없는 점수는 집계에서 제외합니다.</span></p></div>
-    <div><h3><span data-l="en" lang="en">Every talk has a backup speaker</span><span data-l="ko" lang="ko">발표마다 백업 발표자가 있습니다</span></h3><p><span data-l="en" lang="en">Tell the professor before an excused absence and you lose no points. Absent without notice: 0 for that talk. The backup speaker gets 1 extra point, up to 2 in the semester.</span><span data-l="ko" lang="ko">사전에 알린 공결은 감점이 없고, 무단 결석은 그 회차가 0점입니다. 대신 발표한 사람은 총점 1점을 더 받으며 학기에 2점까지입니다.</span></p></div>
+    <div><h3><span data-l="en" lang="en">Every talk has a backup speaker</span><span data-l="ko" lang="ko">발표마다 백업 발표자가 있습니다</span></h3><p><span data-l="en" lang="en">The backup speaker gives the talk if the speaker is absent. Tell the professor before class: if the absence is excused, you lose no points and your next talk or a make-up task is scored instead. Absent without an excuse: 0 for that talk.</span><span data-l="ko" lang="ko">발표자가 결석하면 백업 발표자가 대신 발표합니다. 수업 전에 미리 알리고 공결로 인정되면 감점하지 않으며, 다음 발표나 보완 과제로 채점합니다. 무단결석하면 그 발표는 0점입니다.</span></p></div>
   </div>
 </section>
 
@@ -130,21 +130,21 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270102h"></script>
-<script src="course.js?v=20270102h"></script>
-<script src="guide.js?v=20270102h"></script>
-<script src="plan.js?v=20270102h"></script>
-<script src="study.js?v=20270102h"></script>
-<script src="talks.js?v=20270102h"></script><script src="prep.js?v=20270102h"></script>
-<script src="riddles.js?v=20270102h"></script>
-<script src="app.js?v=20270102h"></script>
-<script src="room-lang.js?v=20270102h"></script>
-<script src="cards.js?v=20270102h"></script>
-<script src="firebase-config.js?v=20270102h"></script>
-<script src="vendor/firebase.js?v=20270102h"></script>
-<script src="grades.js?v=20270102h"></script>
-<script src="tools.js?v=20270102h"></script>
-<script src="room.js?v=20270102h"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102h' }));</script>
+<script src="lang.js?v=20270102i"></script>
+<script src="course.js?v=20270102i"></script>
+<script src="guide.js?v=20270102i"></script>
+<script src="plan.js?v=20270102i"></script>
+<script src="study.js?v=20270102i"></script>
+<script src="talks.js?v=20270102i"></script><script src="prep.js?v=20270102i"></script>
+<script src="riddles.js?v=20270102i"></script>
+<script src="app.js?v=20270102i"></script>
+<script src="room-lang.js?v=20270102i"></script>
+<script src="cards.js?v=20270102i"></script>
+<script src="firebase-config.js?v=20270102i"></script>
+<script src="vendor/firebase.js?v=20270102i"></script>
+<script src="grades.js?v=20270102i"></script>
+<script src="tools.js?v=20270102i"></script>
+<script src="room.js?v=20270102i"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102i' }));</script>
 </body>
 </html>
