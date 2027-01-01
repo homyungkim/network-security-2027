@@ -26,7 +26,7 @@ setInterval(() => {
   else if ($('sf')) { ok('login');
     if (!flag()) warn = '이미 등록된 학생 계정이라 연습하지 않습니다.';
     else { ok('join'); ok('ok');
-      if (!sent) { sent = 1; location.hash = '#m-live'; if (!done.ask) send('ask', 'qf', () => { $('qt').value = 'TEST: 연습 질문입니다.'; }, 1500); if (!done.submit) send('submit', 'sf', () => { $('sw').value = '1'; $('su').value = 'https://example.com/test'; $('sn').value = 'TEST'; }, 9000); }
+      if (!sent) { sent = 1; location.hash = '#m-live'; if (!done.ask) send('ask', 'qf', () => { $('qt').value = 'TEST: 연습 질문입니다.'; }, 1500); if (!done.submit) send('submit', 'sf', () => { $('sw').value = '1'; $('sw').dispatchEvent(new Event('change')); $('su').value = 'https://example.com/test'; $('sn').value = 'TEST'; }, 9000); }
       const n = $('now').hidden ? '' : $('now').textContent; if (n !== now0) { now0 = n; if (n) moves.push(n); if (new Set(moves).size > 1) ok('now'); }
       const b = $('live').querySelector('button[data-p="1"]'); if (b) { ok('live'); if (!pulsed && done.submit) { pulsed = 1; setTimeout(() => { waitFor = 'pulse'; $('live').querySelector('button[data-p="1"]')?.click(); }, 7000); } }
     } }

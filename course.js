@@ -84,7 +84,8 @@ const COURSE = {
   ],
 
   // 과제 20점과 출석 10점의 세부 배점(초안). 0으로 두면 그 항목은 성적표에서 빠짐. 중간과 기말의 세부 배점은 talks.js의 EXAM에 있음. absLimit: 결석과 공결을 합해 이 주 수부터 F
-  scoring: { talkProf: 7, talkPeer: 3, quiz: 10, review: 0, att: 10 }, absLimit: 6,
+  scoring: { talkProf: 7, talkPeer: 3, quiz: 10, review: 0, att: 10 }, absLimit: 6, noScoreWeeks: [1], // noScoreWeeks: 퀴즈를 점수에 넣지 않고 연습으로 다루는 주
+ 
 
   // 발표 배정: [발표 조, 지정 토론 조]
   rota: [

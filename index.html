@@ -10,14 +10,14 @@
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 띄우는 창. 늘 영어와 밝은 화면
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = TV || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270102f"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270102g"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270102f">
+<link rel="stylesheet" href="site.css?v=20270102g">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -29,7 +29,14 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <dialog id="trask" class="room" lang="ko"></dialog>
 <div id="nbar" hidden></div>
 <div id="pub">
-<div class="title band" data-in="home"><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
+<div class="title band" data-in="home"><svg id="net" viewBox="0 0 520 440" aria-hidden="true">
+    <path class="edge" d="M274 20C212 110 212 330 274 420"/>
+    <path class="w" d="M50 70L120 160L228 220M40 220H228M70 380L130 300L228 220M50 70L170 56M120 160L40 220M130 300L40 220"/>
+    <path class="w in" d="M228 220L340 120L450 70M228 220H360L480 210M228 220L344 322L450 380M340 120L360 220L344 322M450 70L480 210L450 380"/>
+    <path class="go" pathLength="100" d="M50 70L120 160L228 220L340 120L450 70"/><path class="go b" pathLength="100" d="M70 380L130 300L228 220H360L480 210"/><path class="no" pathLength="100" d="M170 56L236 92"/>
+    <g class="o"><circle cx="50" cy="70" r="6"/><circle cx="120" cy="160" r="5"/><circle cx="40" cy="220" r="7"/><circle cx="70" cy="380" r="6"/><circle cx="130" cy="300" r="5"/></g><circle class="bad" cx="170" cy="56" r="6"/>
+    <g class="i"><circle cx="340" cy="120" r="8"/><circle cx="360" cy="220" r="8"/><circle cx="344" cy="322" r="8"/><circle cx="450" cy="70" r="11"/><circle cx="480" cy="210" r="11"/><circle cx="450" cy="380" r="11"/></g>
+    <circle class="gate" cx="228" cy="220" r="26"/><path class="key" d="M228 207l11 4v9c0 7-5 11-11 14-6-3-11-7-11-14v-9z"/></svg><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
   <p><span data-l="en" lang="en">Kyungwoon University, spring semester 2027, Graduate School, Department of AI Security. Professor Homyung Kim. 3 credits.</span><span data-l="ko" lang="ko">경운대학교 2027학년도 1학기 일반대학원 AI 보안학과. 담당 김호명 교수, 3학점.</span></p>
   <p class="focus"><span data-l="en" lang="en">This is a network security course. The paper is a task where you apply the attacks and defences you learned to a real problem.</span><span data-l="ko" lang="ko">이 수업은 네트워크 보안 수업입니다. 논문은 배운 공격과 방어를 실제 문제에 적용해 보는 과제입니다.</span></p>
   <p id="when"></p>
@@ -123,21 +130,21 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270102f"></script>
-<script src="course.js?v=20270102f"></script>
-<script src="guide.js?v=20270102f"></script>
-<script src="plan.js?v=20270102f"></script>
-<script src="study.js?v=20270102f"></script>
-<script src="talks.js?v=20270102f"></script><script src="prep.js?v=20270102f"></script>
-<script src="riddles.js?v=20270102f"></script>
-<script src="app.js?v=20270102f"></script>
-<script src="room-lang.js?v=20270102f"></script>
-<script src="cards.js?v=20270102f"></script>
-<script src="firebase-config.js?v=20270102f"></script>
-<script src="vendor/firebase.js?v=20270102f"></script>
-<script src="grades.js?v=20270102f"></script>
-<script src="tools.js?v=20270102f"></script>
-<script src="room.js?v=20270102f"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102f' }));</script>
+<script src="lang.js?v=20270102g"></script>
+<script src="course.js?v=20270102g"></script>
+<script src="guide.js?v=20270102g"></script>
+<script src="plan.js?v=20270102g"></script>
+<script src="study.js?v=20270102g"></script>
+<script src="talks.js?v=20270102g"></script><script src="prep.js?v=20270102g"></script>
+<script src="riddles.js?v=20270102g"></script>
+<script src="app.js?v=20270102g"></script>
+<script src="room-lang.js?v=20270102g"></script>
+<script src="cards.js?v=20270102g"></script>
+<script src="firebase-config.js?v=20270102g"></script>
+<script src="vendor/firebase.js?v=20270102g"></script>
+<script src="grades.js?v=20270102g"></script>
+<script src="tools.js?v=20270102g"></script>
+<script src="room.js?v=20270102g"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102g' }));</script>
 </body>
 </html>
