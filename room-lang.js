@@ -1,6 +1,8 @@
 // 수업 참여 화면의 우르두어와 우즈베크어 번역. "영어 문장": ["우르두어", "우즈베크어"]
 Object.assign(TR, {
-"Waiting for the connection. It will be sent by itself. Keep this page open.": ["کنکشن کا انتظار ہے۔ یہ خود بھیج دیا جائے گا۔ یہ صفحہ کھلا رکھیں۔", "Ulanish kutilmoqda. Oʻzi yuboriladi. Bu sahifani yopmang."],
+"Choose three different methods.": ["تین مختلف طریقے چنیں۔", "Uch xil usulni tanlang."],
+"This device is now in use.": ["اب یہ ڈیوائس استعمال ہو رہی ہے۔", "Endi shu qurilma ishlatilmoqda."],
+"Waiting for the connection. It will be sent automatically. Keep this page open.": ["کنکشن کا انتظار ہے۔ یہ خود بھیج دیا جائے گا۔ یہ صفحہ کھلا رکھیں۔", "Ulanish kutilmoqda. Oʻzi yuboriladi. Bu sahifani yopmang."],
 "Your team has changed.": ["آپ کی ٹیم بدل گئی ہے۔", "Jamoangiz oʻzgardi."],
 "Why": ["وجہ", "Sababi"],
 "This review closed before you sent it. Your text is kept here until you close this page.": ["بھیجنے سے پہلے یہ جائزہ بند ہو گیا۔ آپ کی تحریر یہ صفحہ بند کرنے تک یہاں رہے گی۔", "Bu baholash siz yuborishdan oldin yopildi. Matningiz sahifani yopguningizcha shu yerda qoladi."],
@@ -21,13 +23,13 @@ Object.assign(TR, {
 "Live translation": ["لائیو ترجمہ", "Jonli tarjima"],
 "Captions are open above. The first time, press the enter button in the captions. Press Half to see the class page with them.": ["سب ٹائٹل اوپر کھل گئے ہیں۔ پہلی بار سب ٹائٹل کے اندر داخل ہونے کا بٹن دبائیں۔ کلاس کا صفحہ ساتھ دیکھنے کے لیے آدھا دبائیں۔", "Subtitrlar yuqorida ochildi. Birinchi marta subtitr ichidagi kirish tugmasini bosing. Dars sahifasini birga koʻrish uchun Yarim tugmasini bosing."],
 "The translator is not on yet.": ["ترجمہ ابھی شروع نہیں ہوا۔", "Tarjimon hali yoqilmagan."],
-"When the professor turns it on, captions open here by themselves.": ["جب پروفیسر اسے چلائیں گے تو سب ٹائٹل یہاں خود کھل جائیں گے۔", "Professor uni yoqqanda, subtitrlar shu yerda oʻzi ochiladi."],
+"When the professor turns it on, captions open here automatically.": ["جب پروفیسر اسے چلائیں گے تو سب ٹائٹل یہاں خود کھل جائیں گے۔", "Professor uni yoqqanda, subtitrlar shu yerda oʻzi ochiladi."],
 "You opened this page inside another app. Google does not allow sign-in here.": ["آپ نے یہ صفحہ کسی دوسری ایپ کے اندر کھولا ہے۔ گوگل یہاں سائن ان کی اجازت نہیں دیتا۔", "Bu sahifa boshqa ilova ichida ochilgan. Google bu yerda kirishga ruxsat bermaydi."],
-"Open this page in Safari. Copy the address below and paste it there.": ["یہ صفحہ Safari میں کھولیں۔ نیچے والا پتا کاپی کر کے وہاں چسپاں کریں۔", "Bu sahifani Safari da oching. Quyidagi manzilni nusxalab, oʻsha yerga qoʻying."],
+"Open this page in Safari. Copy the address below and paste it there.": ["یہ صفحہ Safari میں کھولیں۔ نیچے والا پتہ کاپی کر کے وہاں چسپاں کریں۔", "Bu sahifani Safari da oching. Quyidagi manzilni nusxalab, oʻsha yerga qoʻying."],
 "Open this page in Chrome, then sign in.": ["یہ صفحہ Chrome میں کھولیں، پھر سائن ان کریں۔", "Bu sahifani Chrome da oching, keyin kiring."],
 "Open in my browser": ["میرے براؤزر میں کھولیں", "Brauzerimda ochish"],
-"Copy the address": ["پتا کاپی کریں", "Manzilni nusxalash"],
-"Address copied.": ["پتا کاپی ہو گیا۔", "Manzil nusxalandi."],
+"Copy the address": ["پتہ کاپی کریں", "Manzilni nusxalash"],
+"Address copied.": ["پتہ کاپی ہو گیا۔", "Manzil nusxalandi."],
 "Press and hold the address to copy it.": ["کاپی کرنے کے لیے پتے کو دبائے رکھیں۔", "Nusxalash uchun manzilni bosib turing."],
 "Open menu": ["مینو کھولیں", "Menyuni ochish"],
 "Fold menu": ["مینو سمیٹیں", "Menyuni yigʻish"],
@@ -69,11 +71,11 @@ Object.assign(TR, {
 "My team": ["میری ٹیم", "Mening jamoam"],
 "Send request": ["درخواست بھیجیں", "Soʻrov yuborish"],
 "Waiting for approval": ["منظوری کا انتظار", "Tasdiqlash kutilmoqda"],
-"The professor will approve your request. This page opens by itself.": ["پروفیسر آپ کی درخواست منظور کریں گے۔ پھر یہ صفحہ خود کھل جائے گا۔", "Professor soʻrovingizni tasdiqlaydi. Shundan soʻng sahifa oʻzi ochiladi."],
+"The professor will approve your request. This page opens automatically.": ["پروفیسر آپ کی درخواست منظور کریں گے۔ پھر یہ صفحہ خود کھل جائے گا۔", "Professor soʻrovingizni tasdiqlaydi. Shundan soʻng sahifa oʻzi ochiladi."],
 "Change my details": ["اپنی معلومات بدلیں", "Maʼlumotlarimni oʻzgartirish"],
 "Student number": ["طالب علم نمبر", "Talaba raqami"],
 "Follow the lecture": ["لیکچر کے ساتھ چلیں", "Maʼruzani kuzatish"],
-"When the lecture starts, the summary of each part appears here by itself.": ["لیکچر شروع ہونے پر ہر حصے کا خلاصہ یہاں خود ظاہر ہوگا۔", "Maʼruza boshlanganda har bir qismning xulosasi shu yerda oʻzi chiqadi."],
+"When the lecture starts, the summary of each part appears here automatically.": ["لیکچر شروع ہونے پر ہر حصے کا خلاصہ یہاں خود ظاہر ہوگا۔", "Maʼruza boshlanganda har bir qismning xulosasi shu yerda oʻzi chiqadi."],
 "Please look at the front.": ["براہِ کرم سامنے دیکھیں۔", "Iltimos, oldinga qarang."],
 "I understand": ["سمجھ آ گئی", "Tushundim"],
 "Please explain again": ["دوبارہ سمجھائیں", "Yana tushuntiring"],
@@ -158,10 +160,10 @@ const CARD_TR = {
  ["سرٹیفکیٹ نام کو عوامی کلید سے جوڑتا ہے اور CA اس پر دستخط کرتی ہے۔ میعاد ختم ہونے سے سروس رک سکتی ہے، اس لیے تجدید خودکار ہونی چاہیے۔ ML-KEM جیسے الگورتھم اس کلیدی تبادلے کی جگہ لیتے ہیں جسے بڑا کوانٹم کمپیوٹر توڑ سکتا ہے۔", "Sertifikat nomni ochiq kalitga bogʻlaydi va CA uni imzolaydi. Muddati oʻtsa, xizmat toʻxtashi mumkin, shuning uchun yangilash avtomatik boʻlishi kerak. ML-KEM kabi algoritmlar katta kvant kompyuteri buza oladigan kalit almashishni almashtiradi."]],
 4: [
  ["IPsec، IP تہہ پر ٹریفک کی حفاظت کرتا ہے اور IKEv2 اس کی کلیدیں طے کرتا ہے۔ WireGuard چند مقررہ جدید الگورتھم سے ایسا ہی کام کرتا ہے۔", "IPsec trafikni IP qatlamida himoya qiladi, IKEv2 esa kalitlarni kelishadi. WireGuard oz sonli belgilangan zamonaviy algoritmlar bilan shunga oʻxshash ishni bajaradi."],
- ["TLS 1.3 نیا ہینڈ شیک ایک چکر میں مکمل کرتا ہے اور پرانے کمزور اختیارات ختم کرتا ہے۔ QUIC، UDP پر چلتا ہے اور TLS 1.3 اس کے اندر ہے۔ HTTP/3، QUIC پر چلتا ہے۔", "TLS 1.3 yangi handshake’ni bir marta borib kelishda tugatadi va eski zaif variantlarni olib tashlagan. QUIC UDP ustida ishlaydi va TLS 1.3 ni oʻz ichiga oladi. HTTP/3 QUIC ustida ishlaydi."],
+ ["TLS 1.3 نیا ہینڈ شیک ایک چکر میں مکمل کرتا ہے اور پرانے کمزور اختیارات ختم کرتا ہے۔ QUIC، UDP پر چلتا ہے اور TLS 1.3 اس کے اندر ہے۔ HTTP/3، QUIC پر چلتا ہے۔", "TLS 1.3 yangi handshakeʼni bir marta borib kelishda tugatadi va eski zaif variantlarni olib tashlagan. QUIC UDP ustida ishlaydi va TLS 1.3 ni oʻz ichiga oladi. HTTP/3 QUIC ustida ishlaydi."],
  ["DNSSEC ڈیٹا پر دستخط کرتا ہے تاکہ تبدیلی پکڑی جائے، مگر سوال نہیں چھپاتا۔ DoT اور DoH سوال کو خفیہ کرتے ہیں۔ ای میل میں SPF، DKIM اور DMARC مل کر بھیجنے والے ڈومین کی جانچ کرتے ہیں۔", "DNSSEC DNS maʼlumotini imzolaydi va oʻzgarishni aniqlaydi, lekin soʻrovni yashirmaydi. DoT va DoH soʻrovni shifrlaydi. Emailda SPF, DKIM va DMARC birgalikda joʻnatuvchi domenini tekshiradi."]],
 5: [
- ["پیکٹ فلٹر ہر پیکٹ کو الگ جانچتا ہے۔ اسٹیٹ فل فائر وال کنکشن یاد رکھتا ہے۔ نیکسٹ جنریشن فائر وال ایپلیکیشن اور صارف کو بھی پہچانتا ہے۔", "Paket filtri har bir paketni alohida tekshiradi. Holatni kuzatuvchi firewall ulanishlarni eslab qoladi. Yangi avlod firewall ilova va foydalanuvchini ham aniqlaydi."],
+ ["پیکٹ فلٹر ہر پیکٹ کو الگ جانچتا ہے۔ اسٹیٹ فل فائر وال کنکشن یاد رکھتا ہے۔ نیکسٹ جنریشن فائر وال ایپلیکیشن اور صارف کو بھی پہچانتا ہے۔", "Paket filtri har bir paketni alohida tekshiradi. Holatni kuzatuvchi fayrvol ulanishlarni eslab qoladi. Yangi avlod fayrvol ilova va foydalanuvchini ham aniqlaydi."],
  ["سگنیچر والی شناخت معلوم نمونے کم غلط الارم کے ساتھ ڈھونڈتی ہے مگر نئے حملے چھوڑ دیتی ہے۔ رویے والی شناخت نئے حملے پکڑ سکتی ہے مگر غلط الارم زیادہ دیتی ہے۔", "Signatura asosidagi aniqlash maʼlum namunalarni kam yolgʻon signal bilan topadi, lekin yangi hujumlarni oʻtkazib yuboradi. Xatti-harakat asosidagisi yangi hujumlarni topa oladi, ammo yolgʻon signal koʻproq."],
  ["خفیہ کاری مواد چھپاتی ہے مگر حجم، وقت اور ہینڈ شیک کی معلومات نظر آتی ہیں۔ جب حملے کم ہوں تو غلط الارم کی تھوڑی شرح بھی اصل سے زیادہ غلط الارم دے سکتی ہے۔", "Shifrlash mazmunni yashiradi, lekin hajm, vaqt va handshake tafsilotlari koʻrinadi. Hujumlar kam boʻlsa, kichik xato darajasi ham haqiqiysidan koʻp yolgʻon signal berishi mumkin."]],
 6: [
@@ -181,7 +183,7 @@ const CARD_TR = {
  ["Kubernetes کے پوڈ شروع سے ایک دوسرے سے بات کر سکتے ہیں۔ اگر نیٹ ورک پلگ اِن سہولت دے تو NetworkPolicy اسے محدود کرتی ہے۔ سروس میش mTLS شامل کر سکتا ہے تاکہ دونوں طرف اپنی شناخت ثابت کریں۔", "Kubernetes podlari odatda bir-biri bilan gaplasha oladi. Tarmoq plagini qoʻllasa, NetworkPolicy buni cheklaydi. Service mesh mTLS qoʻshib, ikki tomon ham kimligini isbotlashini taʼminlashi mumkin."],
  ["eBPF لینکس کرنل کے اندر چھوٹے جانچے ہوئے پروگرام چلاتا ہے، اس لیے ٹریفک کو قریب سے دیکھ اور چھان سکتا ہے۔ Infrastructure as code میں نیٹ ورک کی ترتیبات فائلوں میں لکھی جاتی ہیں، اس لیے غلطیاں لاگو کرنے سے پہلے مل سکتی ہیں۔", "eBPF Linux yadrosi ichida tekshirilgan kichik dasturlarni ishga tushiradi, shuning uchun trafikni yaqindan kuzatib, filtrlay oladi. Infrastructure as code tarmoq sozlamalarini fayllarga yozadi, shu bois xatolarni joriy etishdan oldin topish mumkin."]],
 11: [
- ["VPN گیٹ وے اور فائر وال انٹرنیٹ کے سامنے ہوتے ہیں، بڑے اختیارات رکھتے ہیں اور اکثر ان پر اینڈ پوائنٹ سیکیورٹی نہیں چل سکتی۔ ایک بغیر پیچ کی خامی حملہ آور کو اندر جگہ دے سکتی ہے۔", "VPN shlyuzlari va firewalllar internetga qaragan, katta huquqlarga ega va koʻpincha endpoint himoyasini ishlata olmaydi. Bitta tuzatilmagan zaiflik hujumchiga ichkaridan joy berishi mumkin."],
+ ["VPN گیٹ وے اور فائر وال انٹرنیٹ کے سامنے ہوتے ہیں، بڑے اختیارات رکھتے ہیں اور اکثر ان پر اینڈ پوائنٹ سیکیورٹی نہیں چل سکتی۔ ایک بغیر پیچ کی خامی حملہ آور کو اندر جگہ دے سکتی ہے۔", "VPN shlyuzlari va fayrvollar internetga qaragan, katta huquqlarga ega va koʻpincha endpoint himoyasini ishlata olmaydi. Bitta tuzatilmagan zaiflik hujumchiga ichkaridan joy berishi mumkin."],
  ["داخل ہونے کے بعد حملہ آور چوری شدہ اکاؤنٹ اور عام انتظامی ٹولز سے آگے بڑھتے ہیں۔ ان کی کمانڈ ٹریفک HTTPS یا DNS میں چھپتی ہے۔ پھر بھی باقاعدہ وقفے اسے ظاہر کر سکتے ہیں۔", "Kirgandan soʻng hujumchilar oʻgʻirlangan hisoblar va oddiy admin vositalari bilan harakatlanadi. Buyruq trafigi HTTPS yoki DNS ichida yashirinadi. Shunga qaramay, bir xil vaqt oraligʻi uni fosh qilishi mumkin."],
  ["سپلائی چین حملہ قابلِ اعتماد سپلائر یا اپ ڈیٹ کے ذریعے آتا ہے۔ خطرات کی معلومات تبھی مفید ہے جب اس سے عمل بدلے۔ IP پتے جلد بدلتے ہیں، حملہ آور کا طریقہ آہستہ بدلتا ہے۔", "Taʼminot zanjiri hujumi ishonchli yetkazib beruvchi yoki yangilanish orqali kiradi. Tahdid razvedkasi faqat harakatni oʻzgartirsa foydali. IP manzillar tez, hujumchi uslubi esa sekin oʻzgaradi."]],
 12: [

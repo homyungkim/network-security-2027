@@ -10,14 +10,14 @@
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 띄우는 창. 늘 영어와 밝은 화면
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = TV || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270101t"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270101u"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270101t">
+<link rel="stylesheet" href="site.css?v=20270101u">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -63,8 +63,8 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
   <h2><span data-l="en" lang="en">Learn the theory, then present your research</span><span data-l="ko" lang="ko">이론을 배우고, 조별 연구를 발표합니다</span></h2>
   <div id="ctabs" class="stabs" role="group"></div><div id="cbody"></div><div id="ctime">
   <div class="bar time"><div><b>10</b><span data-l="en" lang="en">LMS attendance and opening question</span><span data-l="ko" lang="ko">LMS 출석 체크와 여는 문항</span></div><div><b>40</b><span data-l="en" lang="en">Lecture, Korean to English live translation</span><span data-l="ko" lang="ko">이론 강의, 한영 실시간 번역</span></div><div><b>10</b><span data-l="en" lang="en">Theory quiz</span><span data-l="ko" lang="ko">이론 퀴즈</span></div><div><b>70</b><span data-l="en" lang="en">Team talks. Each team: 10 min talk, then challenge, questions and scoring, 13 to 15 min in all</span><span data-l="ko" lang="ko">조별 발표. 조마다 발표 10분에 반박, 질의, 채점을 더해 13~15분</span></div><div><b>10</b><span data-l="en" lang="en">Q&amp;A</span><span data-l="ko" lang="ko">질의응답</span></div><div><b>10</b><span data-l="en" lang="en">Wrap-up and next week</span><span data-l="ko" lang="ko">정리와 예고</span></div></div>
-  <p class="note"><span data-l="en" lang="en">Numbers are minutes. Every talk needs at least one slide that links your research to this week's or last week's theory.</span><span data-l="ko" lang="ko">숫자는 분입니다. 발표마다 그 주나 지난주 이론과 조의 연구를 잇는 슬라이드를 1장 이상 넣습니다.</span></p>
-  <h3><span data-l="en" lang="en">Where the 100 points come from</span><span data-l="ko" lang="ko">100점의 구성</span></h3>
+  <p class="note"><span data-l="en" lang="en">Numbers are minutes. Every talk needs at least one slide that links your research to this week's or last week's theory.</span><span data-l="ko" lang="ko">숫자는 분입니다. 발표마다 그 주나 지난주 이론과 조의 연구를 연결하는 슬라이드를 1장 이상 넣습니다.</span></p>
+  <h3><span data-l="en" lang="en">Where the 100 points come from</span><span data-l="ko" lang="ko">평가 배점</span></h3>
   <div id="grades"></div>
   </div>
 </section>
@@ -81,16 +81,16 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 
 <section id="paper" class="band" data-in="paper">
   <h2><span data-l="en" lang="en">One paper per team, ready for a journal</span><span data-l="ko" lang="ko">조당 논문 1편, 투고할 수 있는 수준으로</span></h2>
-  <p><span data-l="en" lang="en">Submitting to an SCIE or Scopus journal is a challenge goal. Your grade depends on the paper and on what you can explain, not on the journal's decision.</span><span data-l="ko" lang="ko">SCIE·Scopus 투고는 도전 목표입니다. 성적은 저널의 심사 결과가 아니라 원고와 개인의 이해도로 매깁니다.</span></p>
+  <p><span data-l="en" lang="en">Submitting to an SCIE or Scopus journal is a challenge goal. Your grade depends on the paper and on what you can explain, not on the journal's decision.</span><span data-l="ko" lang="ko">SCIE·Scopus 투고는 도전 목표입니다. 성적은 저널의 심사 결과가 아니라 원고의 완성도와 개인의 이해도로 평가합니다.</span></p>
   <div id="ptabs" class="stabs" role="group"></div><div id="pbody"></div>
 </section>
 
 <section id="rules" class="band" data-in="rules">
-  <h2><span data-l="en" lang="en">Rules that protect your work</span><span data-l="ko" lang="ko">함께 지키는 규칙</span></h2>
+  <h2><span data-l="en" lang="en">Rules that protect your work</span><span data-l="ko" lang="ko">수업 규칙</span></h2>
   <div class="cols three">
-    <div><h3><span data-l="en" lang="en">AI is allowed. Unchecked AI is not.</span><span data-l="ko" lang="ko">AI는 써도 되지만 확인은 사람이 합니다</span></h3><p><span data-l="en" lang="en">Record how you used it. A team member must open and check every reference. If a reference does not exist, the paper goes back and all references are checked again.</span><span data-l="ko" lang="ko">사용 내역을 적고, 모든 참고문헌을 조원이 직접 열어 확인합니다. 존재하지 않는 문헌이 나오면 원고를 돌려보내고 전체를 다시 확인합니다.</span></p></div>
-    <div><h3><span data-l="en" lang="en">Score the content, not the English</span><span data-l="ko" lang="ko">영어 실력이 아니라 내용을 평가합니다</span></h3><p><span data-l="en" lang="en">Four items, 5 points each: link to theory, evidence, critical review, answers. You do not score your own team. Only the professor sees your name. A score without a reason is not counted.</span><span data-l="ko" lang="ko">이론 연결, 근거, 비판적 검토, 질의 대응을 5점씩 평가합니다. 자기 조는 평가하지 않고, 평가자 이름은 교수만 봅니다. 근거 없는 점수는 집계에서 뺍니다.</span></p></div>
-    <div><h3><span data-l="en" lang="en">Every talk has a backup speaker</span><span data-l="ko" lang="ko">발표마다 백업 발표자가 있습니다</span></h3><p><span data-l="en" lang="en">Tell the professor before an excused absence and you lose no points. Absent without notice: 0 for that talk. The backup speaker gets 1 extra point, up to 2 in the semester.</span><span data-l="ko" lang="ko">미리 알린 공결은 감점이 없고, 무단 결석은 그 회차가 0점입니다. 대신 발표한 사람은 총점 1점을 더 받으며 학기에 2점까지입니다.</span></p></div>
+    <div><h3><span data-l="en" lang="en">AI is allowed. Unchecked AI is not.</span><span data-l="ko" lang="ko">AI를 사용하되 확인은 사람이 합니다</span></h3><p><span data-l="en" lang="en">Record how you used it. A team member must open and check every reference. If a reference does not exist, the paper goes back and all references are checked again.</span><span data-l="ko" lang="ko">사용 내역을 기록하고, 모든 참고문헌을 조원이 직접 열어 확인합니다. 존재하지 않는 문헌이 발견되면 원고를 반려하고 전체를 다시 확인합니다.</span></p></div>
+    <div><h3><span data-l="en" lang="en">Score the content, not the English</span><span data-l="ko" lang="ko">영어 실력이 아니라 내용을 평가합니다</span></h3><p><span data-l="en" lang="en">Four items, 5 points each: link to theory, evidence, critical review, answers. You do not score your own team. Only the professor sees your name. A score without a reason is not counted.</span><span data-l="ko" lang="ko">이론 연결, 근거, 비판적 검토, 질의 대응을 5점씩 평가합니다. 자기 조는 평가하지 않고, 평가자 이름은 교수만 볼 수 있습니다. 근거 없는 점수는 집계에서 제외합니다.</span></p></div>
+    <div><h3><span data-l="en" lang="en">Every talk has a backup speaker</span><span data-l="ko" lang="ko">발표마다 백업 발표자가 있습니다</span></h3><p><span data-l="en" lang="en">Tell the professor before an excused absence and you lose no points. Absent without notice: 0 for that talk. The backup speaker gets 1 extra point, up to 2 in the semester.</span><span data-l="ko" lang="ko">사전에 알린 공결은 감점이 없고, 무단 결석은 그 회차가 0점입니다. 대신 발표한 사람은 총점 1점을 더 받으며 학기에 2점까지입니다.</span></p></div>
   </div>
 </section>
 
@@ -104,19 +104,19 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270101t"></script>
-<script src="course.js?v=20270101t"></script>
-<script src="guide.js?v=20270101t"></script>
-<script src="plan.js?v=20270101t"></script>
-<script src="study.js?v=20270101t"></script>
-<script src="talks.js?v=20270101t"></script>
-<script src="riddles.js?v=20270101t"></script>
-<script src="app.js?v=20270101t"></script>
-<script src="room-lang.js?v=20270101t"></script>
-<script src="cards.js?v=20270101t"></script>
-<script src="firebase-config.js?v=20270101t"></script>
-<script src="vendor/firebase.js?v=20270101t"></script>
-<script src="room.js?v=20270101t"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101t' }));</script>
+<script src="lang.js?v=20270101u"></script>
+<script src="course.js?v=20270101u"></script>
+<script src="guide.js?v=20270101u"></script>
+<script src="plan.js?v=20270101u"></script>
+<script src="study.js?v=20270101u"></script>
+<script src="talks.js?v=20270101u"></script>
+<script src="riddles.js?v=20270101u"></script>
+<script src="app.js?v=20270101u"></script>
+<script src="room-lang.js?v=20270101u"></script>
+<script src="cards.js?v=20270101u"></script>
+<script src="firebase-config.js?v=20270101u"></script>
+<script src="vendor/firebase.js?v=20270101u"></script>
+<script src="room.js?v=20270101u"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101u' }));</script>
 </body>
 </html>

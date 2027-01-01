@@ -1,7 +1,7 @@
 // 연습 모드: 주소 뒤에 ?practice=1 을 붙였을 때만 동작. 로그인한 새 계정을 TEST 학번으로 등록하고 학생 기능을 차례로 눌러 봄
 {
 const $ = id => document.getElementById(id), KEY = 'cns.practice';
-const steps = { login: '다른 Google 계정으로 로그인', join: '등록 요청 저장', ok: '교수 승인을 받아 화면이 저절로 열림', ask: '질문 저장', submit: '조별 제출 저장', now: '"다음 단계"를 학생 화면이 따라옴 (2번 이상)', live: '요약 카드가 나옴', pulse: '이해도 신호 저장' };
+const steps = { login: '다른 Google 계정으로 로그인', join: '등록 요청 저장', ok: '교수 승인을 받아 화면이 자동으로 열림', ask: '질문 저장', submit: '조별 제출 저장', now: '"다음 단계"를 학생 화면이 따라옴 (2번 이상)', live: '요약 카드가 나옴', pulse: '이해도 신호 저장' };
 const store = 'cns.practice.run'; let saved = {}; try { saved = JSON.parse(sessionStorage.getItem(store)) ?? {}; } catch {}
 const done = saved.done ?? {}, moves = saved.moves ?? [], late = saved.late ?? [], box = document.createElement('aside'); let warn = '', last = '', shown = '', now0, waitFor = '';
 box.id = 'practice'; box.lang = 'ko'; document.body.append(box);
@@ -20,7 +20,7 @@ setInterval(() => {
   const s = $('say'), t = s.hidden ? '' : s.querySelector('[data-l=en]')?.textContent ?? '';
   if (t !== last) { last = t; if (waitFor && t === SAID[waitFor]) { ok(waitFor); waitFor = ''; } else if (s.className === 'bad') warn = s.querySelector('[data-l=ko]')?.textContent ?? ''; }
   if ($('pm')) warn = '교수 계정으로 로그인되어 있습니다. 왼쪽 아래 로그아웃을 누르고 다른 계정으로 로그인해 주세요.';
-  // 한 번 연습한 브라우저에서는 교수가 지운 뒤 저절로 다시 등록하지 않음
+  // 한 번 연습한 브라우저에서는 교수가 지운 뒤 자동으로 다시 등록하지 않음
   else if ($('jf') && !joined && used) { ok('login'); warn = '이 브라우저에서 이미 연습했습니다. 다시 하려면 아래 단추를 누르세요.'; if (!$('pagain')) { const b = document.createElement('button'); b.id = 'pagain'; b.type = 'button'; b.textContent = '연습 다시 시작'; b.onclick = () => { used = false; b.remove(); warn = ''; }; box.after(b); } }
   else if ($('jf') && !joined) { ok('login'); warn = ''; if (!$('js').value) { joined = 1; Object.keys(done).forEach(k => k !== 'login' && delete done[k]); moves.length = late.length = 0; box.dataset.f = '1'; flag('1'); waitFor = 'join'; $('jn').value = 'TEST STUDENT'; $('js').value = 'TEST-0001'; $('jt').value = '9'; $('jf').requestSubmit(); } }
   else if ($('sf')) { ok('login');

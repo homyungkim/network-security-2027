@@ -225,6 +225,20 @@ service cloud.firestore {
         && text(request.resource.data.text, 0, 1000);
     }
 
+    // 1주차 역량·희망 주제 설문: 본인과 교수만 읽음. 교수가 연 동안에만 쓰고 고칠 수 있음
+    match /skills/{id} {
+      function pick(v, max) { return v is int && v >= 0 && v <= max; }
+      allow get: if signedIn() && id == uid();
+      allow read, delete: if admin();
+      allow create, update: if student() && id == uid() && get(path('settings', 'class')).data.get('skills', false) == true
+        && request.resource.data.keys().hasOnly(['uid', 'a', 'm', 'text', 'at']) && request.resource.data.keys().hasAll(['uid', 'a', 'm', 'text', 'at'])
+        && request.resource.data.uid == uid() && now(request.resource.data.at) && text(request.resource.data.text, 0, 500)
+        && request.resource.data.a is list && request.resource.data.a.size() == 3
+        && pick(request.resource.data.a[0], 3) && pick(request.resource.data.a[1], 3) && pick(request.resource.data.a[2], 2)
+        && request.resource.data.m is list && request.resource.data.m.size() == 3
+        && pick(request.resource.data.m[0], 9) && pick(request.resource.data.m[1], 9) && pick(request.resource.data.m[2], 9);
+    }
+
     // 교수에게 질문: 본인과 교수만 읽음, 답은 교수만 씀
     match /questions/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == uid());
