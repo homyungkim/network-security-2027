@@ -212,7 +212,9 @@ function start() {
   // 수업을 끝낼 때 아직 열린 퀴즈가 있으면 한 번 더 눌러 함께 마감함. 열린 채 두면 점수에서 빠지기 때문. 연습과 복습은 그대로 둠
   const openNow = l => l.filter(q => q.open && q.kind !== 'r' && q.kind !== 'p');
   // 수업 끝내기를 잊은 경우: 마지막 단계 변경에서 6시간이 지나면 끝난 수업으로 봄
-  const stale = n => !!n?.on && !!n.at?.seconds && Date.now() / 1000 - n.at.seconds > 21600;
+  // 기기 시계가 틀려도 맞게 판단하도록 서버 시각과의 차이(초)를 응답의 Date로 구함. 못 구하면 기기 시계를 씀
+  let skew = 0; const clock = fetch(`version.txt?t=${Date.now()}`, { cache: 'no-store' }).then(r => { const d = Date.parse(r.headers.get('date')); if (d) skew = d / 1000 + (+r.headers.get('age') || 0) - Date.now() / 1000; }).catch(() => {});
+  const stale = n => !!n?.on && Date.now() / 1000 + skew - (n.at?.seconds ?? Date.parse(n.at) / 1000) > 21600; // at은 REST로 읽으면 글자
   const stepInfo = p => `<p>${esc(p.note)}</p>${p.parts || p.slides ? `<p class="tag">${esc([p.parts, p.slides].filter(Boolean).join(' / '))}</p>` : ''}${p.q ? `<p class="tag">${two(p.q)}</p>` : ''}`;
   const stepBtns = n => { const l = plan(n.week); return `<div class="opts"><button type="button" data-step="${n.step - 1}" ${n.step ? '' : 'disabled'}>이전 단계</button><button type="button" class="go" data-step="${n.step + 1}" ${n.step < l.length - 1 ? '' : 'disabled'}>다음 단계</button><button type="button" data-step="end">수업 끝내기</button></div>`; };
   const isTest = m => /^TEST/i.test(m?.sid ?? '');
@@ -355,7 +357,7 @@ function start() {
     $('now').onclick = e => { if (e.target.closest('#bye button')) F.signOut(auth); };
     const showNow = n0 => { const n = stale(n0) ? { ...n0, on: false } : n0, p = n?.on && plan(n.week)[n.step], end = pcUse && (p ? n.step === plan(n.week).length - 1 : wasOn); wasOn ||= !!p; seen = keyOf(n); step0 = n; drawTr(); $('now').hidden = !p && !end; if (!p) $('now').innerHTML = end ? bye() : '';
       if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}${end ? bye() : ''}`; };
-    watch(D('settings', 'now'), s => showNow(s.data({ serverTimestamps: 'estimate' })));
+    let nowRaw = null; watch(D('settings', 'now'), s => showNow(nowRaw = s.data({ serverTimestamps: 'estimate' }))); clock.then(() => nowRaw && Math.abs(skew) > 60 && showNow(nowRaw));
     // 실시간 알림이 끊겨도 뒤처지지 않게, 2분마다와 화면을 다시 볼 때 알림과 다른 길(REST)로 지금 단계를 확인해 맞춤
     const rest = async k => { const r = await fetch(`${window.TEST ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/settings/${k}`, { headers: { Authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store' });
       if (r.status === 404) return {}; // 아직 한 번도 수업을 시작하지 않음

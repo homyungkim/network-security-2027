@@ -429,3 +429,10 @@ html[dir=rtl] .shell #pub .title>#net{inset-inline:auto clamp(0px,2.5vw,44px)}
 #pg .opts button{min-height:48px;padding-block:8px}
 select{max-width:100%}
 .room label.row input[type=date]{flex:1 1 auto;width:auto;max-width:220px}
+
+/* 첫 화면의 흰 카드(새 답변, 내 다음 발표)는 어두운 배경의 글자색을 쓰지 않음 */
+.title :is(#newans,#nexttalk) p{color:var(--ink)!important}.title :is(#newans,#nexttalk) p.note{color:var(--soft)!important}.title :is(#newans,#nexttalk) a,[data-theme=high] .title :is(#newans,#nexttalk) a{color:var(--route)}.title #newans a{color:var(--ink)}
+/* 로그인한 학생: 카드가 있으면 그림 대신 오른쪽에 두어 스크롤 없이 보이게 함 */
+@media(min-width:1001px){.shell #pub .title:has(>:is(#newans,#nexttalk):not([hidden])){grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:clamp(24px,3.5vw,56px);padding-block:clamp(32px,3.6vw,56px)}
+.title:has(>:is(#newans,#nexttalk):not([hidden]))>#net{display:none}.shell #pub .title:has(>:is(#newans,#nexttalk):not([hidden]))>*{grid-column:1;max-width:none}.shell #pub .title:has(>:is(#newans,#nexttalk):not([hidden])) h1{font-size:clamp(40px,4.6vw,68px)}
+.shell #pub .title>:is(#newans,#nexttalk):not([hidden]){grid-column:2!important;width:100%;margin:0;align-self:start}.title>#newans{grid-row:1}.title>#nexttalk{grid-row:1/span 8}.title>#newans:not([hidden])~#nexttalk{grid-row:2/span 7}}
