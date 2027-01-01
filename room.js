@@ -48,6 +48,7 @@ const SURVEY = [
   [['Our team work is', '조 활동은', 'ہماری ٹیم کا کام', 'Jamoaviy ishimiz'], [['going well', '잘 되고 있다', 'ٹھیک چل رہا ہے', 'yaxshi ketyapti'], ['slow, but we can fix it', '느리지만 우리가 풀 수 있다', 'سست ہے مگر ہم خود ٹھیک کر سکتے ہیں', 'sekin, lekin oʻzimiz hal qilamiz'], ['in trouble. We need help', '문제가 있어 도움이 필요하다', 'مشکل میں ہے۔ ہمیں مدد چاہیے', 'muammo bor. Yordam kerak']]]];
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const app = $('app');
+const DEV = (() => { let d = get('dev', ''); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('cns.dev', d); } catch {} } return d; })();
 const page = (h, body) => { app.innerHTML = `<section class="band"><h1>${h}</h1>${body}</section>`; };
 
 if (!FIREBASE_CONFIG) { page(T('Class room', '수업 참여'), `<p>${T('This page is not open yet.', '아직 열리지 않았습니다.')}</p>`); }
@@ -64,7 +65,7 @@ function start() {
   const F = FBSDK, fb = F.initializeApp(FIREBASE_CONFIG), auth = F.getAuth(fb), db = F.getFirestore(fb);
   if (['localhost', '127.0.0.1'].includes(location.hostname)) { F.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); window.TEST = { F, auth, db }; }
   const D = (c, i) => F.doc(db, c, i), C = c => F.collection(db, c), now = F.serverTimestamp;
-  let stops = [], user, state, newTeam = null;
+  let stops = [], user, state, newTeam = null, pcOn = false;
   const off = () => { ticks.forEach(clearInterval); ticks = []; document.body.classList.remove('monitor'); stops.forEach(f => f()); stops = []; };
   const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id }));
   const by = (k, d = 1) => (a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d;
@@ -136,7 +137,11 @@ function start() {
     if (!u) {
       gate(T('Sign in', '로그인'), `<p>${T('Take the quiz, hand in team work, review talks and ask the professor.', '퀴즈, 조별 제출, 동료평가, 교수에게 질문하기를 여기서 합니다.')}</p>
         ${inApp ? `<div class="wait" id="inapp"><p><b>${T('You opened this page inside another app. Google does not allow sign-in here.', '다른 앱 안에서 이 페이지를 열었습니다. 여기서는 Google 로그인이 막힙니다.')}</b></p><p>${iOS ? T('Open this page in Safari. Copy the address below and paste it there.', 'Safari에서 여세요. 아래 주소를 복사해 Safari에 붙여 넣으면 됩니다.') : T('Open this page in Chrome, then sign in.', 'Chrome에서 연 뒤 로그인하세요.')}</p><div class="opts">${iOS && !kakao ? '' : `<a class="btn go" id="ext" href="${esc(outside)}">${T('Open in my browser', '브라우저로 열기')}</a>`}<button type="button" id="copy">${T('Copy the address', '주소 복사')}</button></div><p class="note" dir="ltr">${esc(HOME)}</p></div>` : ''}
-        <button type="button" id="in" class="${inApp ? '' : 'go'}">${T('Sign in with Google', 'Google 계정으로 로그인')}</button>${privacy}`);
+        <button type="button" id="in" class="${inApp ? '' : 'go'}">${T('Sign in with Google', 'Google 계정으로 로그인')}</button><label class="row" for="pc"><input type="checkbox" id="pc"> <span>${two(['This is a classroom PC. Sign me out when the browser closes.', '강의실 PC입니다. 브라우저를 닫으면 로그아웃합니다.', 'یہ کلاس روم کا کمپیوٹر ہے۔ براؤزر بند ہونے پر مجھے سائن آؤٹ کر دیں۔', 'Bu auditoriya kompyuteri. Brauzer yopilganda hisobimdan chiqarilsin.'])}</span></label>${privacy}`);
+      // 로그인 창이 막히지 않게, 누르는 순간이 아니라 고를 때 미리 바꿔 둠
+      $('pc').onchange = e => F.setPersistence(auth, (pcOn = e.target.checked) ? F.browserSessionPersistence : F.indexedDBLocalPersistence).catch(lost);
+      // 기본값(IndexedDB)과 다른 저장소를 쓰면 탭을 하나 더 열 때 앞 탭이 로그아웃되므로, 바꿨을 때만 되돌림
+      if (pcOn) { pcOn = false; F.setPersistence(auth, F.indexedDBLocalPersistence).catch(console.error); }
       if (inApp) $('copy').onclick = () => navigator.clipboard.writeText(HOME).then(() => say('Address copied.', '주소를 복사했습니다.'), () => say('Press and hold the address to copy it.', '주소를 길게 눌러 복사해 주세요.', 1));
       $('in').onclick = login; askTr(false); return;
     }
@@ -262,7 +267,14 @@ function start() {
     <section class="band" data-k="ask"><h2>${T('Ask the professor', '교수에게 질문')}</h2><p>${T('For the one-sentence summary at the end of class, start with "Summary:".', '수업 끝의 한 문장 요약은 "Summary:"로 시작해 쓰세요.')}</p><form id="qf" class="form"><label for="qt">${T('Your question. Any language is fine.', '질문. 어떤 언어로 써도 됩니다.')}<textarea id="qt" rows="3" maxlength="1000" required></textarea></label><button class="go">${T('Send', '보내기')}</button></form><div id="qs"></div></section>`;
 
     menu(`<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`);
-    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="absbar" role="status" hidden></div><div id="attbar" hidden></div><div id="trbar" hidden></div>');
+    app.insertAdjacentHTML('afterbegin', '<div id="now" hidden></div><div id="absbar" role="status" hidden></div><div id="attbar" hidden></div><div id="trbar" hidden></div>'); show();
+    // 한 번에 기기 하나: 나중에 켠 쪽이 씀. 밀려난 기기는 화면만 가려 쓰던 글을 지키고, 자막 창은 없애 번역기 자리를 비움
+    // 같은 브라우저의 탭 둘은 한 기기로 봄. 규칙이 아직 게시되지 않았으면 막지 않음. 교수는 해당 없음
+    let seatOn = true, first = true; const seat = D('seats', user.uid), take = () => F.setDoc(seat, { dev: DEV, at: now() });
+    app.insertAdjacentHTML('afterbegin', `<section class="band" id="seat" role="alert"><h2>${two(['You are using another device', '다른 기기에서 사용 중입니다', 'آپ دوسرا آلہ استعمال کر رہے ہیں', 'Boshqa qurilmadan foydalanyapsiz'])}</h2><p>${two(['You can use only one device at a time, a PC or a phone. If you continue here, the other device stops. Text you were writing stays on that device.', 'PC와 휴대폰 가운데 한 번에 하나만 쓸 수 있습니다. 여기서 계속하면 다른 기기는 멈춥니다. 쓰던 글은 그 기기에 남아 있습니다.', 'آپ ایک وقت میں صرف ایک آلہ استعمال کر سکتے ہیں، کمپیوٹر یا فون۔ یہاں جاری رکھیں تو دوسرا آلہ رک جائے گا۔ آپ کی لکھی ہوئی تحریر اسی آلے پر رہے گی۔', 'Bir vaqtda faqat bitta qurilmadan foydalanish mumkin: kompyuter yoki telefon. Bu yerda davom etsangiz, boshqa qurilma toʻxtaydi. Yozayotgan matningiz oʻsha qurilmada qoladi.'])}</p><div class="opts"><button type="button" class="go" id="seatgo">${two(['Use this device', '여기서 계속하기', 'یہ آلہ استعمال کریں', 'Shu qurilmadan foydalanish'])}</button><button type="button" id="seatout">${T('Sign out', '로그아웃')}</button></div></section>`);
+    $('seatgo').onclick = e => run(e.target, take, 'This device is now in use.', '이제 이 기기에서 씁니다.'); $('seatout').onclick = () => F.signOut(auth);
+    const setSeat = on => { if (on === seatOn) return; seatOn = on; document.body.classList.toggle('seatoff', !on); drawTr(true); };
+    stops.push(() => document.body.classList.remove('seatoff'));
     const keyOf = n => n?.on ? `${n.week}-${n.step}` : 'off';
     // 번역기 자막 패널. 링크에는 비밀번호가 들어 있으므로 승인된 학생에게만, 주소 글자 없이 보여 줌.
     // iframe은 한 번만 만들고 옮기지 않음(다시 불러오면 학생이 입장을 또 눌러야 함). 접을 때는 가리기만 함
@@ -271,7 +283,7 @@ function start() {
     const typing = () => document.activeElement?.matches?.('#app input,#app textarea,#app select');
     // 학생이 고른 크기는 그 단계 동안 지키고, 아니면 단계와 열린 퀴즈에 맞춤
     const wantSize = () => { const k = keyOf(step0), p = step0?.on && plan(step0.week)[step0.step]; if (hand?.k === k) return hand.size; if (shown === 'tr') return 'big'; return openQ && !wide.matches || step0?.on && [8, 15].includes(step0.week) || ['submit', 'changes'].includes(p?.go) ? 'fold' : 'half'; };
-    const drawTr = force => { const u = trUrl(tr), stopped = !u && step0?.on && tr?.url === '' && tr.at && Date.now() - tr.at.toMillis() < 432e5;
+    const drawTr = force => { const u = seatOn ? trUrl(tr) : '', stopped = seatOn && !u && step0?.on && tr?.url === '' && tr.at && Date.now() - tr.at.toMillis() < 432e5;
       if (u && shown === 'tr') trOn = true; $('trbar').hidden = !u && !stopped;
       const msg = u ? `<p>${T('Captions are open above. The first time, press the enter button in the captions. Press Half to see the class page with them.', '위에 자막이 열렸습니다. 처음에는 자막 안의 입장 버튼을 누르세요. 절반을 누르면 수업 내용과 함께 볼 수 있습니다.')}</p>` : `<p><b>${T('The translator is not on yet.', '아직 번역기가 켜지지 않았습니다.')}</b></p><p>${T('When the professor turns it on, captions open here by themselves.', '교수가 번역기를 켜면 여기에 자막이 저절로 열립니다.')}</p>`; if ($('trmsg').dataset.m !== String(!!u)) { $('trmsg').dataset.m = !!u; $('trmsg').innerHTML = msg; } $('trno').hidden = !stopped; $('trtop').hidden = !u;
       if (!u) { frame?.remove(); frame = null; cur = ''; $('trnew').removeAttribute('href'); } else if ($('trnew').href !== u) $('trnew').href = u;
@@ -290,11 +302,16 @@ function start() {
     const onMenu = () => { if (shown === 'tr' || hand?.size === 'big') hand = null; drawTr(true); }; addEventListener('menu', onMenu); wide.addEventListener('change', onMenu);
     stops.push(() => { clearTimeout(blurT); document.body.classList.remove('typing'); EV.forEach(([k, f]) => document.removeEventListener(k, f, true)); removeEventListener('menu', onMenu); wide.removeEventListener('change', onMenu); });
     watch(D('settings', 'translator'), s => { tr = s.data({ serverTimestamps: 'estimate' }); drawTr(); }); every(60000, drawTr);
+    // 처음 켤 때 기록이 없거나 4시간이 지났으면 묻지 않고 이 기기를 씀
+    stops.push(F.onSnapshot(seat, s => { if (s.metadata.fromCache && !s.exists()) return; const d = s.data({ serverTimestamps: 'estimate' }), old = first && (!d || Date.now() - d.at.toMillis() > 144e5); first = false; if (old) { take().catch(console.error); return setSeat(true); } setSeat(!d || d.dev === DEV); }, console.error));
     F.getDoc(D('settings', 'contact')).then(s => { const m = s.data()?.mail; if (m) { $('mailto').innerHTML = `${T('You can also send your work to the professor by e-mail:', '교수 이메일로 내도 됩니다:')} <a dir="ltr" href="mailto:${esc(m)}">${esc(m)}</a>`; $('mailto').hidden = false; } }).catch(console.error);
     attend();
-    let seen = '';
-    const showNow = n => { const p = n?.on && plan(n.week)[n.step]; seen = keyOf(n); step0 = n; drawTr(); $('now').hidden = !p;
-      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}`; };
+    let seen = '', wasOn = false;
+    // 강의실 PC는 여러 사람이 쓰므로 정리 단계와 수업이 끝난 뒤에 로그아웃을 권함. 휴대전화에는 나오지 않음
+    const bye = () => `<div id="bye"><span>${two(['Are you on a classroom PC? Sign out before you leave.', '강의실 PC인가요? 나가기 전에 로그아웃하세요.', 'کیا آپ کلاس روم کے کمپیوٹر پر ہیں؟ جانے سے پہلے سائن آؤٹ کریں۔', 'Auditoriya kompyuteridamisiz? Ketishdan oldin hisobdan chiqing.'])}</span> <button type="button">${T('Sign out', '로그아웃')}</button></div>`, pcUse = matchMedia('(pointer:fine)').matches;
+    $('now').onclick = e => { if (e.target.closest('#bye button')) F.signOut(auth); };
+    const showNow = n => { const p = n?.on && plan(n.week)[n.step], end = pcUse && (p ? n.step === plan(n.week).length - 1 : wasOn); wasOn ||= !!p; seen = keyOf(n); step0 = n; drawTr(); $('now').hidden = !p && !end; if (!p) $('now').innerHTML = end ? bye() : '';
+      if (p) $('now').innerHTML = `<b>${T('Now', '지금')}</b> ${two(p.t)}${p.q ? `<br>${two(p.q)}` : ''}${p.go ? ` <a href="#m-${p.go}">${T('Open', '열기')}</a>` : ''}${end ? bye() : ''}`; };
     watch(D('settings', 'now'), s => showNow(s.data({ serverTimestamps: 'estimate' })));
     // 실시간 알림이 끊겨도 뒤처지지 않게, 2분마다와 화면을 다시 볼 때 알림과 다른 길(REST)로 지금 단계를 확인해 맞춤
     const rest = async k => { const r = await fetch(`${window.TEST ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/settings/${k}`, { headers: { Authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store' });

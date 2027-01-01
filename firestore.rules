@@ -173,6 +173,14 @@ service cloud.firestore {
       allow write: if admin();
     }
 
+    // 지금 쓰는 기기 하나. 기기 이름이 아니라 그 브라우저가 만든 임의의 글자만 둠
+    match /seats/{id} {
+      allow get: if signedIn() && id == uid();
+      allow create, update: if student() && id == uid() && request.resource.data.keys().hasOnly(['dev', 'at'])
+        && text(request.resource.data.dev, 8, 40) && now(request.resource.data.at);
+      allow delete: if admin();
+    }
+
     // 이번 주 수수께끼: 점수 없음. 본인과 교수만 읽고, 공개 전에는 바꿀 수 있음. 반 전체 수는 교수 화면이 settings/riddle에 적음
     match /riddles/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == uid());
