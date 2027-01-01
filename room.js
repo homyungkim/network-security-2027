@@ -278,17 +278,25 @@ function start() {
     const keyOf = n => n?.on ? `${n.week}-${n.step}` : 'off';
     // 번역기 자막 패널. 링크에는 비밀번호가 들어 있으므로 승인된 학생에게만, 주소 글자 없이 보여 줌.
     // iframe은 한 번만 만들고 옮기지 않음(다시 불러오면 학생이 입장을 또 눌러야 함). 접을 때는 가리기만 함
-    $('trbar').innerHTML = `<p id="trno" hidden>${T('The translator has stopped. Please use the summary card and the English slides.', '번역기가 멈췄습니다. 요약 카드와 영어 슬라이드를 보세요.')}</p><div id="trtop"><button type="button" class="go" id="tron">${T('Turn on captions', '자막 켜기')}</button><span id="trsz" hidden>${[['big', 'Large', '크게'], ['half', 'Half', '절반'], ['fold', 'Hide', '접기']].map(([k, en, ko]) => `<button type="button" data-sz="${k}">${T(en, ko)}</button>`).join('')}</span><a id="trnew" target="_blank" rel="noopener noreferrer">${T('New window', '새 창으로 열기')}</a></div><div id="trbox" hidden></div>`;
+    $('trbar').innerHTML = `<p id="trno" hidden>${T('The translator has stopped. Please use the summary card and the English slides.', '번역기가 멈췄습니다. 요약 카드와 영어 슬라이드를 보세요.')}</p><div id="trtop"><button type="button" class="go" id="tron">${T('Turn on captions', '자막 켜기')}</button><span id="trsz" hidden>${[['big', 'Large', '크게'], ['half', 'Half', '절반'], ['fold', 'Hide', '접기']].map(([k, en, ko]) => `<button type="button" data-sz="${k}">${T(en, ko)}</button>`).join('')}</span><a id="trnew" target="_blank" rel="noopener noreferrer">${T('New window', '새 창으로 열기')}</a></div><p id="trdead" hidden>${two(['If you see no captions, the translator is not connected. Use the summary card and the English slides.', '자막이 보이지 않으면 번역기에 연결되지 않은 것입니다. 요약 카드와 영어 슬라이드를 보세요.', 'اگر سب ٹائٹل نظر نہ آئیں تو مترجم سے رابطہ نہیں ہے۔ خلاصہ کارڈ اور انگریزی سلائیڈیں دیکھیں۔', 'Subtitrlar koʻrinmasa, tarjimon ulanmagan. Xulosa kartasi va inglizcha slaydlardan foydalaning.'])} <button type="button" id="tragain">${two(['Connect again', '다시 연결', 'دوبارہ جوڑیں', 'Qayta ulash'])}</button></p><div id="trbox" hidden></div>`;
     const wide = matchMedia('(min-width:1100px),(min-width:640px) and (max-height:500px)'); let tr = null, trOn = false, frame = null, cur = '', step0 = null, openQ = false, hand = null, size = '';
     const typing = () => document.activeElement?.matches?.('#app input,#app textarea,#app select');
     // 학생이 고른 크기는 그 단계 동안 지키고, 아니면 단계와 열린 퀴즈에 맞춤
     const wantSize = () => { const k = keyOf(step0), p = step0?.on && plan(step0.week)[step0.step]; if (hand?.k === k) return hand.size; if (shown === 'tr') return 'big'; return openQ && !wide.matches || step0?.on && [8, 15].includes(step0.week) || ['submit', 'changes'].includes(p?.go) ? 'fold' : 'half'; };
+    // 번역기에 언어와 이름을 넘김. # 뒤라서 서버 기록에 남지 않음. 이름이 같은 학생은 조 번호로 구분함
+    // 번역기는 화면이 뜨면 lt-ready를 보냄. 8초 안에 오지 않으면 안내와 다시 연결 단추를 보임
+    let deadT, syncTr = async () => {}; const trTag = () => `#l=${root.lang}&n=${encodeURIComponent(m.name + (m.team ? ` (${m.team})` : ''))}`, trAt = u => u.split('#')[0] + trTag();
+    const sendLang = () => { if (frame && cur) frame.contentWindow?.postMessage({ type: 'lt-lang', lang: root.lang }, new URL(cur).origin); if ($('trnew')?.href) $('trnew').href = trAt($('trnew').href); };
+    const load = u => { clearTimeout(deadT); $('trdead').hidden = true; frame.src = trAt(u); cur = u; deadT = setTimeout(() => { if (frame && $('trdead')) $('trdead').hidden = false; }, 8000); };
+    const onTr = e => { if (!frame || e.source !== frame.contentWindow || e.origin !== new URL(cur).origin || e.data?.type !== 'lt-ready') return; clearTimeout(deadT); $('trdead').hidden = true; sendLang(); };
+    let lastLang = root.lang; const langOb = new MutationObserver(() => { if (root.lang !== lastLang) { lastLang = root.lang; sendLang(); } }); langOb.observe(root, { attributeFilter: ['lang'] }); addEventListener('message', onTr); stops.push(() => { clearTimeout(deadT); langOb.disconnect(); removeEventListener('message', onTr); });
+    $('tragain').onclick = async () => { $('trdead').hidden = true; try { await syncTr(); } catch (e) { console.error(e); } frame?.remove(); frame = null; cur = ''; $('trdead').hidden = true; drawTr(true); };
     const drawTr = force => { const u = seatOn ? trUrl(tr) : '', stopped = seatOn && !u && step0?.on && tr?.url === '' && tr.at && Date.now() - tr.at.toMillis() < 432e5;
       if (u && shown === 'tr') trOn = true; $('trbar').hidden = !u && !stopped;
       const msg = u ? `<p>${T('Captions are open above. The first time, press the enter button in the captions. Press Half to see the class page with them.', '위에 자막이 열렸습니다. 처음에는 자막 안의 입장 버튼을 누르세요. 절반을 누르면 수업 내용과 함께 볼 수 있습니다.')}</p>` : `<p><b>${T('The translator is not on yet.', '아직 번역기가 켜지지 않았습니다.')}</b></p><p>${T('When the professor turns it on, captions open here by themselves.', '교수가 번역기를 켜면 여기에 자막이 저절로 열립니다.')}</p>`; if ($('trmsg').dataset.m !== String(!!u)) { $('trmsg').dataset.m = !!u; $('trmsg').innerHTML = msg; } $('trno').hidden = !stopped; $('trtop').hidden = !u;
-      if (!u) { frame?.remove(); frame = null; cur = ''; $('trnew').removeAttribute('href'); } else if ($('trnew').href !== u) $('trnew').href = u;
+      if (!u) { frame?.remove(); frame = null; cur = ''; clearTimeout(deadT); $('trdead').hidden = true; $('trnew').removeAttribute('href'); } else if ($('trnew').href !== trAt(u)) $('trnew').href = trAt(u);
       if (u && trOn && !frame) { frame = document.createElement('iframe'); frame.allow = 'microphone; autoplay; screen-wake-lock'; frame.referrerPolicy = 'no-referrer'; frame.title = 'Live translation'; $('trbox').append(frame); }
-      if (frame && cur !== u) { frame.src = u; cur = u; }
+      if (frame && cur !== u) load(u);
       const w = wantSize(); if (force === true || !size || !typing()) size = w;
       $('trbar').dataset.size = frame ? size : ''; $('trbox').hidden = !frame || size === 'fold'; $('tron').hidden = trOn; $('trsz').hidden = !trOn;
       $('trsz').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sz === size)); };
@@ -316,9 +324,11 @@ function start() {
     // 실시간 알림이 끊겨도 뒤처지지 않게, 2분마다와 화면을 다시 볼 때 알림과 다른 길(REST)로 지금 단계를 확인해 맞춤
     const rest = async k => { const r = await fetch(`${window.TEST ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/settings/${k}`, { headers: { Authorization: 'Bearer ' + await user.getIdToken() }, cache: 'no-store' });
       if (r.status === 404) return {}; // 아직 한 번도 수업을 시작하지 않음
-      if (!r.ok) throw Error('sync ' + r.status); return Object.fromEntries(Object.entries((await r.json()).fields ?? {}).map(([a, v]) => [a, v.integerValue != null ? +v.integerValue : v.booleanValue ?? v.stringValue])); };
+      if (!r.ok) throw Error('sync ' + r.status); return Object.fromEntries(Object.entries((await r.json()).fields ?? {}).map(([a, v]) => [a, v.integerValue != null ? +v.integerValue : v.booleanValue ?? v.stringValue ?? v.timestampValue])); };
+    // 자막 링크 알림을 놓쳤으면 같은 길로 다시 받음. 링크가 없거나 연결되지 않을 때만 읽음
+    syncTr = async () => { const x = await rest('translator'); if (!x.url || x.url === tr?.url || !x.at) return; const t = Date.parse(x.at); if (tr?.at && t <= tr.at.toMillis()) return; tr = { url: x.url, at: F.Timestamp.fromMillis(t) }; drawTr(true); };
     let syncing = false; const sync = async () => { if (syncing || document.visibilityState !== 'visible' || !navigator.onLine) return false; syncing = true;
-      try { const was = seen, n = await rest('now'); if (was !== seen || keyOf(n) === seen) return true;
+      try { if (step0?.on && (!trUrl(tr) || !$('trdead').hidden)) await syncTr(); const was = seen, n = await rest('now'); if (was !== seen || keyOf(n) === seen) return true;
         await new Promise(r => setTimeout(r, 2500)); if (was !== seen) return true;
         const l = await rest('live'); if (was !== seen) return true; showNow(n); live = l; drawLive(); console.warn('live update missed, resynced'); dispatchEvent(new Event('resync'));
         await F.disableNetwork(db); await F.enableNetwork(db); return true;
