@@ -57,10 +57,11 @@ service cloud.firestore {
     match /submissions/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);
       allow create, update: if student()
-        && request.resource.data.keys().hasOnly(['week', 'team', 'url', 'note', 'by', 'uid', 'at'])
+        && request.resource.data.keys().hasOnly(['week', 'team', 'url', 'slides', 'note', 'by', 'uid', 'at'])
         && week(request.resource.data.week) && team(request.resource.data.team) && request.resource.data.team == me().team
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.url, 12, 500) && request.resource.data.url.matches('https://[^\\s]+')
+        && (!('slides' in request.resource.data) || text(request.resource.data.slides, 12, 500) && request.resource.data.slides.matches('https://[^\\s]+'))
         && text(request.resource.data.note, 0, 1000)
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
       allow delete: if admin();
@@ -167,6 +168,8 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // 교수가 공개한 조별 발표 자료. 제출물과 따로 두어 논문 초안은 다른 조에 보이지 않음
+    match /decks/{id} { allow read: if student() || admin(); allow write: if admin(); }
     // 교수가 조에 남기는 확인 결과 (개요, 주제와 저널 승인)
     match /teamfb/{id} {
       allow read: if admin() || (student() && resource.data.team == me().team);

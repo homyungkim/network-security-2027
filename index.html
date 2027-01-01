@@ -10,14 +10,14 @@
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 띄우는 창. 늘 영어와 밝은 화면
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = TV || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270101z"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270102a"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270101z">
+<link rel="stylesheet" href="site.css?v=20270102a">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -31,6 +31,7 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div class="title band" data-in="home"><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
   <p><span data-l="en" lang="en">Kyungwoon University, spring semester 2027, Graduate School, Department of AI Security. Professor Homyung Kim. 3 credits.</span><span data-l="ko" lang="ko">경운대학교 2027학년도 1학기 일반대학원 AI 보안학과. 담당 김호명 교수, 3학점.</span></p>
   <p id="when"></p>
+  <div id="nexttalk" hidden></div>
   <a id="newhere" href="#m-guide"><span data-l="en" lang="en">First time here? Start with this guide</span><span data-l="ko" lang="ko">처음 오셨나요? 이 안내부터 보세요</span></a>
   <a id="glance" href="#m-tour"><span data-l="en" lang="en">See everything at a glance</span><span data-l="ko" lang="ko">홈페이지 한눈에 보기</span></a></div>
 <section id="route" class="band" data-in="home route">
@@ -64,6 +65,13 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
   <h2><span data-l="en" lang="en">Start here</span><span data-l="ko" lang="ko">처음 오셨나요?</span></h2>
   <p><span data-l="en" lang="en">Welcome to Kyungwoon University. Follow the steps in order. You do not need to sign in to read this. Your ticks stay only in this browser.</span><span data-l="ko" lang="ko">경운대학교에 오신 것을 환영합니다. 순서대로 따라 하세요. 로그인하지 않아도 볼 수 있고, 체크 표시는 이 브라우저에만 저장됩니다.</span></p>
   <p id="gdone" role="status"></p><div id="steps"></div>
+</section>
+
+<section id="files" class="band" data-in="files">
+  <h2><span data-l="en" lang="en">Course files</span><span data-l="ko" lang="ko">강의자료</span></h2>
+  <p><span data-l="en" lang="en">Download the lecture slides for every week. You do not need to sign in. Use PDF on a phone.</span><span data-l="ko" lang="ko">모든 주차의 강의 슬라이드를 내려받을 수 있습니다. 로그인하지 않아도 됩니다. 휴대폰에서는 PDF가 편합니다.</span></p>
+  <div id="flist"></div>
+  <h3><span data-l="en" lang="en">Team talk slides</span><span data-l="ko" lang="ko">조별 발표 자료</span></h3><div id="decks"></div>
 </section>
 
 <section id="class" class="band" data-in="class">
@@ -111,19 +119,19 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270101z"></script>
-<script src="course.js?v=20270101z"></script>
-<script src="guide.js?v=20270101z"></script>
-<script src="plan.js?v=20270101z"></script>
-<script src="study.js?v=20270101z"></script>
-<script src="talks.js?v=20270101z"></script>
-<script src="riddles.js?v=20270101z"></script>
-<script src="app.js?v=20270101z"></script>
-<script src="room-lang.js?v=20270101z"></script>
-<script src="cards.js?v=20270101z"></script>
-<script src="firebase-config.js?v=20270101z"></script>
-<script src="vendor/firebase.js?v=20270101z"></script>
-<script src="room.js?v=20270101z"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101z' }));</script>
+<script src="lang.js?v=20270102a"></script>
+<script src="course.js?v=20270102a"></script>
+<script src="guide.js?v=20270102a"></script>
+<script src="plan.js?v=20270102a"></script>
+<script src="study.js?v=20270102a"></script>
+<script src="talks.js?v=20270102a"></script>
+<script src="riddles.js?v=20270102a"></script>
+<script src="app.js?v=20270102a"></script>
+<script src="room-lang.js?v=20270102a"></script>
+<script src="cards.js?v=20270102a"></script>
+<script src="firebase-config.js?v=20270102a"></script>
+<script src="vendor/firebase.js?v=20270102a"></script>
+<script src="room.js?v=20270102a"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102a' }));</script>
 </body>
 </html>
