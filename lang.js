@@ -147,7 +147,7 @@ const TR = {
 "Title, approved journal, abstract, introduction, related work, method": ["عنوان، منظور شدہ جریدہ، خلاصہ، تعارف، متعلقہ تحقیق، طریقۂ کار", "Sarlavha, tasdiqlangan jurnal, annotatsiya, kirish, oldingi tadqiqotlar, usul"],
 "Individual questions on the security theory your paper uses": ["آپ کے مقالے میں استعمال ہونے والے سیکیورٹی نظریے پر انفرادی سوالات", "Maqolangizda qoʻllangan xavfsizlik nazariyasi boʻyicha shaxsiy savollar"],
 "Check of your reference log": ["حوالوں کے ریکارڈ کی جانچ", "Manbalar tekshiruvi qaydlarini koʻrib chiqish"],
-"All 9 teams present, 15 minutes each including the oral exam": ["تمام 9 ٹیمیں پیش کریں گی، زبانی امتحان سمیت ہر ٹیم کے 15 منٹ", "Barcha 9 jamoa chiqadi, ogʻzaki imtihon bilan har biriga 15 daqiqa"],
+"All teams present, 15 minutes each including the oral exam": ["تمام ٹیمیں پیش کریں گی، زبانی امتحان سمیت ہر ٹیم کے 15 منٹ", "Barcha jamoalar chiqadi, ogʻzaki imtihon bilan har biriga 15 daqiqa"],
 "Draft package, reference log, self-check": ["مسودے کا مجموعہ، حوالوں کا ریکارڈ، خود جانچ", "Qoralama toʻplami, manbalar qaydi, oʻzini tekshirish varagʻi"],
 "Wireless and mobile security": ["وائرلیس اور موبائل سیکیورٹی", "Simsiz va mobil aloqa xavfsizligi"],
 "Wi-Fi security from WPA2 weaknesses to WPA3": ["Wi-Fi سیکیورٹی: WPA2 کی کمزوریوں سے WPA3 تک", "Wi-Fi xavfsizligi: WPA2 zaifliklaridan WPA3 gacha"],
@@ -184,7 +184,7 @@ const TR = {
 "Individual questions on your part and on the theory": ["آپ کے اپنے حصے اور نظریے پر انفرادی سوالات", "Sizning hissangiz va nazariya boʻyicha shaxsiy savollar"],
 "Final check of AI-use record and reference log": ["AI کے استعمال اور حوالوں کے ریکارڈ کی آخری جانچ", "AI-dan foydalanish va manbalar qaydlarini yakuniy tekshirish"],
 
-"The title and research question fit one of the three topic areas": ["عنوان اور تحقیقی سوال تین موضوعات میں سے ایک کے مطابق ہیں", "Sarlavha va tadqiqot savoli uchta yoʻnalishdan biriga mos"],
+"The topic is in the textbook, or the professor approved another security topic": ["موضوع کتاب میں ہے، یا پروفیسر نے سیکیورٹی کا دوسرا موضوع منظور کیا ہے", "Mavzu darslikda bor yoki professor boshqa xavfsizlik mavzusini tasdiqlagan"],
 "The professor has approved our journal, and it is not an MDPI journal": ["پروفیسر نے ہمارا جریدہ منظور کر لیا ہے اور وہ MDPI کا نہیں", "Professor jurnalimizni tasdiqlagan va u MDPI jurnali emas"],
 "Abstract, introduction, related work and method are written": ["خلاصہ، تعارف، متعلقہ تحقیق اور طریقۂ کار لکھے جا چکے ہیں", "Annotatsiya, kirish, oldingi tadqiqotlar va usul yozilgan"],
 "Every DOI opens the real paper": ["ہر DOI اصل مقالہ کھولتا ہے", "Har bir DOI haqiqiy maqolani ochadi"],

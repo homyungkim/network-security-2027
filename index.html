@@ -9,14 +9,14 @@
 <meta name="theme-color" content="#ffffff">
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = /view=screen/.test(location.search) || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270101k"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270101l"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270101k">
+<link rel="stylesheet" href="site.css?v=20270101l">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -73,24 +73,13 @@
   <p id="mine" aria-live="polite"></p>
   <div class="scroll"><table><thead><tr><th class="name"><span data-l="en" lang="en">Week</span><span data-l="ko" lang="ko">주차</span></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody id="rota"></tbody></table></div>
   <p class="note"><span data-l="en" lang="en">Large number: presenting team. Small number: challenging team.</span><span data-l="ko" lang="ko">큰 숫자는 발표 조, 작은 숫자는 지정 토론 조입니다.</span></p>
+  <div id="tkpub"></div>
 </section>
 
 <section id="paper" class="band" data-in="paper">
   <h2><span data-l="en" lang="en">One paper per team, ready for a journal</span><span data-l="ko" lang="ko">조당 논문 1편, 투고할 수 있는 수준으로</span></h2>
   <p><span data-l="en" lang="en">Submitting to an SCIE or Scopus journal is a challenge goal. Your grade depends on the paper and on what you can explain, not on the journal's decision.</span><span data-l="ko" lang="ko">SCIE·Scopus 투고는 도전 목표입니다. 성적은 저널의 심사 결과가 아니라 원고와 개인의 이해도로 매깁니다.</span></p>
-  <div class="cols">
-    <div><h3><span data-l="en" lang="en">Choose from three topic areas</span><span data-l="ko" lang="ko">주제는 세 분야에서 고릅니다</span></h3>
-      <dl>
-      <dt><span data-l="en" lang="en">AI attack detection on public datasets</span><span data-l="ko" lang="ko">공개 데이터셋 기반 AI 공격 탐지</span></dt><dd><span data-l="en" lang="en">Comparing accuracy is not enough. Ask about data errors, other datasets or explainability.</span><span data-l="ko" lang="ko">정확도 비교만으로는 부족합니다. 데이터 오류, 다른 데이터셋에서의 성능, 설명 가능성을 묻습니다.</span></dd>
-      <dt><span data-l="en" lang="en">Systematic literature review</span><span data-l="ko" lang="ko">체계적 문헌 고찰</span></dt><dd><span data-l="en" lang="en">Keep the scope narrow. Fix the search string and selection criteria in weeks 5 and 6.</span><span data-l="ko" lang="ko">범위를 좁히고, 검색식과 선정 기준을 5~6주차에 확정합니다.</span></dd>
-      <dt><span data-l="en" lang="en">Benchmark of detection rules written by LLMs</span><span data-l="ko" lang="ko">LLM이 만든 탐지 규칙의 벤치마크</span></dt><dd><span data-l="en" lang="en">Record the model version, prompts and number of runs.</span><span data-l="ko" lang="ko">모델 버전, 프롬프트, 반복 횟수를 기록합니다.</span></dd></dl></div>
-    <div><h3><span data-l="en" lang="en">Get your journal approved by week 4</span><span data-l="ko" lang="ko">저널은 4주차까지 승인받습니다</span></h3>
-      <p><span data-l="en" lang="en">Send screenshots that show:</span><span data-l="ko" lang="ko">다음 네 가지를 화면 캡처로 냅니다.</span></p>
-      <ul><li><span data-l="en" lang="en">SCIE listing in the Web of Science Master Journal List</span><span data-l="ko" lang="ko">Web of Science Master Journal List의 SCIE 등재 여부</span></li>
-      <li><span data-l="en" lang="en">Current Scopus listing, not discontinued</span><span data-l="ko" lang="ko">Scopus의 현재 등재와 중단 여부</span></li>
-      <li><span data-l="en" lang="en">Author costs, and whether a no-fee subscription route exists</span><span data-l="ko" lang="ko">저자 부담금과 구독형 선택 가능 여부</span></li>
-      <li><span data-l="en" lang="en">Scope and AI policy. MDPI and suspected predatory journals are not accepted</span><span data-l="ko" lang="ko">투고 범위와 AI 규정. MDPI와 부실 의심 학술지는 제외</span></li></ul></div>
-  </div>
+  <div id="ptabs" class="stabs" role="group"></div><div id="pbody"></div>
 </section>
 
 <section id="rules" class="band" data-in="rules">
@@ -112,17 +101,18 @@
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270101k"></script>
-<script src="course.js?v=20270101k"></script>
-<script src="guide.js?v=20270101k"></script>
-<script src="plan.js?v=20270101k"></script>
-<script src="study.js?v=20270101k"></script>
-<script src="app.js?v=20270101k"></script>
-<script src="room-lang.js?v=20270101k"></script>
-<script src="cards.js?v=20270101k"></script>
-<script src="firebase-config.js?v=20270101k"></script>
-<script src="vendor/firebase.js?v=20270101k"></script>
-<script src="room.js?v=20270101k"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101k' }));</script>
+<script src="lang.js?v=20270101l"></script>
+<script src="course.js?v=20270101l"></script>
+<script src="guide.js?v=20270101l"></script>
+<script src="plan.js?v=20270101l"></script>
+<script src="study.js?v=20270101l"></script>
+<script src="talks.js?v=20270101l"></script>
+<script src="app.js?v=20270101l"></script>
+<script src="room-lang.js?v=20270101l"></script>
+<script src="cards.js?v=20270101l"></script>
+<script src="firebase-config.js?v=20270101l"></script>
+<script src="vendor/firebase.js?v=20270101l"></script>
+<script src="room.js?v=20270101l"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270101l' }));</script>
 </body>
 </html>

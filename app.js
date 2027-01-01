@@ -160,6 +160,35 @@ function rota() {
 }
 rota();
 
+// 발표 안내와 논문 방법 (talks.js). 로그인한 화면(room.js)도 같은 함수를 씀
+const DRAFT = `<mark>${two(['Draft', '초안', 'مسودہ', 'Qoralama'])}</mark>`;
+const mins = n => two([`${n} min`, `${n}분`, `${n} منٹ`, `${n} daqiqa`]);
+const kv = l => `<dl class="kv">${l.map(([a, b]) => `<dt>${two(a)}</dt><dd>${Array.isArray(b) ? two(b) : b}</dd>`).join('')}</dl>`;
+const fileBtn = (f, t) => `<a class="btn" href="templates/${esc(f)}" download>${two(t)}</a>`;
+const talkHead = k => { const x = TALKS[k]; return `<p>${two(x.goal)}</p>${kv([[['Length', '시간', 'وقت', 'Vaqt'], mins(x.min)], [['Hand in with the slides', '함께 낼 것', 'سلائیڈوں کے ساتھ جمع کریں', 'Slaydlar bilan topshiring'], x.attach], [['Common mistake', '흔한 실수', 'عام غلطی', 'Koʻp uchraydigan xato'], x.avoid]])}<p>${fileBtn(x.file, ['Download the slide template', '발표 양식 내려받기', 'سلائیڈ کا سانچہ ڈاؤن لوڈ کریں', 'Slayd shablonini yuklab olish'])}</p>`; };
+const talkSlide = (x, i) => `<b>${i + 1}. ${two(x.t)}</b> <small>${mins(x.m)}</small><ul>${x.w.map(t => `<li>${two(t)}</li>`).join('')}</ul>`;
+// 수업일에서 계산한 마감: 개요는 4일 전 18:00, 자료는 24시간 전
+const talkDue = w => { const d = sched?.weeks[w]; if (!d) return null; const at = (x, t) => ({ ms: Date.parse(`${x}T${t}:00+09:00`), h: `${two(fmt(x, { month: 'long', day: 'numeric', weekday: 'short' }))} <span dir="ltr">${t}</span>` }); return { day: at(d, sched.start), outline: at(plus(d, -4), '18:00'), files: at(plus(d, -1), sched.start) }; };
+Object.assign(globalThis, { talkHead, talkSlide, talkDue, talkFile: fileBtn, talkKv: kv, DRAFT_MARK: DRAFT });
+let tk = 'R1';
+const pubTalk = () => { $('tkpub').innerHTML = `<h3>${two(['What to present', '무엇을 발표하나요', 'کیا پیش کرنا ہے', 'Nimani taqdim etish kerak'])} ${DRAFT}</h3><div class="stabs" role="group">${Object.entries(TALKS).map(([k, x]) => `<button data-tk="${k}" aria-pressed="${k === tk}">${two(x.t.map(t => t.split(/[:：]/)[0]))}</button>`).join('')}</div><h4>${two(TALKS[tk].t)}</h4>${talkHead(tk)}<ol class="sl">${TALKS[tk].slides.map((x, i) => `<li>${talkSlide(x, i)}</li>`).join('')}</ol>`; };
+$('tkpub').onclick = e => { const b = e.target.closest('[data-tk]'); if (b) { tk = b.dataset.tk; pubTalk(); } }; pubTalk();
+
+// 조별 논문: 승인, 주제와 저널, 방법, 쓰는 법, 주차별 할 일을 탭으로 나눔
+const ul = l => `<ul>${l.map(t => `<li>${two(t)}</li>`).join('')}</ul>`;
+const PT = [['plan', ['Approval first', '먼저 승인받기', 'پہلے منظوری', 'Avval tasdiq']], ['topic', ['Topic and journal', '주제와 저널', 'موضوع اور جرنل', 'Mavzu va jurnal']], ['method', ['Method', '연구 방법', 'طریقہ', 'Usul']], ['write', ['How to write', '쓰는 법', 'کیسے لکھیں', 'Qanday yozish']], ['weeks', ['Week by week', '주차별 할 일', 'ہفتہ وار کام', 'Haftalik ishlar']]];
+let pt = 'plan', mt = get('method', 'dns'); if (!METHODS.some(x => x.id === mt)) mt = 'dns';
+const wkn = w => two([`Week ${w}`, `${w}주차`, `ہفتہ ${w}`, `${w}-hafta`]);
+const PB = {
+  plan: () => `<p><b>${two(WRITING.rule)}</b></p><ol class="sl">${WRITING.when.map(([a, b]) => `<li><b>${two(a)}</b><br>${two(b)}</li>`).join('')}</ol><p class="opts">${fileBtn('Topic-and-Journal_Approval-Form.docx', ['Download the approval form', '승인 신청서 내려받기', 'منظوری کا فارم ڈاؤن لوڈ کریں', 'Tasdiqlash shaklini yuklab olish'])} <a class="btn" href="#m-approve">${two(['Send it here (sign-in needed)', '여기서 신청하기 (로그인 필요)', 'یہاں بھیجیں (سائن اِن ضروری)', 'Shu yerda yuborish (kirish kerak)'])}</a></p>`,
+  topic: () => `<h3>${two(['Choose a topic in this order', '주제는 이 순서로 찾습니다', 'موضوع اس ترتیب سے چنیں', 'Mavzuni shu tartibda tanlang'])}</h3><ol><li><b>${two(WRITING.first)}</b></li><li>${two(WRITING.second)}</li></ol><h3>${two(['Examples from the textbook', '교재 안의 주제 예시', 'کتاب سے مثالیں', 'Darslikdan misollar'])}</h3><ul class="list">${WRITING.topics.map(([c, t, d]) => `<li><small>${two([`Chapter ${c}`, `${c}장`, `باب ${c}`, `${c}-bob`])}</small> <b>${two(t)}</b><br>${two(d)}</li>`).join('')}</ul><h3>${two(['Check each journal', '저널마다 확인할 것', 'ہر جرنل جانچیں', 'Har bir jurnalni tekshiring'])}</h3><p class="warn"><b>${two(['MDPI journals are not accepted.', 'MDPI 저널에는 낼 수 없습니다.', 'MDPI کے جرنل قبول نہیں۔', 'MDPI jurnallari qabul qilinmaydi.'])}</b></p>${ul(WRITING.journal)}`,
+  method: () => { const x = METHODS.find(x => x.id === mt); return `<p>${two(METHOD_SIZE)}</p><div class="stabs" role="group">${METHODS.map(m => `<button data-mt="${m.id}" aria-pressed="${m.id === mt}">${two(m.t)}</button>`).join('')}</div><h3>${two(x.t)}</h3>${kv([[['Example question', '질문 예시', 'سوال کی مثال', 'Savol misoli'], x.q], [['Data', '자료', 'ڈیٹا', 'Maʼlumot'], x.data], [['Tool', '도구', 'ٹول', 'Vosita'], x.tool], [['Minimum size', '최소 분량', 'کم از کم مقدار', 'Eng kam hajm'], x.least]])}<h4>${two(['Steps', '순서', 'قدم', 'Qadamlar'])}</h4><ol>${x.steps.map(t => `<li>${two(t)}</li>`).join('')}</ol>${kv([[['Tables and figure', '표와 그림', 'جدول اور تصویر', 'Jadvallar va rasm'], x.out], [['Limit to write', '한계로 쓸 것', 'لکھنے کی حد', 'Yoziladigan cheklov'], x.limit], [['Ethics', '연구윤리', 'اخلاقیات', 'Etika'], x.ethics]])}`; },
+  write: () => `<div class="cols"><div><h3>${two(['You may use AI to', 'AI로 해도 되는 것', 'AI سے یہ کر سکتے ہیں', 'AI bilan mumkin'])}</h3>${ul(WRITING.yes)}</div><div><h3>${two(['You may not use AI to', 'AI로 하면 안 되는 것', 'AI سے یہ نہیں کر سکتے', 'AI bilan mumkin emas'])}</h3>${ul(WRITING.no)}</div></div><h3>${two(['Write in this order', '이 순서로 씁니다', 'اس ترتیب سے لکھیں', 'Shu tartibda yozing'])}</h3>${[...WRITING.parts].sort((a, b) => a.w - b.w).map(p => `<details><summary><b>${two(p.t)}</b> <small>${two([`first draft week ${p.w}, about ${p.n} words`, `${p.w}주차 초안, 영어 약 ${p.n}단어`, `پہلا مسودہ ہفتہ ${p.w}، تقریباً ${p.n} الفاظ`, `birinchi qoralama ${p.w}-hafta, taxminan ${p.n} soʻz`])}</small></summary>${ul(p.l)}</details>`).join('')}<p>${fileBtn('Writing-Record.docx', ['Download the writing record', '작성 기록 양식 내려받기', 'تحریر کے ریکارڈ کا فارم ڈاؤن لوڈ کریں', 'Yozish qaydi shaklini yuklab olish'])}</p>`,
+  weeks: () => `<ul class="list">${STAGES.map(x => `<li${x.w === C.currentWeek ? ' class="cur"' : ''}><b>${wkn(x.w)}</b>${x.w === C.currentWeek ? ` <mark>${two(['This week', '이번 주'])}</mark>` : ''} ${two(x.d)}<br><small>${two(['Show', '보여 줄 것', 'دکھائیں', 'Koʻrsating'])}: ${two(x.s)}</small></li>`).join('')}</ul>` };
+const paper = () => { $('ptabs').innerHTML = PT.map(([k, t]) => `<button data-pt="${k}" aria-pressed="${k === pt}">${two(t)}</button>`).join(''); $('pbody').innerHTML = `<p class="note">${DRAFT} ${two(['Dates and details may still change.', '날짜와 세부 내용은 바뀔 수 있습니다.', 'تاریخیں اور تفصیل بدل سکتی ہیں۔', 'Sanalar va tafsilotlar oʻzgarishi mumkin.'])}</p>` + PB[pt](); };
+$('paper').onclick = e => { const a = e.target.closest('[data-pt]'), b = e.target.closest('[data-mt]'); if (a) { pt = a.dataset.pt; paper(); } if (b) { put('method', mt = b.dataset.mt); paper(); } };
+const paperAt = () => { const m = location.hash.match(/^#m-paper\.(\w+)$/); if (m && PB[m[1]]) { pt = m[1]; paper(); } }; addEventListener('hashchange', paperAt); paper(); paperAt();
+
 // 자가 점검
 for (const k of ['mid', 'fin']) {
   const box = $(k), list = C.checks[k];

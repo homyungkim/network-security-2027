@@ -1,6 +1,7 @@
 // 교수님이 학기 중에 고치는 파일입니다. 따옴표 안의 글자만 바꾸면 됩니다.
 // [영어, 한국어] 순서로 적습니다.
 const COURSE = {
+  teams: 9, // 조 수. 바꾸면 조를 고르는 칸이 함께 바뀜(최대 12). 발표 배정은 talks.js와 rota에서 따로 고침
   // 수업 일정의 처음 값입니다. 교수 화면의 '수업 일정'에서 저장하면 그 값이 먼저 쓰입니다. temp 는 확정 전이라는 뜻입니다.
   schedule: { first: "2027-03-02", start: "18:00", end: "20:40", room: "제2호관 322", temp: false },
   currentWeek: 0,          // 0이면 일정의 날짜를 보고 이번 주차를 스스로 고릅니다. 직접 정하려면 1~15를 적습니다.
@@ -49,7 +50,7 @@ const COURSE = {
       s:["Anonymous review of another team's draft; meeting with the professor","논문 초안 익명 상호 리뷰와 교수 상담"], d:["First full draft, anonymous review","논문 초안 1차본, 익명 리뷰서"] },
     { t:["Midterm: draft talk and oral exam","중간고사: 초안 발표와 개인 구술"], exam:1,
       c:[["Title, approved journal, abstract, introduction, related work, method","제목, 승인 저널, 초록, 서론, 관련 연구, 방법"],["Individual questions on the security theory your paper uses","조별 논문에 쓰인 보안 이론에 대한 개인 구술"],["Check of your reference log","참고문헌 검증 기록 점검"]],
-      s:["All 9 teams present, 15 minutes each including the oral exam","9개 조 발표, 구술 포함 조당 15분"], d:["Draft package, reference log, self-check","논문 초안 묶음, 참고문헌 검증 기록, 자가 점검표"] },
+      s:["All teams present, 15 minutes each including the oral exam","모든 조 발표, 구술 포함 조당 15분"], d:["Draft package, reference log, self-check","논문 초안 묶음, 참고문헌 검증 기록, 자가 점검표"] },
     { t:["Wireless and mobile security","무선·이동통신 보안"], ch:"6",
       c:[["Wi-Fi security from WPA2 weaknesses to WPA3","Wi-Fi 보안: WPA2 취약점에서 WPA3까지"],["Enterprise wireless and 802.1X","기업 무선망과 802.1X"],["5G core structure and signalling attacks","5G 코어 구조와 시그널링 공격"]],
       s:["Group A, talk 3: changes after the midterm, results so far","A그룹 3차 발표: 중간 의견 반영, 실험 또는 분석 결과"], d:["Group A slides, table of changes","A그룹 발표자료, 중간 의견 반영표"] },
@@ -70,7 +71,7 @@ const COURSE = {
       s:["Last edits; teams approved by the professor submit to their journal","원고 최종 수정, 교수 승인을 받은 조의 저널 투고"], d:["Final manuscript, submission receipt or readiness form, self-check","최종 원고, 투고 영수증 또는 투고 준비 확인서, 자가 점검표"] },
     { t:["Final: paper talk and oral exam","기말고사: 최종 논문 발표와 개인 구술"], exam:1,
       c:[["Results, contribution, limits and the link to security theory","연구 결과, 기여, 한계와 보안 이론의 연결"],["Individual questions on your part and on the theory","개인별 기여도와 이론 이해 구술"],["Final check of AI-use record and reference log","AI 사용 내역과 참고문헌 검증 기록 최종 확인"]],
-      s:["All 9 teams present, 15 minutes each including the oral exam","9개 조 최종 발표, 구술 포함 조당 15분"], d:["Slides, individual contribution form","발표자료, 개인 기여도 확인서"] },
+      s:["All teams present, 15 minutes each including the oral exam","모든 조 최종 발표, 구술 포함 조당 15분"], d:["Slides, individual contribution form","발표자료, 개인 기여도 확인서"] },
   ],
 
   // 배점 (합계 100)
@@ -92,7 +93,7 @@ const COURSE = {
   // 자가 점검표. id 는 저장에 쓰이므로 바꾸지 마세요.
   checks: {
     mid: [
-      ["m1","The title and research question fit one of the three topic areas","제목과 연구 질문이 세 주제 분야 가운데 하나에 맞는다"],
+      ["m1","The topic is in the textbook, or the professor approved another security topic","주제가 교재 안에 있거나, 교수가 승인한 다른 보안 주제다"],
       ["m2","The professor has approved our journal, and it is not an MDPI journal","교수 승인을 받은 저널이고 MDPI가 아니다"],
       ["m3","Abstract, introduction, related work and method are written","초록, 서론, 관련 연구, 방법을 모두 썼다"],
       ["m4","Every DOI opens the real paper","모든 DOI가 실제 논문으로 열린다"],
