@@ -1,6 +1,17 @@
 // 교수 화면 번역. "한국어 글": ["영어", "우르두어", "우즈베크어"]. {} 자리에는 숫자나 이름이 들어감
 // 교수 화면은 한국어로 만들고, 다른 언어를 고르면 여기에서 찾아 바꿔 보임. 없으면 한국어가 그대로 보임
 const PTR = {
+  "이론을 잘못 쓴 곳이 있으면 바로잡는다.": ["Correct any theory that was used wrongly.", "جہاں نظریہ غلط استعمال ہوا ہو اسے درست کریں۔", "Nazariya notoʻgʻri qoʻllangan joyni tuzating."],
+  "{}주차 핵심을 묻는다.": ["Ask about the key point of week {}.", "ہفتہ {} کا اہم نکتہ پوچھیں۔", "{}-haftaning asosiy fikrini soʻrang."],
+  "접속하지 못한 학생은 이름을 적어 두고 쉬는 시간에 확인한다.": ["Write down who cannot sign in and check with them in the break.", "جو طلبہ داخل نہ ہو سکیں ان کے نام لکھ لیں اور وقفے میں دیکھیں۔", "Kira olmagan talabalar ismini yozib, tanaffusda tekshiring."],
+  "10분 발표하고 4분 질문을 받는다.": ["Talk for 10 minutes and take questions for 4.", "10 منٹ پیشکش دیں اور 4 منٹ سوال لیں۔", "10 daqiqa taqdimot, 4 daqiqa savollar."],
+  "발표 10분, {}의 반박과 질문 {}분, 채점·교대 {}분을 지킨다.": ["Keep to 10 min talk, {2} min challenge and questions from {1}, {3} min scoring and change.", "وقت کی پابندی: 10 منٹ پیشکش، {2} منٹ {1} کی تنقید اور سوال، {3} منٹ نمبر اور تبدیلی۔", "Vaqt: 10 daq. taqdimot, {2} daq. {1} eʼtirozi va savollari, {3} daq. baholash va almashish."],
+  "다섯 조에 대한 평가가 들어왔는지 보고, 질의응답에서 먼저 다룰 질문을 고른다.": ["Check that reviews for all five teams are in, and pick the questions to take first in the Q&A.", "دیکھیں کہ پانچوں ٹیموں کے جائزے آ گئے ہیں، اور سوال و جواب میں پہلے لینے والے سوال چنیں۔", "Beshta jamoaning baholari kelganini tekshiring va savol-javobda birinchi koʻriladigan savollarni tanlang."],
+  "발표한 조 모두에게 남은 질문을 받아 조마다 2분쯤 답하게 한다.": ["Take the remaining questions for every team that talked; each answers for about 2 minutes.", "پیش کرنے والی ہر ٹیم کے لیے باقی سوال لیں؛ ہر ٹیم تقریباً 2 منٹ جواب دے۔", "Chiqish qilgan har jamoaga qolgan savollarni oling; har biri 2 daqiqacha javob beradi."],
+  "3분: 오늘의 핵심을 영어 한 문장으로 받는다.": ["3 min: collect today's key point in one English sentence.", "3 منٹ: آج کا اہم نکتہ ایک انگریزی جملے میں لیں۔", "3 daq.: bugungi asosiy fikrni bitta inglizcha gapda oling."],
+  "3분: 빠진 동료평가를 보내게 하고 받은 수를 확인한다.": ["3 min: have students send missing peer reviews and check the number received.", "3 منٹ: باقی جائزے بھجوائیں اور موصول تعداد دیکھیں۔", "3 daq.: qolgan baholarni yuborishsin, sonini tekshiring."],
+  "4분: 다음 주 할 일과 발표 조를 알리고 질문을 받는다.": ["4 min: announce next week's work and the teams that talk, and take questions.", "4 منٹ: اگلے ہفتے کا کام اور پیش کرنے والی ٹیمیں بتائیں، اور سوال لیں۔", "4 daq.: keyingi hafta ishi va chiqadigan jamoalarni ayting, savollarni oling."],
+  "조마다 4분씩 투고 준비 기준을 확인하고 투고 승인 여부를 알린다.": ["Check each team's submission readiness for 4 minutes and say whether they may submit.", "ہر ٹیم کی تیاری 4 منٹ دیکھیں اور بتائیں کہ مقالہ بھیجنے کی اجازت ہے یا نہیں۔", "Har jamoaning tayyorligini 4 daqiqa tekshirib, yuborishga ruxsatni ayting."],
   "모니터링": ["Monitor", "نگرانی", "Kuzatuv"],
   "이름과 내용 가리기": ["Hide names and content", "نام اور مواد چھپائیں", "Ism va mazmunni yashirish"],
   "이름과 내용 보이기": ["Show names and content", "نام اور مواد دکھائیں", "Ism va mazmunni koʻrsatish"],
@@ -493,9 +504,9 @@ const profFind = (() => {
   const pats = Object.keys(PTR).filter(k => k.includes('{}')).sort((a, b) => b.replace(/\{\}/g, '').length - a.replace(/\{\}/g, '').length).map(k => [new RegExp('^' + esc(k).replace(/\\\{\\\}(?=명|조|건|문항|분|주|장)/g, '([\\d,]+)').replace(/\\\{\\\}/g, '(.*?)') + '$'), PTR[k]]);
   const memo = new Map(), HANG = /[가-힣]/;
   const find = s => { const k = tidy(String(s ?? '')); if (memo.has(k)) return memo.get(k); let out = Object.hasOwn(PTR, k) ? PTR[k] : null;
+    // 여러 문장이면 한 문장씩 먼저 찾음(짧은 틀이 긴 글을 잘못 잡지 않게)
+    if (!out && HANG.test(k)) { const l = k.split(/(?<=[.?!])\s+/); if (l.length > 1) { const keep = globalThis.PMISS && [...PMISS], f = l.map(find); if (keep && !f.every(Boolean)) { PMISS.clear(); keep.forEach(x => PMISS.add(x)); } if (f.every(Boolean)) out = [0, 1, 2].map(i => f.map(x => x[i]).join(' ')); } }
     if (!out) for (const [re, t] of pats) { const m = k.match(re); if (m) { out = t.map((x, l) => { let i = 0; return x.replace(/\{(\d?)\}/g, (_, n) => { const v = m[n ? +n : ++i] ?? ''; return HANG.test(v) ? find(v)?.[l] ?? v : v; }); }); break; } }
-    // 여러 문장이면 한 문장씩 찾음
-    if (!out && HANG.test(k)) { const l = k.split(/(?<=[.?!])\s+/); if (l.length > 1) { const f = l.map(find); if (f.every(Boolean)) out = [0, 1, 2].map(i => f.map(x => x[i]).join(' ')); } }
     if (!out && HANG.test(k) && k.includes(', ')) { const l = k.split(', '), f = l.map(x => HANG.test(x) ? find(x) : [x, x, x]); if (l.some((x, i) => HANG.test(x) && f[i])) out = [0, 1, 2].map(i => f.map((x, n) => x?.[i] ?? l[n]).join(i === 1 ? '، ' : ', ')); }
     if (!out && globalThis.PMISS && HANG.test(k)) PMISS.add(k); // 시험할 때만 빠진 글을 모음
     memo.set(k, out); return out; };

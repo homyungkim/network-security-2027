@@ -15,7 +15,7 @@ const COURSE = {
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.
   links: [
     { url: "#m-route", name: ["Lecture slides", "강의자료"],      note: ["English slides on each week page. The same files are on LMS", "주차 화면에서 영어 PPT를 받습니다. 같은 파일을 LMS에도 올립니다"] },
-    { url: "#m-quiz", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, right after the lecture", "강의 직후 10분, 4문항"] },
+    { url: "#m-quiz", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, at the start of period 2", "2교시 시작 때 10분, 4문항"] },
     { url: "#m-submit", name: ["Submit your work", "과제 제출"],   note: ["Slides and English notes, 24 hours before class", "발표자료와 영어 요약 노트, 수업 24시간 전"] },
     { url: "#m-review", name: ["Peer review", "동료평가"],         note: ["Score each talk and give one sentence of evidence", "발표마다 점수와 근거 한 문장"] },
   ],
