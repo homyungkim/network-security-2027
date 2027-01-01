@@ -196,6 +196,13 @@ function start() {
   const speakers = (x, doc) => { const l = doc?.on && doc.ord?.[x[2]] ? doc.teams?.[x[2]] ?? [] : [], n = l.length; if (!n) return [x[5], x[6]].map(i => two([`Member ${i}`, `조원 ${i}번`, `رکن ${i}`, `${i}-aʼzo`])); const a = (x[5] - 1) % n; let b = (x[6] - 1) % n; if (b === a) b = (a + 1) % n; return [a, b].map(i => `<b dir="ltr">${esc(l[i].n)}</b>`); };
   const quizDue = w => { const d = talkDue(w); return d ? d.files.ms + 864e5 * 3 - (d.day.ms + 324e5) % 864e5 - 6e4 : 0; };
   const setupNote = `<p class="note">${two(['You cannot send this yet. It opens when the professor finishes the setup.', '아직 보낼 수 없습니다. 교수가 설정을 마치면 열립니다.', 'ابھی نہیں بھیج سکتے۔ پروفیسر کی ترتیب مکمل ہونے پر کھلے گا۔', 'Hozircha yuborib boʻlmaydi. Professor sozlashni tugatgach ochiladi.'])}</p>`;
+  /* ---------- 이번 주 수수께끼: 점수 없음. settings/riddle = {week, shown, counts} ---------- */
+  const RT = { h: ["This week's riddle", '이번 주 수수께끼', 'اس ہفتے کی پہیلی', 'Shu haftaning jumbogʻi'], a: ['Answer', '정답', 'جواب', 'Javob'] };
+  const ridBars = (q, c, f) => `<ol class="rdr">${q.o.map((o, i) => `<li class="${i === q.a ? 'ok' : ''}"><span>${i === q.a ? `<b>${f(o)}</b> ${st('good', RT.a)}` : f(o)}</span><b>${c?.[i] ?? 0}</b><i style="width:${(c?.[i] ?? 0) / Math.max(1, c?.reduce((x, y) => x + y, 0) ?? 1) * 100}%"></i></li>`).join('')}</ol>`;
+  // 교수: 해당 단계에서만 나오는 단추
+  const ridCtl = (p, rd, pic) => { const w = p?.ro ?? p?.rs; if (!w || !RIDDLES[w]) return ''; const open = rd?.week === w, done = p.rs ? open && rd.shown : open;
+    return `<p><button type="button" data-rid="${p.rs ? 'show' : 'open'}" data-w="${w}" ${done ? 'disabled' : ''}>${two(p.rs ? done ? ['Answer shown', '정답 공개함', 'جواب دکھا دیا', 'Javob koʻrsatildi'] : ['Show the riddle answer', '수수께끼 정답 공개', 'پہیلی کا جواب دکھائیں', 'Jumboq javobini koʻrsatish'] : done ? ['Riddle open', '수수께끼 열림', 'پہیلی کھلی ہے', 'Jumboq ochiq'] : ['Open the next riddle', '다음 수수께끼 열기', 'اگلی پہیلی کھولیں', 'Keyingi jumboqni ochish'])}</button></p>${pic && p.rs && done && RIDDLES[w].p ? `<div data-pic="${RIDDLES[w].p}"></div>` : ''}`; };
+  const ridAct = async b => { const w = +b.dataset.w; await run(b, async () => { const c = [0, 0, 0]; if (b.dataset.rid === 'show') (await F.getDocs(F.query(C('riddles'), F.where('week', '==', w)))).forEach(d => c[d.data().pick]++); await F.setDoc(D('settings', 'riddle'), { week: w, shown: b.dataset.rid === 'show', counts: c, at: now() }); }); };
   function join(m) {
     gate(T('Join the class', '수업 등록'), `<form id="jf" class="form"><label for="jn">${T('Your name in English', '영문 이름')}<input id="jn" maxlength="60" required value="${esc(m?.name ?? user.displayName ?? '')}"></label>
       <label for="js">${T('Student number', '학번')}<input id="js" minlength="4" maxlength="20" pattern="[0-9A-Za-z\\-]+" autocomplete="off" dir="ltr" required value="${esc(m?.sid)}"></label>
@@ -221,7 +228,7 @@ function start() {
   /* ---------- 학생 ---------- */
   function student(m) {
     const cw = COURSE.currentWeek || 1;
-    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><p id="absline"></p><div id="live" aria-live="polite"></div><p><button type="button" id="resync">${T('Update this screen', '지금 단계로 맞추기')}</button></p></section>
+    app.innerHTML = `<section class="band" data-k="live"><h2>${T('Follow the lecture', '강의 따라가기')}</h2><p id="absline"></p><div id="rid"></div><div id="ridpic"></div><div id="live" aria-live="polite"></div><p><button type="button" id="resync">${T('Update this screen', '지금 단계로 맞추기')}</button></p></section>
     <section class="band" data-k="tr"><h2>${T('Live translation', '실시간 번역')}</h2><div id="trmsg"></div></section>
     <section class="band" data-k="teams"><h2>${T('Teams and members', '조 편성')}</h2><div id="tms"></div></section>
     <section class="band" data-k="talk"><h2>${T('My talk', '내 발표')}</h2><div id="tkc"></div></section>
@@ -344,6 +351,13 @@ function start() {
     stops.push(() => { tstops.forEach(f => f()); newTeam = null; }); byTeam(); forms();
     newTeam = x => { if (x.team === m.team) return; m.team = x.team; $('nav').innerHTML = `<p><b>${esc(m.name)}</b>, ${tm(m.team)}</p>`; byTeam(); byTeam2(); forms(); drawTeam(); review(); say('Your team has changed.', '조가 바뀌었습니다.'); };
 
+    // 이번 주 수수께끼: 공개 전에는 고른 것을 바꿀 수 있음. 규칙을 게시하기 전이면 카드가 나오지 않음
+    let rd = null, picks = {}, ridOff = false; const drawRid = () => { const q = rd && RIDDLES[rd.week]; if (!q || ridOff) { paint('rid', ''); $('ridpic').innerHTML = ''; return; } const my = picks[rd.week];
+      paint('rid', `<article class="card"><h3>${two(RT.h)}</h3><p>${two(q.q)}</p>${rd.shown ? `${ridBars(q, rd.counts, two)}<p>${two(q.r)}</p>` : `<div class="rdo" role="group">${q.o.map((o, i) => `<button type="button" data-rp="${i}" aria-pressed="${my === i}">${two(o)}</button>`).join('')}</div><p class="note">${two(['No marks and no names. You can change your choice until the answer is shown in class.', '점수와 이름이 없습니다. 수업에서 정답을 공개할 때까지 바꿀 수 있습니다.', 'نہ نمبر ہیں نہ نام۔ کلاس میں جواب دکھانے تک آپ انتخاب بدل سکتے ہیں۔', 'Ball ham, ism ham yoʻq. Darsda javob koʻrsatilguncha tanlovni oʻzgartirishingiz mumkin.'])}</p>`}</article>`);
+      const p = rd.shown && q.p || ''; if ((($('ridpic').firstChild?.dataset.pic) ?? '') !== p) $('ridpic').innerHTML = p ? `<div data-pic="${p}"></div>` : ''; drawPics(); };
+    $('rid').onclick = e => { const b = e.target.closest('[data-rp]'); if (b && picks[rd.week] !== +b.dataset.rp) run(b, () => F.setDoc(D('riddles', `w${rd.week}_${user.uid}`), { week: rd.week, uid: user.uid, pick: +b.dataset.rp, at: now() })); };
+    watch(D('settings', 'riddle'), s => { rd = s.data() ?? null; drawRid(); });
+    stops.push(F.onSnapshot(F.query(C('riddles'), F.where('uid', '==', user.uid)), s => { picks = Object.fromEntries(s.docs.map(d => [d.data().week, d.data().pick])); drawRid(); }, e => { console.warn(e.code); ridOff = true; drawRid(); }));
     // 우리 조가 내는 퀴즈: 발표한 주만 고르고, 마감과 제출 상태를 보여 줌
     const pWeeks = () => COURSE.rota.filter(x => x[2].some(p => p[0] === m.team)).map(x => x[0]);
     const setPw = () => { const l = pWeeks(), c = COURSE.currentWeek || 1; $('pw').innerHTML = l.map(w => `<option value="${w}">${w}</option>`).join(''); $('pw').value = [...l].reverse().find(w => w <= c) ?? l[0] ?? ''; $('pw').onchange = () => drawPq(); drawPq(); };
@@ -488,7 +502,7 @@ function start() {
       const talk = COURSE.rota.find(r => r[0] === week)?.[2].map(x => x[0]) ?? ([8, 15].includes(week) ? nine.map(x => x[0]) : []);
       const rev = set.reviewWeek ? COURSE.rota.find(r => r[0] === set.reviewWeek)?.[2].map(x => x[0]) ?? ([8, 15].includes(set.reviewWeek) ? nine.map(x => x[0]) : []) : [], need = all.reduce((s, m) => s + rev.filter(t => t !== m.team).length, 0);
       paint('mo', `<div class="tiles">
-        ${tile(`${week}주차 진행`, p ? two(p.t) : '시작 전', p ? `<p class="left"></p>${bare ? stepInfo(p) : ''}${stepBtns(n)}` : `<button type="button" class="go" data-step="start">수업 시작</button>`, 'wide dark')}
+        ${tile(`${week}주차 진행`, p ? two(p.t) : '시작 전', p ? `<p class="left"></p>${bare ? stepInfo(p) : ''}${ridCtl(p, rd)}${stepBtns(n)}` : `<button type="button" class="go" data-step="start">수업 시작</button>`, 'wide dark')}
         ${cfg?.codeOn && secret ? tile('출석 번호', `<span class="code">${esc(secret)}</span>`, '<p>수업 참여 화면에 넣으세요.</p>') : ''}
         ${tile('출석', `${S.attendance.length} / ${S.roster.length || all.length}명`, bar(S.attendance.length, S.roster.length || all.length) + (bare && S.roster.length ? `<p class="tag">아직 없음: ${S.roster.filter(r => !S.members.some(m => m.rid === r.id && S.attendance.some(a => a.uid === m.id))).map(r => esc(r.name)).join(', ') || '없음'}</p>` : ''))}
         ${S.members.some(m => m.status !== 'ok') ? tile('승인 대기', `${S.members.filter(m => m.status !== 'ok').length}명`, '<p>수업이 끝나기 전에 승인해야 자동 출석이 됩니다.</p>', 'warn') : ''}
@@ -517,23 +531,24 @@ function start() {
     watch(D('settings', 'live'), s => { live = s.data(); draw(); });
     watch(D('settings', 'class'), s => { set = s.data() ?? {}; byReview(); draw(); });
     every(1000, tick); every(30000, draw);
+    watch(D('settings', 'riddle'), s => { rd = s.data() ?? null; draw(); });
     $('veil').onclick = () => { bare = !bare; draw(); };
-    app.onclick = e => { const d = e.target.closest('button[data-step]')?.dataset.step; if (d) setNow(n, d === 'start' ? { week, step: 0 } : d === 'end' ? { on: false } : { step: +d }); };
+    app.onclick = e => { const rb = e.target.closest('[data-rid=open],[data-rid=show]'); if (rb) return ridAct(rb); const d = e.target.closest('button[data-step]')?.dataset.step; if (d) setNow(n, d === 'start' ? { week, step: 0 } : d === 'end' ? { on: false } : { step: +d }); };
   }
 
   /* ---------- 강의실 화면: 프로젝터용. 이름, 질문, 링크, 관리 버튼을 넣지 않음 ---------- */
   function screen() {
     root.lang = 'en'; root.dir = 'ltr'; document.body.classList.remove('shell'); document.body.classList.add('monitor', 'screen'); $('side').innerHTML = ''; app.hidden = false; app.innerHTML = '<div id="sc"></div><p id="door" hidden></p>';
-    let n = null, live = null, open = [], quiz = [], answers = [], keys = {}, total = 0, qkey = '', qstop = null;
+    let rd = null, n = null, live = null, open = [], quiz = [], answers = [], keys = {}, total = 0, qkey = '', qstop = null;
     // 방금 마감한 퀴즈는 다음 단계로 넘어갈 때까지 정답과 함께 보여 줌. 슬라이드 화면에 다녀와도 남게 이 창에만 적어 둠
     const stepKey = () => n?.on ? `${n.week}-${n.step}` : 'off'; let last = {}; try { last = JSON.parse(sessionStorage.getItem('cns.lastq')) ?? {}; } catch {}
     const keep = () => { try { sessionStorage.setItem('cns.lastq', JSON.stringify(last)); } catch {} };
     // 정리 단계: 다음 주에 발표할 조와 마감. 이름은 넣지 않음
     const nextTalks = w => { const l = TALK_PLAN.filter(x => x[0] === w).sort((a, b) => a[1] - b[1]), d = talkDue(w); return `<article><h2>Next week: ${esc(TALKS[l[0][3]].t[0])}</h2><p>Order: ${l.map(x => `Team ${x[2]}`).join(', ')}</p>${d ? `<p>Outline by ${d.outline.h}</p><p>Slides and summary by ${d.files.h}</p>` : ''}<p class="sub">See "My talk" on the course website.</p></article>`; };
-    const draw = () => { if (n === null) return; const p = n.on && plan(n.week)[n.step], c = live?.on && !live.look && (!n.on || live.week === n.week) && CARDS[live.week]?.[live.step];
-      $('sc').innerHTML = `<header><p>${n.on ? wk(n.week) : T('Network Security', '네트워크보안')}</p><p class="left"></p></header><h1>${p ? esc(p.t[0]) : 'Welcome'}</h1>${p ? `<p class="sub" lang="ko">${esc(p.t[1])}</p>` : ''}`
+    const draw = () => { if (n === null) return; const p = n.on && plan(n.week)[n.step], c = live?.on && !live.look && (!n.on || live.week === n.week) && CARDS[live.week]?.[live.step], rq = !quiz.length && !(live?.on && live.look) && p?.rs && rd?.week === p.rs && RIDDLES[p.rs];
+      $('sc').innerHTML = `<header><p>${n.on ? wk(n.week) : T('Network Security', '네트워크보안')}</p><p class="left"></p></header>${rq ? '' : `<h1>${p ? esc(p.t[0]) : 'Welcome'}</h1>`}${p && !rq ? `<p class="sub" lang="ko">${esc(p.t[1])}</p>` : ''}`
         + (quiz.length ? quiz.map(q => { const a = answers.filter(x => x.quiz === q.id), k = q.open ? null : keys[q.id]; return `<article><h2 dir="auto">${esc(q.q)}</h2><ol>${q.options.map((o, i) => { const m = a.filter(x => x.choice === i).length; return `<li class="${k === i ? 'right' : ''}"><span dir="auto">${esc(o)}</span>${k != null ? `<b>${m}</b><i style="width:${a.length ? m / a.length * 100 : 0}%"></i>` : ''}</li>`; }).join('')}</ol><p class="count">${a.length} / ${total} answered</p></article>`; }).join('')
-          : live?.on && live.look ? '<p class="see">Please look at the front.</p>' : c ? `<article><h2>${esc(cardName(live.week, live.step)[0])}</h2><p>${esc(c[0])}</p><p class="terms">${c[2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p></article>` : p && n.step === plan(n.week).length - 1 && TALK_PLAN.some(x => x[0] === n.week + 1) ? nextTalks(n.week + 1) : p?.q ? `<article><p>${esc(p.q[0])}</p></article>` : ''); tick(); };
+          : live?.on && live.look ? '<p class="see">Please look at the front.</p>' : rq ? (q => `<article class="${rd.shown && q.p ? 'two' : ''}"><div><h2>${esc(q.q[0])}</h2>${rd.shown ? ridBars(q, rd.counts, o => esc(o[0])) + `<p>${esc(q.r[0])}</p></div>${q.p ? `<div data-pic="${q.p}"></div>` : ''}` : `<ol>${q.o.map(o => `<li>${esc(o[0])}</li>`).join('')}</ol></div>`}</article>`)(rq) : c ? `<article><h2>${esc(cardName(live.week, live.step)[0])}</h2><p>${esc(c[0])}</p><p class="terms">${c[2].split(', ').map(t => `<b>${esc(t)}</b>`).join(' ')}</p></article>` : p && n.step === plan(n.week).length - 1 && TALK_PLAN.some(x => x[0] === n.week + 1) ? nextTalks(n.week + 1) : p?.q ? `<article><p>${esc(p.q[0])}</p></article>` : ''); drawPics(); tick(); };
     const tick = () => { const e = document.querySelector('#sc .left'); if (e && n?.on) { const l = leftOf(n); e.textContent = mmss(l); e.classList.toggle('over', l < 0); } };
     const pick = async () => { const s = stepKey(); if (n === null) return; if (open.length) { last = { s, ids: open.map(q => q.id) }; keep(); quiz = open; } else if (last.s === s && last.ids) { quiz = quiz.filter(q => last.ids.includes(q.id)).map(q => ({ ...q, open: false })); if (!quiz.length) quiz = (await Promise.all(last.ids.map(i => F.getDoc(D('quizzes', i))))).filter(d => d.exists()).map(d => ({ ...d.data(), id: d.id })); } else quiz = [];
       for (const q of quiz) if (!q.open && keys[q.id] == null) keys[q.id] = (await F.getDoc(D('keys', q.id))).data()?.answer;
@@ -542,6 +557,7 @@ function start() {
     watch(F.query(C('members'), F.where('status', '==', 'ok')), s => { total = s.size; draw(); });
     watch(F.query(C('quizzes'), F.where('open', '==', true)), s => { open = rows(s); pick().catch(lost); });
     watch(D('settings', 'now'), s => { n = s.data({ serverTimestamps: 'estimate' }) ?? {}; pick().catch(lost); });
+    watch(D('settings', 'riddle'), s => { rd = s.data() ?? null; draw(); });
     watch(D('settings', 'live'), s => { live = s.data(); draw(); });
     let cfg = null, code = ''; watch(D('settings', 'att'), s => { cfg = s.data(); door(); }); watch(D('secrets', 'att'), s => { code = s.data()?.code ?? ''; door(); });
     // 교실 번호 확인을 켠 날의 출석 시간에만 번호를 띄움
@@ -595,7 +611,8 @@ function start() {
     $('tf').onsubmit = async e => { e.preventDefault(); const u = httpsUrl($('tu').value.trim()); if (!u) return say('Use an https address.', 'https로 시작하는 주소를 넣어 주세요.', 1);
       if (await saveTr(e.submitter, u)) { $('tu').value = ''; clean('tu'); } };
     $('tx').onclick = e => run(e.target, () => F.setDoc(D('settings', 'translator'), { url: '', at: now() }), 'Removed.', '번역기 링크를 지웠습니다. 수업 중이면 학생 화면에 번역기가 멈췄다는 안내가 나옵니다.');
-    const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; const ck = clocks(plan(w), cfg?.start && cfg?.end ? cfg : COURSE.schedule); paint('pn', `<ol class="steps">${plan(w).map((p, i) => `${ck[i].rest ? `<li class="rest">쉬는 시간 ${ck[i].rest}분</li>` : ''}<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><time>${ck[i].t}</time> <span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' + stepInfo(p) : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); };
+    let rd = null; watch(D('settings', 'riddle'), s => { rd = s.data() ?? null; drawRun(); });
+    const drawRun = () => { const w = run1?.on ? run1.week : +$('rk').value; const ck = clocks(plan(w), cfg?.start && cfg?.end ? cfg : COURSE.schedule); paint('pn', `<ol class="steps">${plan(w).map((p, i) => `${ck[i].rest ? `<li class="rest">쉬는 시간 ${ck[i].rest}분</li>` : ''}<li${run1?.on && i === run1.step ? ' aria-current="step"' : ''}><time>${ck[i].t}</time> <span>${two(p.t)}</span> <small>${p.min}분</small>${run1?.on && i === run1.step ? ' <b class="left"></b>' + stepInfo(p) + ridCtl(p, rd, true) : ''}</li>`).join('')}</ol>` + (run1?.on ? stepBtns(run1) : '<button type="button" class="go" data-step="start">수업 시작</button>')); drawPics(); };
     watch(D('settings', 'now'), s => { run1 = s.data({ serverTimestamps: 'estimate' }); if (run1?.on) $('rk').value = run1.week; $('rk').disabled = !!run1?.on; $('rkn').hidden = !run1?.on; drawRun(); draw.quizzes(); });
     $('rk').onchange = drawRun;
     every(1000, () => { const e = document.querySelector('#pn .left'); if (e) { const l = leftOf(run1); e.textContent = `${l < 0 ? '초과' : '남은 시간'} ${mmss(l)}`; } });
@@ -785,7 +802,7 @@ function start() {
       if (o.length < 2 || o.length > 6 || a < 1 || a > o.length) return say('Check the options and the answer number.', '보기는 2~6개, 정답 번호는 보기 안에서 골라 주세요.', 1);
       qshow[+$('nw').value] = true; if (await run(e.submitter, () => F.setDoc(F.doc(C('keys')), { answer: a - 1, week: +$('nw').value, q: $('nt').value.trim(), options: o, at: now() }))) { ['nt', 'no', 'na'].forEach(i => $(i).value = ''); clean('nt', 'no', 'na'); } };
     // 학번이 TEST로 시작하는 연습 계정만 기록까지 한 번에 지울 수 있음
-    const wipe = async i => { const x = F.writeBatch(db); for (const c of ['answers', 'submissions', 'reviews', 'proposals', 'changes', 'attendance', 'questions']) (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); if (flags.logs) (await F.getDocs(F.query(C('logs'), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); for (const c of ['outlines', 'approvals']) try { (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); } catch (e) { console.warn(e.code); } ['pulse', 'presence', 'members'].forEach(c => x.delete(D(c, i))); await x.commit(); };
+    const wipe = async i => { const x = F.writeBatch(db); for (const c of ['answers', 'submissions', 'reviews', 'proposals', 'changes', 'attendance', 'questions']) (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); if (flags.logs) (await F.getDocs(F.query(C('logs'), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); for (const c of ['outlines', 'approvals', 'riddles']) try { (await F.getDocs(F.query(C(c), F.where('uid', '==', i)))).forEach(s => x.delete(s.ref)); } catch (e) { console.warn(e.code); } ['pulse', 'presence', 'members'].forEach(c => x.delete(D(c, i))); await x.commit(); };
     const twice = (b, t) => { if (b.dataset.sure) return true; const o = [...b.childNodes]; b.dataset.sure = '1'; b.replaceChildren(t); setTimeout(() => { delete b.dataset.sure; b.replaceChildren(...o); }, 4000); return false; };
     app.onchange = e => { const id = e.target.id, i = id.slice(2), v = e.target.value, m = S.members.find(x => x.id === i);
       if (id.startsWith('ml')) { const r = S.roster.find(x => x.id === v);
@@ -808,7 +825,7 @@ function start() {
       if (d.open) { const q = allQ().find(x => x.id === d.open); if (!q) return; if (!q.at0) return run(b, () => openQs([q]), 'Done.', '열었습니다.'); if (!q.open && q.at0 && !twice(b, '정답이 이미 공개됨. 그래도 열기')) return; run(b, () => F.updateDoc(D('quizzes', d.open), { open: !q.open, at0: true }), 'Done.', q.open ? '마감했습니다.' : '열었습니다.'); }
       if (d.dq && twice(b, '한 번 더 누르면 삭제')) run(b, () => { const x = F.writeBatch(db); x.delete(D('quizzes', d.dq)); x.delete(D('keys', d.dq)); return x.commit(); }, 'Deleted.', '삭제했습니다.');
       if (d.re) { const v = $('a' + d.re).value.trim(); if (v && await run(b, () => F.updateDoc(D('questions', d.re), { reply: v }), 'Reply sent.', '답을 보냈습니다.')) clean('a' + d.re); }
-      if (d.step) setNow(run1, d.step === 'start' ? { week: +$('rk').value, step: 0 } : d.step === 'end' ? { on: false } : { step: +d.step });
+      if (d.rid && d.w) ridAct(b); if (d.step) setNow(run1, d.step === 'start' ? { week: +$('rk').value, step: 0 } : d.step === 'end' ? { on: false } : { step: +d.step });
       if (d.live) { clean('ln'); const g = { start: { on: true, week: +$('lw').value, step: 0 }, stop: { on: false }, prev: { step: live?.step - 1 }, next: { step: live?.step + 1 }, look: { look: !live?.look, note: live?.note ?? '' } }[d.live]; setLive({ look: false, note: '', ...g }); }
       if (d.use) { const p = S.proposals.find(x => x.id === d.use); $('nw').value = p.week; $('nt').value = p.q; $('no').value = p.options.map(o => o.replace(/\s*\n\s*/g, ' ')).join('\n'); $('na').value = p.answer + 1; ['nw', 'nt', 'no', 'na'].forEach(i => dirty.add(i)); go('quiz'); $('nqd').open = true; $('nt').focus(); say('Copied.', '퀴즈 칸에 넣었습니다. 확인하고 저장해 주세요.'); }
       if (d.code === 'toggle') { const v = !cfg?.codeOn; if (v && !secret) await F.setDoc(D('secrets', 'att'), { code: newCode() }).catch(lost); setAtt({ codeOn: v }, 'Saved.', v ? '교실 번호 확인을 켰습니다.' : '교실 번호 확인을 껐습니다.'); }
