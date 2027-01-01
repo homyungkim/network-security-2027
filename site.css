@@ -333,3 +333,4 @@ fieldset{min-inline-size:0}#svf fieldset{width:100%}#svf fieldset label span{fle
 #quiz h3,#pq h3,#pq h3+[data-raw],.screen #sc article h2{white-space:pre-line}
 #sc.qz h1{font-size:1.05em;color:var(--soft);margin:0}#sc.qz article{margin-top:1.6vh;padding-top:2vh}#sc .long h2{font-size:1.05em;line-height:1.35;text-wrap:wrap}#sc .long li{padding:.2em .7em}#sc .long .count{font-size:1em}
 #sc.qz .qp:not(.long) h2{font-size:1.3em;margin-bottom:.4em}#sc.qz .qp li{padding-block:.22em}#sc.qz .qp ol{gap:.4em}#sc.qz .qp .count{margin-top:.4em}
+#sc .qnav{display:flex;gap:.5em;margin-top:1.2vh;font-size:.8em;font-weight:700}#sc .qnav span{display:flex;gap:.6em;align-items:baseline;padding:.1em .8em;border:2px solid var(--line);border-radius:99px;color:var(--soft)}#sc .qnav small{font-weight:500;font-size:.85em}#sc .qnav .on{background:var(--route);border-color:var(--route);color:var(--on)}
