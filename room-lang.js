@@ -86,6 +86,7 @@ Object.assign(TR, {
 "Answer": ["درست جواب", "Toʻgʻri javob"],
 "Your choice": ["آپ کا جواب", "Sizning javobingiz"],
 "Press again to send": ["بھیجنے کے لیے دوبارہ دبائیں", "Yuborish uchun yana bosing"],
+"Team files": ["ٹیم کی فائلیں", "Jamoa fayllari"],
 "Team hand-in": ["ٹیم کا کام جمع کرائیں", "Jamoa ishini topshirish"],
 "Upload the file to Google Drive, allow anyone with the link to view it, then paste the link. A new link replaces the old one for that week.": ["فائل Google Drive پر رکھیں، لنک رکھنے والے ہر شخص کو دیکھنے کی اجازت دیں، پھر لنک یہاں لگائیں۔ اسی ہفتے کا نیا لنک پرانے کی جگہ لے لیتا ہے۔", "Faylni Google Drive’ga yuklang, havolasi bor har kimga koʻrishga ruxsat bering va havolani shu yerga qoʻying. Oʻsha hafta uchun yangi havola eskisini almashtiradi."],
 "Week": ["ہفتہ", "Hafta"],

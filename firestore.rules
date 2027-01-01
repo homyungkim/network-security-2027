@@ -2,6 +2,7 @@ rules_version = '2';
 // 네트워크보안 강의 홈페이지 접근 권한
 // 교수: admins 컬렉션에 본인 uid 문서가 있는 사람 (콘솔에서만 만들 수 있음)
 // 학생: Google 로그인 후 교수가 승인(status == 'ok')한 사람
+// 교수가 모든 기록에 쓸 수 있는 것은 백업 파일로 복원하기 위한 것
 service cloud.firestore {
   match /databases/{db}/documents {
     function path(c, id) { return /databases/$(db)/documents/$(c)/$(id); }
@@ -28,12 +29,16 @@ service cloud.firestore {
       }
       allow get: if signedIn() && (id == uid() || admin());
       allow list, delete: if admin();
-      allow create: if signedIn() && id == uid() && valid();
+      allow create: if admin() || (signedIn() && id == uid() && valid());
       allow update: if admin() || (signedIn() && id == uid() && resource.data.status == 'wait' && valid());
     }
 
     // 누구나 보는 수업 날짜와 시각. 학생 정보는 넣지 않음
     match /public/schedule { allow get: if true; allow write: if admin(); }
+    // 교수가 승인한 강의 PDF의 주차별 열쇠. 승인하지 않은 주차는 들어 있지 않음
+    match /public/slides { allow get: if true; allow write: if admin(); }
+    // 공지: 누구나 읽음. 학생 이름을 적지 않음
+    match /public/notices { allow get: if true; allow write: if admin(); }
     match /settings/{id} { allow read: if student() || admin(); allow write: if admin(); }
 
     match /quizzes/{id} { allow read: if student() || admin(); allow write: if admin(); }
@@ -50,7 +55,7 @@ service cloud.firestore {
         && request.resource.data.choice is int && request.resource.data.choice >= 0
         && request.resource.data.choice < get(path('quizzes', request.resource.data.quiz)).data.options.size()
         && get(path('quizzes', request.resource.data.quiz)).data.open == true;
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 조별 제출: 같은 조와 교수만 읽음
@@ -64,7 +69,7 @@ service cloud.firestore {
         && (!('slides' in request.resource.data) || text(request.resource.data.slides, 12, 500) && request.resource.data.slides.matches('https://[^\\s]+'))
         && text(request.resource.data.note, 0, 1000)
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 동료평가: 평가자 본인과 교수만 읽음. 교수가 연 주차에만, 자기 조는 제외
@@ -79,7 +84,7 @@ service cloud.firestore {
         && request.resource.data.s is list && request.resource.data.s.size() == 4
         && score(request.resource.data.s[0]) && score(request.resource.data.s[1]) && score(request.resource.data.s[2]) && score(request.resource.data.s[3])
         && text(request.resource.data.reason, 10, 1000) && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 이해도 신호: 학생마다 한 칸만 쓰고 덮어씀
@@ -88,7 +93,7 @@ service cloud.firestore {
       allow create, update: if student() && id == uid()
         && request.resource.data.keys().hasOnly(['key', 'ok', 'at'])
         && text(request.resource.data.key, 3, 5) && request.resource.data.ok is bool && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 접속 표시: 본인 칸에 시각만 남기고 교수만 모아 봄
@@ -96,11 +101,13 @@ service cloud.firestore {
       allow read: if admin();
       allow create, update: if student() && id == uid()
         && request.resource.data.keys().hasOnly(['at']) && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 수강생 명단(학번, 이름, 국적)과 교실 번호, 출결 수정: 교수만
     match /roster/{id} { allow read, write: if admin(); }
+    // 교수 채점표: 교수만 읽고 씀
+    match /grades/{id} { allow read, write: if admin(); }
     match /secrets/{id} { allow read, write: if admin(); }
     match /attfix/{id} { allow read, write: if admin(); }
 
@@ -119,7 +126,7 @@ service cloud.firestore {
         && week(request.resource.data.week) && request.resource.data.uid == uid() && now(request.resource.data.at)
         && id == 'w' + string(request.resource.data.week) + '_' + uid()
         && inClass(request.resource.data);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 조별 출제 퀴즈: 같은 조와 교수만 읽음
@@ -135,7 +142,7 @@ service cloud.firestore {
         && text(request.resource.data.options[2], 1, 300) && text(request.resource.data.options[3], 1, 300)
         && request.resource.data.answer is int && request.resource.data.answer >= 0 && request.resource.data.answer < 4
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 발표 개요와 점검표: 같은 조와 교수만 읽음. sent는 개요 글을 보낸 시각이라 점검표만 고치면 그대로 둠
@@ -150,7 +157,7 @@ service cloud.firestore {
         && request.resource.data.check is list && request.resource.data.check.size() <= 7
         && (now(request.resource.data.sent) || (resource != null && request.resource.data.sent == resource.data.sent && request.resource.data.lines == resource.data.lines))
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 주제와 저널 승인 신청: 조마다 하나. 같은 조와 교수만 읽음. 승인 결과는 teamfb에 교수만 씀
@@ -165,7 +172,7 @@ service cloud.firestore {
         && request.resource.data.j is list && request.resource.data.j.size() == 6 && text(request.resource.data.j.join(''), 6, 2000)
         && text(request.resource.data.url, 0, 500) && (request.resource.data.url == '' || request.resource.data.url.matches('https://[^\\s]+'))
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 교수가 공개한 조별 발표 자료. 제출물과 따로 두어 논문 초안은 다른 조에 보이지 않음
@@ -181,7 +188,7 @@ service cloud.firestore {
       allow get: if signedIn() && id == uid();
       allow create, update: if student() && id == uid() && request.resource.data.keys().hasOnly(['dev', 'at'])
         && text(request.resource.data.dev, 8, 40) && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 이번 주 수수께끼: 점수 없음. 본인과 교수만 읽고, 공개 전에는 바꿀 수 있음. 반 전체 수는 교수 화면이 settings/riddle에 적음
@@ -192,7 +199,7 @@ service cloud.firestore {
         && week(request.resource.data.week) && request.resource.data.uid == uid() && id == 'w' + string(request.resource.data.week) + '_' + uid()
         && request.resource.data.pick in [0, 1, 2] && now(request.resource.data.at)
         && get(path('settings', 'riddle')).data.week == request.resource.data.week && get(path('settings', 'riddle')).data.shown == false;
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 고친 이유 기록 (7, 13주차): 같은 조와 교수만 읽음
@@ -204,7 +211,7 @@ service cloud.firestore {
         && id == 'w' + string(request.resource.data.week) + '_t' + string(request.resource.data.team)
         && text(request.resource.data.what, 5, 1000) && text(request.resource.data.why, 5, 1000)
         && request.resource.data.by == me().name && request.resource.data.uid == uid() && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 주간 개인 기여 기록: 본인과 교수만 읽음. 본인 것만 주차마다 하나씩 쓰고 고침
@@ -216,12 +223,12 @@ service cloud.firestore {
         && id == 'w' + string(request.resource.data.week) + '_' + uid()
         && text(request.resource.data.did, 2, 500) && text(request.resource.data.out, 0, 500) && text(request.resource.data.next, 0, 500)
         && now(request.resource.data.at);
-      allow delete: if admin();
+      allow write: if admin();
     }
 
     // 익명 중간 설문: 이름, uid, 조, 시각을 저장하지 않음. 교수가 연 동안에만 쓰고 교수만 읽음. 자동 문서 번호만 받음
     match /survey/{id} {
-      allow read, delete: if admin();
+      allow read, write: if admin();
       allow create: if student() && get(path('settings', 'class')).data.get('survey', false) == true
         && id.matches('[0-9A-Za-z]{20}') && id != uid()
         && request.resource.data.keys().hasOnly(['a', 'text']) && request.resource.data.a is list && request.resource.data.a.size() <= 10
@@ -232,7 +239,7 @@ service cloud.firestore {
     match /skills/{id} {
       function pick(v, max) { return v is int && v >= 0 && v <= max; }
       allow get: if signedIn() && id == uid();
-      allow read, delete: if admin();
+      allow read, write: if admin();
       allow create, update: if student() && id == uid() && get(path('settings', 'class')).data.get('skills', false) == true
         && request.resource.data.keys().hasOnly(['uid', 'a', 'm', 'text', 'at']) && request.resource.data.keys().hasAll(['uid', 'a', 'm', 'text', 'at'])
         && request.resource.data.uid == uid() && now(request.resource.data.at) && text(request.resource.data.text, 0, 500)
@@ -242,13 +249,41 @@ service cloud.firestore {
         && pick(request.resource.data.m[0], 9) && pick(request.resource.data.m[1], 9) && pick(request.resource.data.m[2], 9);
     }
 
+    // 조 자료함: 우리 조만(pub == false) 또는 클래스 전체. 발표 초안은 늘 우리 조만. 숨기기(hide)는 교수만 바꿈
+    match /shares/{id} {
+      function ok(d) {
+        return d.keys().hasOnly(['uid', 'by', 'team', 'title', 'url', 'note', 'kind', 'pub', 'hide', 'at']) && d.keys().hasAll(['uid', 'by', 'team', 'title', 'url', 'note', 'kind', 'pub', 'hide', 'at'])
+          && d.uid == uid() && d.by == me().name && text(d.title, 1, 120) && text(d.url, 12, 500) && d.url.matches('https://[^\\s]+') && text(d.note, 0, 500)
+          && d.kind in ['paper', 'data', 'draft', 'etc'] && d.pub is bool && (d.kind != 'draft' || d.pub == false) && now(d.at);
+      }
+      allow read: if admin() || (student() && (resource.data.uid == uid() || (resource.data.hide == false && (resource.data.pub == true || resource.data.team == me().team))));
+      allow create: if student() && ok(request.resource.data) && team(request.resource.data.team) && request.resource.data.team == me().team && request.resource.data.hide == false;
+      allow update: if student() && resource.data.uid == uid() && ok(request.resource.data) && request.resource.data.team == resource.data.team && request.resource.data.hide == resource.data.hide;
+      allow delete: if student() && resource.data.uid == uid();
+      allow write: if admin();
+    }
+
+    // 날짜별 접속 기록: 본인 칸에 하루 하나. 시각은 서버 시각만 받음. 교수만 모아 봄
+    match /visits/{id} {
+      function day() { return (request.time + duration.value(9, 'h')).year() * 10000 + (request.time + duration.value(9, 'h')).month() * 100 + (request.time + duration.value(9, 'h')).day(); }
+      function ok(d) { return d.keys().hasOnly(['uid', 'day', 'first', 'last', 'n', 'pc', 'ph']) && d.uid == uid() && d.day == day() && id == string(day()) + '_' + uid() && now(d.last) && d.n is int && d.pc is int && d.ph is int && d.pc >= 0 && d.ph >= 0 && d.pc + d.ph == d.n; }
+      allow get: if student() && id.matches('[0-9]+_' + uid());
+      allow create: if student() && ok(request.resource.data) && now(request.resource.data.first) && request.resource.data.n == 1;
+      allow update: if student() && ok(request.resource.data) && request.resource.data.first == resource.data.first && request.resource.data.n - resource.data.n in [0, 1] && request.resource.data.pc >= resource.data.pc && request.resource.data.ph >= resource.data.ph;
+      allow read, write: if admin();
+    }
+
     // 교수에게 질문: 본인과 교수만 읽음, 답은 교수만 씀
     match /questions/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == uid());
       allow create: if student()
         && request.resource.data.keys().hasOnly(['uid', 'text', 'at'])
         && request.resource.data.uid == uid() && text(request.resource.data.text, 2, 1000) && now(request.resource.data.at);
-      allow update, delete: if admin();
+      // 답을 본 시각만 본인이 적음
+      allow update: if student() && resource.data.uid == uid() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']) && now(request.resource.data.seen);
+      allow write: if admin();
     }
+    // 교수가 이름을 빼고 클래스 전체에 공유한 질문과 답
+    match /qa/{id} { allow read: if student() || admin(); allow write: if admin(); }
   }
 }

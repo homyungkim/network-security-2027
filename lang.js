@@ -31,11 +31,12 @@ const TR = {
 "Quiz": ["کوئز", "Test"],
 "First time here? Start with this guide": ["پہلی بار آئے ہیں؟ اس گائیڈ سے شروع کریں", "Birinchi marta keldingizmi? Shu qoʻllanmadan boshlang"],
 "Course files": ["لیکچر کا مواد", "Dars materiallari"],
-"Download the lecture slides for every week. You do not need to sign in. Use PDF on a phone.": ["ہر ہفتے کی لیکچر سلائیڈیں ڈاؤن لوڈ کریں۔ سائن ان کی ضرورت نہیں۔ فون پر PDF بہتر ہے۔", "Har haftaning maʼruza slaydlarini yuklab oling. Kirish shart emas. Telefonda PDF qulay."],
+"You can see every week here. The PDF of a week can be downloaded after the professor approves it. You do not need to sign in.": ["یہاں تمام ہفتے نظر آتے ہیں۔ کسی ہفتے کی PDF پروفیسر کی منظوری کے بعد ڈاؤن لوڈ کی جا سکتی ہے۔ سائن ان کی ضرورت نہیں۔", "Bu yerda barcha haftalar koʻrinadi. Haftaning PDF fayli professor tasdiqlagandan keyin yuklab olinadi. Hisobga kirish shart emas."],
 "Team talk slides": ["ٹیموں کی پیشکش کی سلائیڈیں", "Jamoalar taqdimoti slaydlari"],
 "Everything at a glance": ["پوری ویب سائٹ ایک نظر میں", "Butun sayt bir qarashda"],
 "See everything at a glance": ["پوری ویب سائٹ ایک نظر میں دیکھیں", "Butun saytni bir qarashda koʻring"],
 "At a glance": ["ایک نظر میں", "Bir qarashda"],
+"You can change the language and the screen colours in the top corner at any time.": ["زبان اور اسکرین کے رنگ اوپر کونے سے کسی بھی وقت بدلے جا سکتے ہیں۔", "Til va ekran ranglarini yuqori burchakdan istalgan payt oʻzgartirish mumkin."],
 "Choose what you want to do. The menu opens. A lock means you must sign in first.": ["جو کام کرنا ہے اسے چنیں، متعلقہ مینو کھل جائے گا۔ تالے کا مطلب ہے کہ پہلے سائن ان کرنا ہوگا۔", "Nima qilmoqchi boʻlsangiz, shuni tanlang, kerakli menyu ochiladi. Qulf belgisi avval kirish kerakligini bildiradi."],
 "Start here": ["یہاں سے شروع کریں", "Shu yerdan boshlang"],
 "Welcome to Kyungwoon University. Follow the steps in order. You do not need to sign in to read this. Your ticks stay only in this browser.": ["کیونگ وون یونیورسٹی میں خوش آمدید۔ مراحل ترتیب سے مکمل کریں۔ اسے پڑھنے کے لیے سائن ان ضروری نہیں۔ آپ کے نشان صرف اسی براؤزر میں رہتے ہیں۔", "Kyungwoon universitetiga xush kelibsiz. Qadamlarni tartib bilan bajaring. Buni oʻqish uchun kirish shart emas. Belgilaringiz faqat shu brauzerda saqlanadi."],
@@ -84,7 +85,6 @@ const TR = {
 "Choose your team to see your weeks.": ["اپنے ہفتے دیکھنے کے لیے اپنی ٹیم چنیں۔", "Haftalaringizni koʻrish uchun jamoangizni tanlang."],
 
 "Lecture slides": ["لیکچر کی سلائیڈیں", "Maʼruza slaydlari"],
-"English slides on each week page. The same files are on LMS": ["ہر ہفتے کے صفحے پر انگریزی سلائیڈیں۔ یہی فائلیں LMS پر بھی ہیں", "Har bir hafta sahifasida inglizcha slaydlar. Shu fayllar LMS da ham bor"],
 "English slides, 10 key terms and a one-page summary, 3 days before class": ["انگریزی سلائیڈیں، 10 اہم اصطلاحات اور ایک صفحے کا خلاصہ، کلاس سے 3 دن پہلے", "Inglizcha slaydlar, 10 ta asosiy atama va bir sahifalik xulosa, darsdan 3 kun oldin"],
 "Weekly quiz": ["ہفتہ وار کوئز", "Haftalik test"],
 "4 questions, 10 minutes, at the start of period 2": ["4 سوال، 10 منٹ، دوسرے حصے کے شروع میں", "4 ta savol, 10 daqiqa, 2-qism boshida"],
@@ -94,7 +94,8 @@ const TR = {
 "Score each talk and give one sentence of evidence": ["ہر پیشکش کو نمبر دیں اور وجہ ایک جملے میں لکھیں", "Har bir taqdimotni baholang va sababini bir gapda yozing"],
 
 "Midterm": ["مڈٹرم", "Oraliq nazorat"], "Final": ["فائنل", "Yakuniy nazorat"], "Coursework": ["کورس ورک", "Topshiriqlar"], "Attendance": ["حاضری", "Davomat"],
-"Talks 10 (professor 70%, peers 30%), quizzes 5, peer reviews 5": ["پیشکشیں 10 (پروفیسر 70%، ساتھی 30%)، کوئز 5، ساتھیوں کے جائزے 5", "Taqdimotlar 10 (professor 70%, kursdoshlar 30%), testlar 5, oʻzaro baholash 5"],
+"This is a network security course. The paper is a task where you apply the attacks and defences you learned to a real problem.": ["یہ نیٹ ورک سیکیورٹی کا کورس ہے۔ مقالہ ایک کام ہے جس میں آپ سیکھے ہوئے حملوں اور دفاع کو ایک حقیقی مسئلے پر لاگو کرتے ہیں۔", "Bu tarmoq xavfsizligi kursi. Maqola — oʻrgangan hujum va himoya usullarini haqiqiy muammoga qoʻllaydigan topshiriq."],
+"Talks 10 (professor 70%, peers 30%), quizzes 10": ["پیشکشیں 10 (پروفیسر 70%، ساتھی 30%)، کوئز 10", "Taqdimotlar 10 (professor 70%, kursdoshlar 30%), testlar 10"],
 "University rule": ["یونیورسٹی کے اصول کے مطابق", "Universitet qoidasi boʻyicha"],
 
 "Orientation and trust boundaries": ["تعارفی کلاس اور اعتماد کی حدود", "Tanishuv darsi va ishonch chegaralari"],

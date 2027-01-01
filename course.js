@@ -15,14 +15,15 @@ const COURSE = {
 
   // 주소를 넣으면 버튼이 열립니다. 비워 두면 '아직 열리지 않음'으로 보입니다.
   links: [
-    { url: "#m-route", name: ["Lecture slides", "강의자료"],      note: ["English slides on each week page. The same files are on LMS", "주차 화면에서 영어 PPT를 받습니다. 같은 파일을 LMS에도 올립니다"] },
+    { url: "#m-files", name: ["Lecture slides", "강의자료"],      note: ["English slides as PDF. You can download a week after the professor approves it", "영어 강의 슬라이드 PDF. 교수가 승인한 주차부터 받을 수 있습니다", "انگریزی سلائیڈیں PDF میں۔ پروفیسر کی منظوری کے بعد اس ہفتے کی فائل ڈاؤن لوڈ کر سکتے ہیں", "Inglizcha slaydlar PDF shaklida. Professor tasdiqlagan haftani yuklab olish mumkin"] },
     { url: "#m-quiz", name: ["Weekly quiz", "주간 퀴즈"],        note: ["4 questions, 10 minutes, at the start of period 2", "2교시 시작 때 10분, 4문항"] },
     { url: "#m-submit", name: ["Submit your work", "과제 제출"],   note: ["Slides and English notes, 24 hours before class", "발표자료와 영어 요약 노트, 수업 24시간 전"] },
     { url: "#m-review", name: ["Peer review", "동료평가"],         note: ["Score each talk and give one sentence of evidence", "발표마다 점수와 근거 한 문장"] },
   ],
 
-  // 주차별 공개용 영어 PPT: 주차: [[파일, 장, 고친 날짜], ...]. PPT를 바꿀 때는 같은 파일 이름으로 덮어쓰고 날짜만 고치면 링크가 그대로 유지됩니다. 비어 있으면 '아직 공개 전'으로 보입니다. 같은 파일을 LMS에도 올립니다.
-  slides: { 1: [["slides/Week01_Ch01_Changing-Landscape.pptx", 1, "2026-12-31", "4.1", "1.7"]], 2: [["slides/Week02_Ch02_Protocol-Attacks.pptx", 2, "2026-12-31", "5.1", "2.2"]], 3: [["slides/Week03_Ch03_Cryptography-and-PKI.pptx", 3, "2026-12-31", "4.6", "2.0"]], 4: [["slides/Week04_Ch04_Security-Protocols.pptx", 4, "2026-12-31", "4.3", "1.8"]], 5: [["slides/Week05_Ch05_Detection-and-Blocking.pptx", 5, "2026-12-31", "4.0", "1.6"]], 6: [["slides/Week06_Ch10_AI-and-Network-Security.pptx", 10, "2026-12-31", "4.2", "1.7"]], 7: [["slides/Week07_Ch07_Zero-Trust.pptx", 7, "2026-12-31", "3.6", "1.4"]], 9: [["slides/Week09_Ch06_Wireless-and-Mobile.pptx", 6, "2026-12-31", "4.4", "1.8"]], 10: [["slides/Week10_Ch08_Cloud-and-Container.pptx", 8, "2026-12-31", "3.4", "1.4"]], 11: [["slides/Week11_Ch09_Edge-Device-and-APT.pptx", 9, "2026-12-31", "4.5", "1.7"]], 12: [["slides/Week12_Ch11_OT-and-Robot.pptx", 11, "2026-12-31", "4.6", "1.9"], ["slides/Week12_Ch12_Power-Medical-Building.pptx", 12, "2026-12-31", "5.1", "2.1"]], 13: [["slides/Week13_Ch13_Aviation-Drone-Defense.pptx", 13, "2026-12-31", "4.6", "1.7"], ["slides/Week13_Ch14_Vehicle-Rail-Ship.pptx", 14, "2026-12-31", "4.3", "1.7"]], 14: [["slides/Week14_Ch15_Monitoring-and-Response.pptx", 15, "2026-12-31", "4.6", "1.8"]] },
+  // 주차별 강의 PDF: 주차: [[파일, 장, 고친 날짜, MB], ...]. 파일은 잠긴 slides/파일.bin. PDF를 바꾸면 genpdf.mjs로 다시 만들고 날짜를 고침. 받을 수 있는 주차는 교수가 강의자료 메뉴에서 승인함. 강의 PPT는 배포하지 않음(교수 결정)
+  slideKey: "bd543ae2a88819b3", // 열쇠 파일이 맞는지 확인하는 값 (열쇠가 아님)
+  slides: { 1: [["Week01_Ch01_Changing-Landscape", 1, "2026-12-31", "1.7"]], 2: [["Week02_Ch02_Protocol-Attacks", 2, "2026-12-31", "2.2"]], 3: [["Week03_Ch03_Cryptography-and-PKI", 3, "2026-12-31", "2.0"]], 4: [["Week04_Ch04_Security-Protocols", 4, "2026-12-31", "1.8"]], 5: [["Week05_Ch05_Detection-and-Blocking", 5, "2026-12-31", "1.6"]], 6: [["Week06_Ch10_AI-and-Network-Security", 10, "2026-12-31", "1.7"]], 7: [["Week07_Ch07_Zero-Trust", 7, "2026-12-31", "1.4"]], 9: [["Week09_Ch06_Wireless-and-Mobile", 6, "2026-12-31", "1.8"]], 10: [["Week10_Ch08_Cloud-and-Container", 8, "2026-12-31", "1.4"]], 11: [["Week11_Ch09_Edge-Device-and-APT", 9, "2026-12-31", "1.7"]], 12: [["Week12_Ch11_OT-and-Robot", 11, "2026-12-31", "1.9"], ["Week12_Ch12_Power-Medical-Building", 12, "2026-12-31", "2.1"]], 13: [["Week13_Ch13_Aviation-Drone-Defense", 13, "2026-12-31", "1.7"], ["Week13_Ch14_Vehicle-Rail-Ship", 14, "2026-12-31", "1.7"]], 14: [["Week14_Ch15_Monitoring-and-Response", 15, "2026-12-31", "1.8"]] },
 
   // t 강의 주제, c 배울 내용, ap 부록 A도 읽음, k 요약 카드 제목(없으면 c와 같음), s 학생 활동, d 제출물
   weeks: [
@@ -76,11 +77,14 @@ const COURSE = {
 
   // 배점 (합계 100)
   grades: [
-    { p:30, n:["Midterm","중간고사"], x:"mid", d:["Team draft paper 20, my part and my answers 10","조 논문 초안 20, 개인 발표와 답변 10","ٹیم کے مقالے کا مسودہ 20، میرا حصہ اور میرے جواب 10","Jamoa maqolasi qoralamasi 20, mening qismim va javoblarim 10"] },
-    { p:40, n:["Final","기말고사"], x:"final", d:["Finished paper 25, submission or readiness 5, my part, answers and contribution 10","완성 원고 25, 투고 또는 투고 준비 5, 개인 발표와 답변, 기여도 10","مکمل مقالہ 25، جمع کرانا یا تیاری 5، میرا حصہ، جواب اور شراکت 10","Tayyor maqola 25, yuborish yoki tayyorlik 5, mening qismim, javoblarim va hissam 10"] },
-    { p:20, n:["Coursework","과제"], d:["Talks 10 (professor 70%, peers 30%), quizzes 5, peer reviews 5","정규 발표 10(교수 70%, 동료 30%), 퀴즈 5, 동료 리뷰 5"] },
+    { p:30, n:["Midterm","중간고사"], x:"mid", d:["Team draft paper 13, using theory 10, my part and my answers 7","조 논문 초안 13, 이론 적용 10, 개인 발표와 답변 7","ٹیم کے مقالے کا مسودہ 13، نظریے کا استعمال 10، میرا حصہ اور میرے جواب 7","Jamoa maqolasi qoralamasi 13, nazariyani qoʻllash 10, mening qismim va javoblarim 7"] },
+    { p:40, n:["Final","기말고사"], x:"final", d:["Finished paper 17, using theory 10, submission or readiness 5, my part, answers and contribution 8","완성 원고 17, 이론 적용 10, 투고 또는 투고 준비 5, 개인 발표와 답변, 기여도 8","مکمل مقالہ 17، نظریے کا استعمال 10، جمع کرانا یا تیاری 5، میرا حصہ، جواب اور شراکت 8","Tayyor maqola 17, nazariyani qoʻllash 10, yuborish yoki tayyorlik 5, mening qismim, javoblarim va hissam 8"] },
+    { p:20, n:["Coursework","과제"], d:["Talks 10 (professor 70%, peers 30%), quizzes 10","정규 발표 10(교수 70%, 동료 30%), 퀴즈 10"] },
     { p:10, n:["Attendance","출석"], d:["University rule","학교 기준"] },
   ],
+
+  // 과제 20점과 출석 10점의 세부 배점(초안). 0으로 두면 그 항목은 성적표에서 빠짐. 중간과 기말의 세부 배점은 talks.js의 EXAM에 있음. absLimit: 결석과 공결을 합해 이 주 수부터 F
+  scoring: { talkProf: 7, talkPeer: 3, quiz: 10, review: 0, att: 10 }, absLimit: 6,
 
   // 발표 배정: [발표 조, 지정 토론 조]
   rota: [

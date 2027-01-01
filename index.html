@@ -10,14 +10,14 @@
 <script>// 화면 테마: 그리기 전에 정해서 번쩍이지 않게 함. 이 기기에만 저장. 강의실 화면은 늘 밝은 기본
 const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 띄우는 창. 늘 영어와 밝은 화면
 (() => { let t = ""; try { t = localStorage.getItem("cns.theme"); } catch {} document.documentElement.dataset.theme = TV || !["light", "dark", "warm", "blue", "high"].includes(t) ? "light" : t; })();</script>
-<script>const VER = "20270102e"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
+<script>const VER = "20270102f"; // 새 판이 올라왔는데 옛 화면이 남아 있으면 한 번만 새로 불러옴. version.txt와 같은 값이어야 함
 (() => { const u = new URL(location.href), had = u.searchParams.get("v"); if (had) { u.searchParams.delete("v"); history.replaceState(null, "", u); }
   const look = () => fetch("version.txt?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (!/^\w{6,20}$/.test(t) || t === VER || had === t) return; let s = ""; try { s = sessionStorage.getItem("cns.ver"); sessionStorage.setItem("cns.ver", t); } catch {} if (s === t || (typeof TRIN !== "undefined" && TRIN)) return; const n = new URL(location.href); n.searchParams.set("v", t); location.replace(n); }).catch(() => {});
   look(); })();</script>
 <script>var TRIN = ""; (() => { const f = () => { if (!location.hash.startsWith("#tr=")) return; try { TRIN = decodeURIComponent(location.hash.slice(4)); } catch { TRIN = "?"; } history.replaceState(null, "", location.pathname + location.search); dispatchEvent(new Event("trin")); }; f(); addEventListener("hashchange", f); })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=20270102e">
+<link rel="stylesheet" href="site.css?v=20270102f">
 </head>
 <body>
 <p id="draft" class="band" hidden><span data-l="en" lang="en">Draft under review. Grading, team numbers and rules may still change.</span><span data-l="ko" lang="ko">검토 중인 초안입니다. 배점, 조 수, 규칙은 바뀔 수 있습니다.</span></p>
@@ -27,10 +27,13 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <nav id="top" class="room" aria-label="Course menu"></nav>
 <div id="frame"><nav id="side" class="room" aria-label="Menu"></nav><main>
 <dialog id="trask" class="room" lang="ko"></dialog>
+<div id="nbar" hidden></div>
 <div id="pub">
 <div class="title band" data-in="home"><h1><span data-l="en" lang="en">Network Security</span><span data-l="ko" lang="ko">네트워크보안</span></h1>
   <p><span data-l="en" lang="en">Kyungwoon University, spring semester 2027, Graduate School, Department of AI Security. Professor Homyung Kim. 3 credits.</span><span data-l="ko" lang="ko">경운대학교 2027학년도 1학기 일반대학원 AI 보안학과. 담당 김호명 교수, 3학점.</span></p>
+  <p class="focus"><span data-l="en" lang="en">This is a network security course. The paper is a task where you apply the attacks and defences you learned to a real problem.</span><span data-l="ko" lang="ko">이 수업은 네트워크 보안 수업입니다. 논문은 배운 공격과 방어를 실제 문제에 적용해 보는 과제입니다.</span></p>
   <p id="when"></p>
+  <div id="newans" hidden></div>
   <div id="nexttalk" hidden></div>
   <a id="newhere" href="#m-guide"><span data-l="en" lang="en">First time here? Start with this guide</span><span data-l="ko" lang="ko">처음 오셨나요? 이 안내부터 보세요</span></a>
   <a id="glance" href="#m-tour"><span data-l="en" lang="en">See everything at a glance</span><span data-l="ko" lang="ko">홈페이지 한눈에 보기</span></a></div>
@@ -58,6 +61,7 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <section id="tour" class="band" data-in="tour">
   <h2><span data-l="en" lang="en">Everything at a glance</span><span data-l="ko" lang="ko">홈페이지 한눈에 보기</span></h2>
   <p><span data-l="en" lang="en">Choose what you want to do. The menu opens. A lock means you must sign in first.</span><span data-l="ko" lang="ko">하려는 일을 누르면 그 메뉴가 열립니다. 자물쇠가 있는 메뉴는 로그인해야 쓸 수 있습니다.</span></p>
+  <p><span data-l="en" lang="en">You can change the language and the screen colours in the top corner at any time.</span><span data-l="ko" lang="ko">언어와 화면 색은 화면 위쪽 모서리에서 언제든 바꿀 수 있습니다.</span></p>
   <div id="tours"></div>
 </section>
 
@@ -69,8 +73,8 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 
 <section id="files" class="band" data-in="files">
   <h2><span data-l="en" lang="en">Course files</span><span data-l="ko" lang="ko">강의자료</span></h2>
-  <p><span data-l="en" lang="en">Download the lecture slides for every week. You do not need to sign in. Use PDF on a phone.</span><span data-l="ko" lang="ko">모든 주차의 강의 슬라이드를 내려받을 수 있습니다. 로그인하지 않아도 됩니다. 휴대폰에서는 PDF가 편합니다.</span></p>
-  <div id="flist"></div>
+  <p><span data-l="en" lang="en">You can see every week here. The PDF of a week can be downloaded after the professor approves it. You do not need to sign in.</span><span data-l="ko" lang="ko">모든 주차의 강의자료가 보입니다. PDF는 교수가 승인한 주차만 내려받을 수 있습니다. 로그인하지 않아도 됩니다.</span></p>
+  <div id="relbox"></div><div id="flist"></div>
   <h3><span data-l="en" lang="en">Team talk slides</span><span data-l="ko" lang="ko">조별 발표 자료</span></h3><div id="decks"></div>
 </section>
 
@@ -119,19 +123,21 @@ const TV = /[?&]view=(screen|tv)\b/.test(location.search); // 강의실 TV에 �
 <div id="app" class="room"></div>
 </main></div>
 <p id="say" role="status" hidden></p>
-<script src="lang.js?v=20270102e"></script>
-<script src="course.js?v=20270102e"></script>
-<script src="guide.js?v=20270102e"></script>
-<script src="plan.js?v=20270102e"></script>
-<script src="study.js?v=20270102e"></script>
-<script src="talks.js?v=20270102e"></script><script src="prep.js?v=20270102e"></script>
-<script src="riddles.js?v=20270102e"></script>
-<script src="app.js?v=20270102e"></script>
-<script src="room-lang.js?v=20270102e"></script>
-<script src="cards.js?v=20270102e"></script>
-<script src="firebase-config.js?v=20270102e"></script>
-<script src="vendor/firebase.js?v=20270102e"></script>
-<script src="room.js?v=20270102e"></script>
-<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102e' }));</script>
+<script src="lang.js?v=20270102f"></script>
+<script src="course.js?v=20270102f"></script>
+<script src="guide.js?v=20270102f"></script>
+<script src="plan.js?v=20270102f"></script>
+<script src="study.js?v=20270102f"></script>
+<script src="talks.js?v=20270102f"></script><script src="prep.js?v=20270102f"></script>
+<script src="riddles.js?v=20270102f"></script>
+<script src="app.js?v=20270102f"></script>
+<script src="room-lang.js?v=20270102f"></script>
+<script src="cards.js?v=20270102f"></script>
+<script src="firebase-config.js?v=20270102f"></script>
+<script src="vendor/firebase.js?v=20270102f"></script>
+<script src="grades.js?v=20270102f"></script>
+<script src="tools.js?v=20270102f"></script>
+<script src="room.js?v=20270102f"></script>
+<script>if (new URLSearchParams(location.search).has('practice')) document.body.append(Object.assign(document.createElement('script'), { src: 'practice.js?v=20270102f' }));</script>
 </body>
 </html>
